@@ -1,0 +1,69 @@
+package com.usablevault.app
+
+import com.usablevault.app.domain.model.PasswordStrength
+import com.usablevault.app.security.AutoLockTimeout
+import com.usablevault.app.security.KeyDerivationManager
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertTrue
+import org.junit.Test
+import java.security.MessageDigest
+
+class AuthFlowUnitTest {
+
+    @Test
+    fun testMasterPasswordValidationCriteria() {
+        val weakPass = "simple"
+        val mediumPass = "Password123"
+        val strongPass = "MasterVault2026!#"
+
+        assertFalse(weakPass.length >= 12)
+        assertTrue(mediumPass.length < 12)
+
+        val hasMinLength = strongPass.length >= 12
+        val hasUpperAndLower = strongPass.any { it.isUpperCase() } && strongPass.any { it.isLowerCase() }
+        val hasDigit = strongPass.any { it.isDigit() }
+        val hasSpecial = strongPass.any { !it.isLetterOrDigit() }
+
+        assertTrue(hasMinLength)
+        assertTrue(hasUpperAndLower)
+        assertTrue(hasDigit)
+        assertTrue(hasSpecial)
+
+        val strength = PasswordStrength.evaluate(strongPass)
+        assertTrue(strength == PasswordStrength.STRONG || strength == PasswordStrength.VERY_STRONG)
+    }
+
+    @Test
+    fun testZeroKnowledgeVerificationHash() {
+        val masterPassword = "SuperSecureMasterPassword2026!"
+        val salt = KeyDerivationManager.generateSalt(16)
+
+        val derivedKey1 = KeyDerivationManager.deriveKeyFromPassword(masterPassword, salt, 10_000)
+        val derivedKey2 = KeyDerivationManager.deriveKeyFromPassword(masterPassword, salt, 10_000)
+        val derivedKeyWrong = KeyDerivationManager.deriveKeyFromPassword("WrongPassword123!", salt, 10_000)
+
+        fun computeHash(keyBytes: ByteArray): ByteArray {
+            val digest = MessageDigest.getInstance("SHA-256")
+            digest.update("USABLE_VAULT_VERIFICATION_SEED".toByteArray(Charsets.UTF_8))
+            return digest.digest(keyBytes)
+        }
+
+        val hash1 = computeHash(derivedKey1.encoded)
+        val hash2 = computeHash(derivedKey2.encoded)
+        val hashWrong = computeHash(derivedKeyWrong.encoded)
+
+        assertEquals(hash1.contentToString(), hash2.contentToString())
+        assertFalse(hash1.contentToString() == hashWrong.contentToString())
+    }
+
+    @Test
+    fun testAutoLockTimeoutDurations() {
+        assertEquals(0L, AutoLockTimeout.IMMEDIATELY.timeoutMillis)
+        assertEquals(30_000L, AutoLockTimeout.THIRTY_SECONDS.timeoutMillis)
+        assertEquals(60_000L, AutoLockTimeout.ONE_MINUTE.timeoutMillis)
+        assertEquals(300_000L, AutoLockTimeout.FIVE_MINUTES.timeoutMillis)
+        assertEquals(-1L, AutoLockTimeout.NEVER.timeoutMillis)
+    }
+}
