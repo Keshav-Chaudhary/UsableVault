@@ -20,8 +20,13 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.rounded.AutoAwesome
+import androidx.compose.material.icons.rounded.Close
+import androidx.compose.material.icons.rounded.ContentCopy
 import androidx.compose.material.icons.rounded.Key
 import androidx.compose.material.icons.rounded.Lock
+import androidx.compose.material.icons.rounded.Refresh
+import androidx.compose.material.icons.rounded.Visibility
+import androidx.compose.material.icons.rounded.VisibilityOff
 import androidx.compose.material.icons.rounded.Warning
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -44,15 +49,21 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalClipboardManager
+import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.window.Dialog
 import com.usablevault.app.domain.model.VaultItem
 import com.usablevault.app.ui.theme.CyanContainer
 import com.usablevault.app.ui.theme.CyanOnContainer
@@ -68,6 +79,7 @@ import com.usablevault.app.ui.theme.TextSecondaryDark
 import com.usablevault.app.ui.theme.UsableVaultTheme
 import com.usablevault.app.ui.theme.WarningAmber
 import com.usablevault.app.ui.vault.BrandAvatar
+import kotlinx.coroutines.delay
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -77,6 +89,7 @@ fun WeakPasswordsDetailScreen(
 ) {
     val auditReport by viewModel.auditReport.collectAsState()
     val snackbarMessage by viewModel.snackbarMessage.collectAsState()
+    val candidateItem by viewModel.candidateItem.collectAsState()
 
     val snackbarHostState = remember { SnackbarHostState() }
 
@@ -105,6 +118,16 @@ fun WeakPasswordsDetailScreen(
             clearPassword = "qwerty2020"
         )
     )
+
+    candidateItem?.let { (item, candidatePassword) ->
+        CandidatePasswordSheet(
+            item = item,
+            candidatePassword = candidatePassword,
+            onRegenerate = { viewModel.regenerateCandidatePassword() },
+            onConfirm = { viewModel.confirmCandidateImprovement(item, candidatePassword) },
+            onDismiss = { viewModel.dismissCandidateImprovement() }
+        )
+    }
 
     Scaffold(
         topBar = {
@@ -256,7 +279,7 @@ fun WeakPasswordsDetailScreen(
             weakItems.forEach { item ->
                 WeakItemCard(
                     item = item,
-                    onImproveClicked = { viewModel.improvePassword(item) }
+                    onImproveClicked = { viewModel.prepareCandidateImprovement(item) }
                 )
                 Spacer(modifier = Modifier.height(16.dp))
             }
@@ -308,6 +331,228 @@ fun WeakPasswordsDetailScreen(
             }
 
             Spacer(modifier = Modifier.height(24.dp))
+        }
+    }
+}
+
+@Composable
+fun CandidatePasswordSheet(
+    item: VaultItem,
+    candidatePassword: String,
+    onRegenerate: () -> Unit,
+    onConfirm: () -> Unit,
+    onDismiss: () -> Unit
+) {
+    var isPasswordVisible by remember { mutableStateOf(false) }
+    var showCopiedFeedback by remember { mutableStateOf(false) }
+    val clipboardManager = LocalClipboardManager.current
+
+    LaunchedEffect(showCopiedFeedback) {
+        if (showCopiedFeedback) {
+            delay(2000)
+            showCopiedFeedback = false
+        }
+    }
+
+    Dialog(onDismissRequest = onDismiss) {
+        Card(
+            modifier = Modifier.fillMaxWidth(),
+            shape = RoundedCornerShape(28.dp),
+            colors = CardDefaults.cardColors(
+                containerColor = DarkSurface
+            ),
+            border = androidx.compose.foundation.BorderStroke(1.dp, DarkBorder),
+            elevation = CardDefaults.cardElevation(defaultElevation = 8.dp)
+        ) {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(24.dp)
+            ) {
+                // Header Title
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Text(
+                        text = "Upgrading ${item.title} credential",
+                        style = MaterialTheme.typography.titleLarge,
+                        fontWeight = FontWeight.Bold,
+                        color = TextPrimaryDark,
+                        modifier = Modifier.weight(1f)
+                    )
+                    IconButton(onClick = onDismiss) {
+                        Icon(
+                            imageVector = Icons.Rounded.Close,
+                            contentDescription = "Close",
+                            tint = TextSecondaryDark
+                        )
+                    }
+                }
+
+                Spacer(modifier = Modifier.height(16.dp))
+
+                // Password Display Card
+                Card(
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = RoundedCornerShape(16.dp),
+                    colors = CardDefaults.cardColors(containerColor = DarkBackground),
+                    border = androidx.compose.foundation.BorderStroke(1.dp, DarkBorder)
+                ) {
+                    Column(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(14.dp)
+                    ) {
+                        Text(
+                            text = "CANDIDATE PASSWORD",
+                            style = MaterialTheme.typography.labelSmall,
+                            fontWeight = FontWeight.Bold,
+                            color = TextMutedDark,
+                            letterSpacing = 1.sp
+                        )
+                        Spacer(modifier = Modifier.height(8.dp))
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.SpaceBetween
+                        ) {
+                            Text(
+                                text = if (isPasswordVisible) candidatePassword else "•".repeat(candidatePassword.length),
+                                style = MaterialTheme.typography.bodyLarge.copy(
+                                    fontFamily = FontFamily.Monospace,
+                                    fontWeight = FontWeight.SemiBold
+                                ),
+                                color = TextPrimaryDark,
+                                modifier = Modifier.weight(1f)
+                            )
+                            Row {
+                                IconButton(onClick = { isPasswordVisible = !isPasswordVisible }) {
+                                    Icon(
+                                        imageVector = if (isPasswordVisible) Icons.Rounded.VisibilityOff else Icons.Rounded.Visibility,
+                                        contentDescription = if (isPasswordVisible) "Hide Password" else "Show Password",
+                                        tint = TextSecondaryDark
+                                    )
+                                }
+                                IconButton(onClick = {
+                                    clipboardManager.setText(AnnotatedString(candidatePassword))
+                                    showCopiedFeedback = true
+                                }) {
+                                    Icon(
+                                        imageVector = Icons.Rounded.ContentCopy,
+                                        contentDescription = "Copy Password",
+                                        tint = if (showCopiedFeedback) EmeraldPrimary else TextSecondaryDark
+                                    )
+                                }
+                            }
+                        }
+                        if (showCopiedFeedback) {
+                            Text(
+                                text = "Copied to clipboard!",
+                                style = MaterialTheme.typography.labelSmall,
+                                color = EmeraldPrimary,
+                                fontWeight = FontWeight.Bold
+                            )
+                        }
+                    }
+                }
+
+                Spacer(modifier = Modifier.height(16.dp))
+
+                // Warning Card
+                Card(
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = RoundedCornerShape(16.dp),
+                    colors = CardDefaults.cardColors(containerColor = Color(0xFF3B1E08)),
+                    border = androidx.compose.foundation.BorderStroke(1.dp, WarningAmber)
+                ) {
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(14.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Icon(
+                            imageVector = Icons.Rounded.Warning,
+                            contentDescription = null,
+                            tint = WarningAmber,
+                            modifier = Modifier.size(24.dp)
+                        )
+                        Spacer(modifier = Modifier.width(12.dp))
+                        Text(
+                            text = "First, update your password on the website or app.",
+                            style = MaterialTheme.typography.bodyMedium,
+                            fontWeight = FontWeight.Medium,
+                            color = WarningAmber
+                        )
+                    }
+                }
+
+                Spacer(modifier = Modifier.height(20.dp))
+
+                // Action 1: Regenerate Candidate
+                OutlinedButton(
+                    onClick = onRegenerate,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(48.dp),
+                    shape = RoundedCornerShape(12.dp),
+                    border = androidx.compose.foundation.BorderStroke(1.dp, TextSecondaryDark)
+                ) {
+                    Icon(
+                        imageVector = Icons.Rounded.Refresh,
+                        contentDescription = null,
+                        tint = TextPrimaryDark,
+                        modifier = Modifier.size(18.dp)
+                    )
+                    Spacer(modifier = Modifier.width(8.dp))
+                    Text(
+                        text = "Regenerate Candidate",
+                        color = TextPrimaryDark,
+                        fontWeight = FontWeight.SemiBold
+                    )
+                }
+
+                Spacer(modifier = Modifier.height(10.dp))
+
+                // Action 2: I've Updated It on the Website — Save to Vault
+                Button(
+                    onClick = onConfirm,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(48.dp),
+                    shape = RoundedCornerShape(12.dp),
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = EmeraldPrimary,
+                        contentColor = Color.Black
+                    )
+                ) {
+                    Text(
+                        text = "I've Updated It on the Website — Save to Vault",
+                        fontWeight = FontWeight.Bold,
+                        fontSize = 13.sp
+                    )
+                }
+
+                Spacer(modifier = Modifier.height(10.dp))
+
+                // Dismiss / Cancel button
+                OutlinedButton(
+                    onClick = onDismiss,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(44.dp),
+                    shape = RoundedCornerShape(12.dp),
+                    border = androidx.compose.foundation.BorderStroke(1.dp, DarkBorder)
+                ) {
+                    Text(
+                        text = "Cancel",
+                        color = TextSecondaryDark,
+                        fontWeight = FontWeight.Medium
+                    )
+                }
+            }
         }
     }
 }

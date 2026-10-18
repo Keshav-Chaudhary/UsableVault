@@ -13,7 +13,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
-import java.util.UUID
+import java.security.SecureRandom
 
 enum class SecuritySubScreen {
     AUDIT_HOME,
@@ -53,6 +53,9 @@ class SecurityViewModel(
 
     private val _snackbarMessage = MutableStateFlow<String?>(null)
     val snackbarMessage: StateFlow<String?> = _snackbarMessage.asStateFlow()
+
+    private val _candidateItem = MutableStateFlow<Pair<VaultItem, String>?>(null)
+    val candidateItem: StateFlow<Pair<VaultItem, String>?> = _candidateItem.asStateFlow()
 
     fun navigateToSubScreen(subScreen: SecuritySubScreen) {
         _currentSubScreen.value = subScreen
@@ -96,18 +99,55 @@ class SecurityViewModel(
         }
     }
 
-    fun improvePassword(item: VaultItem) {
+    fun prepareCandidateImprovement(item: VaultItem) {
+        val newPass = generateCandidatePassword()
+        _candidateItem.value = Pair(item, newPass)
+    }
+
+    fun regenerateCandidatePassword() {
+        val current = _candidateItem.value ?: return
+        val newPass = generateCandidatePassword()
+        _candidateItem.value = Pair(current.first, newPass)
+    }
+
+    fun confirmCandidateImprovement(item: VaultItem, newPassword: String) {
         viewModelScope.launch {
-            // Generate strong replacement password for this item
-            val newPass = "Uv#" + UUID.randomUUID().toString().replace("-", "").take(12) + "!9"
+            val updatedNotes = (item.notes + "\nPrevious Password: ${item.clearPassword}").trim()
             val updated = item.copy(
-                clearPassword = newPass,
+                clearPassword = newPassword,
+                notes = updatedNotes,
                 lastRotated = System.currentTimeMillis(),
-                strengthRating = PasswordStrength.evaluate(newPass)
+                strengthRating = PasswordStrength.evaluate(newPassword)
             )
             repository.updateItem(updated)
+            _candidateItem.value = null
             _snackbarMessage.value = "Upgraded password for ${item.title} to high entropy."
         }
+    }
+
+    fun dismissCandidateImprovement() {
+        _candidateItem.value = null
+    }
+
+    private fun generateCandidatePassword(length: Int = 16): String {
+        val uppers = "ABCDEFGHIJKLMNOPQRSTUVWXYZ"
+        val lowers = "abcdefghijklmnopqrstuvwxyz"
+        val digits = "0123456789"
+        val symbols = "!@#$%^&*()_+-=[]{}|;:,.<>?"
+        val allChars = uppers + lowers + digits + symbols
+        val random = SecureRandom()
+
+        val chars = mutableListOf(
+            uppers[random.nextInt(uppers.length)],
+            lowers[random.nextInt(lowers.length)],
+            digits[random.nextInt(digits.length)],
+            symbols[random.nextInt(symbols.length)]
+        )
+        repeat(length - 4) {
+            chars.add(allChars[random.nextInt(allChars.length)])
+        }
+        chars.shuffle(random)
+        return chars.joinToString("")
     }
 
     fun clearSnackbar() {

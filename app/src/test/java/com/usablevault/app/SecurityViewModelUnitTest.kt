@@ -15,7 +15,9 @@ import kotlinx.coroutines.test.setMain
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
@@ -47,6 +49,7 @@ class SecurityViewModelUnitTest {
         assertTrue(viewModel.notificationsEnabled.value)
         assertEquals("OLED Dark & Contrast - Midnight", viewModel.appearanceMode.value)
         assertNotNull(viewModel.auditReport.value)
+        assertNull(viewModel.candidateItem.value)
     }
 
     @Test
@@ -86,7 +89,7 @@ class SecurityViewModelUnitTest {
     }
 
     @Test
-    fun testImprovePasswordInRepository() = runTest {
+    fun testPrepareCandidateImprovementSetsStateWithoutUpdatingRepository() = runTest {
         val repository = VaultRepositoryImpl()
         val viewModel = SecurityViewModel(repository)
 
@@ -98,12 +101,113 @@ class SecurityViewModelUnitTest {
         )
         repository.addItem(weakItem)
 
-        viewModel.improvePassword(weakItem)
+        viewModel.prepareCandidateImprovement(weakItem)
         testDispatcher.scheduler.advanceUntilIdle()
 
+        val candidate = viewModel.candidateItem.value
+        assertNotNull(candidate)
+        assertEquals(weakItem.id, candidate!!.first.id)
+        assertTrue(candidate.second.length >= 16)
+
+        // Verify repository is NOT updated prematurely
+        val repoItem = repository.getItemById("test_weak_1")
+        assertNotNull(repoItem)
+        assertEquals("123", repoItem!!.clearPassword)
+    }
+
+    @Test
+    fun testDismissCandidateImprovementClearsStateWithoutUpdatingRepository() = runTest {
+        val repository = VaultRepositoryImpl()
+        val viewModel = SecurityViewModel(repository)
+
+        val weakItem = VaultItem(
+            id = "test_weak_1",
+            title = "Test Weak Login",
+            clearPassword = "123",
+            category = VaultCategory.LOGINS
+        )
+        repository.addItem(weakItem)
+
+        viewModel.prepareCandidateImprovement(weakItem)
+        testDispatcher.scheduler.advanceUntilIdle()
+        assertNotNull(viewModel.candidateItem.value)
+
+        viewModel.dismissCandidateImprovement()
+        testDispatcher.scheduler.advanceUntilIdle()
+
+        // Verify candidate state is cleared
+        assertNull(viewModel.candidateItem.value)
+
+        // Verify repository is unchanged
+        val repoItem = repository.getItemById("test_weak_1")
+        assertNotNull(repoItem)
+        assertEquals("123", repoItem!!.clearPassword)
+    }
+
+    @Test
+    fun testConfirmCandidateImprovementUpdatesRepositoryAndRetainsOldPasswordReference() = runTest {
+        val repository = VaultRepositoryImpl()
+        val viewModel = SecurityViewModel(repository)
+
+        val weakItem = VaultItem(
+            id = "test_weak_1",
+            title = "Test Weak Login",
+            clearPassword = "old_password_123",
+            notes = "Existing notes",
+            category = VaultCategory.LOGINS
+        )
+        repository.addItem(weakItem)
+
+        viewModel.prepareCandidateImprovement(weakItem)
+        testDispatcher.scheduler.advanceUntilIdle()
+
+        val candidatePassword = viewModel.candidateItem.value!!.second
+
+        viewModel.confirmCandidateImprovement(weakItem, candidatePassword)
+        testDispatcher.scheduler.advanceUntilIdle()
+
+        // Verify candidate state cleared
+        assertNull(viewModel.candidateItem.value)
+
+        // Verify repository item updated with new password
         val updatedItem = repository.getItemById("test_weak_1")
         assertNotNull(updatedItem)
-        assertTrue(updatedItem!!.clearPassword != "123")
-        assertTrue(updatedItem.clearPassword.length > 8)
+        assertEquals(candidatePassword, updatedItem!!.clearPassword)
+
+        // Verify old password retained in notes
+        assertTrue(updatedItem.notes.contains("Previous Password: old_password_123"))
+        assertTrue(updatedItem.notes.contains("Existing notes"))
+    }
+
+    @Test
+    fun testRegenerateCandidatePasswordUpdatesCandidateStateWithoutUpdatingRepository() = runTest {
+        val repository = VaultRepositoryImpl()
+        val viewModel = SecurityViewModel(repository)
+
+        val weakItem = VaultItem(
+            id = "test_weak_1",
+            title = "Test Weak Login",
+            clearPassword = "123",
+            category = VaultCategory.LOGINS
+        )
+        repository.addItem(weakItem)
+
+        viewModel.prepareCandidateImprovement(weakItem)
+        testDispatcher.scheduler.advanceUntilIdle()
+
+        val firstCandidatePassword = viewModel.candidateItem.value!!.second
+
+        viewModel.regenerateCandidatePassword()
+        testDispatcher.scheduler.advanceUntilIdle()
+
+        val secondCandidatePassword = viewModel.candidateItem.value!!.second
+        assertNotNull(secondCandidatePassword)
+        assertNotEquals(firstCandidatePassword, secondCandidatePassword)
+        assertEquals(weakItem.id, viewModel.candidateItem.value!!.first.id)
+
+        // Repository untouched
+        val repoItem = repository.getItemById("test_weak_1")
+        assertNotNull(repoItem)
+        assertEquals("123", repoItem!!.clearPassword)
     }
 }
