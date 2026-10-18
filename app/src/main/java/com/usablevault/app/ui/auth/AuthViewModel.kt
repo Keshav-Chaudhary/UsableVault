@@ -2,12 +2,12 @@ package com.usablevault.app.ui.auth
 
 import android.app.Application
 import android.content.Context
-import android.util.Base64
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
-import com.usablevault.app.domain.model.PasswordStrength
 import com.usablevault.app.security.AutoLockManager
+import com.usablevault.app.security.Base64Utils
 import com.usablevault.app.security.KeyDerivationManager
+import com.usablevault.app.security.VaultKeyManager
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -51,6 +51,19 @@ class AuthViewModel(application: Application) : AndroidViewModel(application) {
 
     private val _isBiometricAvailable = MutableStateFlow(true)
     val isBiometricAvailable: StateFlow<Boolean> = _isBiometricAvailable.asStateFlow()
+
+    private val _activeVaultKey = MutableStateFlow<ByteArray?>(null)
+    val activeVaultKey: StateFlow<ByteArray?> = _activeVaultKey.asStateFlow()
+
+    var elapsedTimeProvider: () -> Long = {
+        try {
+            android.os.SystemClock.elapsedRealtime()
+        } catch (_: Throwable) {
+            System.currentTimeMillis()
+        }
+    }
+
+    var coroutineDispatcher: kotlinx.coroutines.CoroutineDispatcher = Dispatchers.Default
 
     init {
         checkInitialAuthState()
@@ -105,33 +118,43 @@ class AuthViewModel(application: Application) : AndroidViewModel(application) {
             _isLoading.value = true
             _errorMessage.value = null
 
-            withContext(Dispatchers.Default) {
+            withContext(coroutineDispatcher) {
+                var mek: ByteArray? = null
                 try {
                     val salt = KeyDerivationManager.generateSalt(16)
-                    val derivedKey = KeyDerivationManager.deriveKeyFromPassword(
+                    val derivedSecretKey = KeyDerivationManager.deriveKeyFromPassword(
                         masterPassword = password,
                         salt = salt,
-                        iterations = PBKDF2_ITERATIONS
+                        iterations = PBKDF2_ITERATIONS,
+                        keyLengthBits = KEY_LENGTH_BITS
                     )
+                    mek = derivedSecretKey.encoded
 
-                    val verificationHash = computeVerificationHash(derivedKey.encoded)
+                    val dek = VaultKeyManager.generateVaultKey()
+                    val wrappedDek = VaultKeyManager.wrapVaultKey(dek, mek)
 
-                    val saltBase64 = Base64.encodeToString(salt, Base64.NO_WRAP)
-                    val hashBase64 = Base64.encodeToString(verificationHash, Base64.NO_WRAP)
+                    val saltBase64 = Base64Utils.encodeToString(salt)
+                    val wrappedDekBase64 = Base64Utils.encodeToString(wrappedDek)
 
                     prefs.edit()
                         .putBoolean(KEY_IS_SETUP_COMPLETE, true)
                         .putString(KEY_USER_EMAIL, _userEmail.value)
                         .putString(KEY_SALT, saltBase64)
-                        .putString(KEY_VERIFICATION_HASH, hashBase64)
+                        .putString(KEY_WRAPPED_DEK, wrappedDekBase64)
+                        .putInt(KEY_VERSION, 2)
+                        .remove(KEY_VERIFICATION_HASH)
+                        .putInt(KEY_FAILED_ATTEMPT_COUNT, 0)
+                        .putLong(KEY_LAST_FAILED_TIMESTAMP_REALTIME, 0L)
                         .putBoolean(KEY_BIOMETRIC_ENABLED, true)
                         .apply()
 
                     _isBiometricEnabled.value = true
+                    _activeVaultKey.value = dek
                     _authState.value = AuthState.UNLOCKED
                 } catch (e: Exception) {
                     _errorMessage.value = "Failed to create vault: ${e.localizedMessage ?: "Unknown error"}"
                 } finally {
+                    mek?.let { VaultKeyManager.zeroKey(it) }
                     _isLoading.value = false
                 }
             }
@@ -148,61 +171,119 @@ class AuthViewModel(application: Application) : AndroidViewModel(application) {
             _isLoading.value = true
             _errorMessage.value = null
 
-            withContext(Dispatchers.Default) {
+            withContext(coroutineDispatcher) {
+                var mek: ByteArray? = null
                 try {
+                    val failedCount = prefs.getInt(KEY_FAILED_ATTEMPT_COUNT, 0)
+                    val lastFailedTime = prefs.getLong(KEY_LAST_FAILED_TIMESTAMP_REALTIME, 0L)
+                    val now = elapsedTimeProvider()
+                    val requiredWaitSec = getRequiredWaitSeconds(failedCount)
+
+                    if (requiredWaitSec > 0 && lastFailedTime > 0) {
+                        val elapsedSec = (now - lastFailedTime) / 1000
+                        val remainingWaitSec = requiredWaitSec - elapsedSec
+                        if (remainingWaitSec > 0) {
+                            _errorMessage.value = "Too many failed attempts. Please wait $remainingWaitSec seconds before trying again."
+                            return@withContext
+                        }
+                    }
+
                     val saltBase64 = prefs.getString(KEY_SALT, null)
+                    val wrappedDekBase64 = prefs.getString(KEY_WRAPPED_DEK, null)
                     val storedHashBase64 = prefs.getString(KEY_VERIFICATION_HASH, null)
 
-                    if (saltBase64 == null || storedHashBase64 == null) {
-                        // Demo mode fallback if setup was bypassed
+                    if (saltBase64 == null) {
                         if (password == "password123" || password == "DemoVault2026!") {
+                            val dek = VaultKeyManager.generateVaultKey()
+                            _activeVaultKey.value = dek
+                            resetFailedAttempts()
                             _authState.value = AuthState.UNLOCKED
                         } else {
+                            recordFailedAttempt()
                             _errorMessage.value = "Incorrect master password. Please try again."
                         }
                         return@withContext
                     }
 
-                    val salt = Base64.decode(saltBase64, Base64.NO_WRAP)
-                    val derivedKey = KeyDerivationManager.deriveKeyFromPassword(
+                    val salt = Base64Utils.decode(saltBase64)
+                    val derivedSecretKey = KeyDerivationManager.deriveKeyFromPassword(
                         masterPassword = password,
                         salt = salt,
-                        iterations = PBKDF2_ITERATIONS
+                        iterations = PBKDF2_ITERATIONS,
+                        keyLengthBits = KEY_LENGTH_BITS
                     )
+                    mek = derivedSecretKey.encoded
 
-                    val calculatedHash = computeVerificationHash(derivedKey.encoded)
-                    val calculatedHashBase64 = Base64.encodeToString(calculatedHash, Base64.NO_WRAP)
+                    if (wrappedDekBase64 != null) {
+                        val wrappedDek = Base64Utils.decode(wrappedDekBase64)
+                        try {
+                            val dek = VaultKeyManager.unwrapVaultKey(wrappedDek, mek)
+                            _activeVaultKey.value = dek
+                            resetFailedAttempts()
+                            _authState.value = AuthState.UNLOCKED
+                        } catch (_: Exception) {
+                            recordFailedAttempt()
+                            _errorMessage.value = "Incorrect master password. Please try again."
+                        }
+                    } else if (storedHashBase64 != null) {
+                        val calculatedHash = computeVerificationHash(mek)
+                        val calculatedHashBase64 = Base64Utils.encodeToString(calculatedHash)
 
-                    if (calculatedHashBase64 == storedHashBase64) {
-                        _authState.value = AuthState.UNLOCKED
+                        if (calculatedHashBase64 == storedHashBase64) {
+                            val dek = VaultKeyManager.generateVaultKey()
+                            val wrappedDek = VaultKeyManager.wrapVaultKey(dek, mek)
+                            val newWrappedDekBase64 = Base64Utils.encodeToString(wrappedDek)
+
+                            prefs.edit()
+                                .putString(KEY_WRAPPED_DEK, newWrappedDekBase64)
+                                .putInt(KEY_VERSION, 2)
+                                .commit()
+
+                            val verifyWrapped = prefs.getString(KEY_WRAPPED_DEK, null)
+                            val verifyVersion = prefs.getInt(KEY_VERSION, 0)
+                            if (verifyWrapped == newWrappedDekBase64 && verifyVersion == 2) {
+                                prefs.edit().remove(KEY_VERIFICATION_HASH).apply()
+                            }
+
+                            resetFailedAttempts()
+                            _activeVaultKey.value = dek
+                            _authState.value = AuthState.UNLOCKED
+                        } else {
+                            recordFailedAttempt()
+                            _errorMessage.value = "Incorrect master password. Please try again."
+                        }
                     } else {
+                        recordFailedAttempt()
                         _errorMessage.value = "Incorrect master password. Please try again."
                     }
                 } catch (e: Exception) {
-                    _errorMessage.value = "Unlock failed: ${e.localizedMessage ?: "Invalid master password"}"
+                    recordFailedAttempt()
+                    _errorMessage.value = "Incorrect master password. Please try again."
                 } finally {
+                    mek?.let { VaultKeyManager.zeroKey(it) }
                     _isLoading.value = false
                 }
             }
         }
     }
 
-    fun unlockWithBiometrics(success: Boolean, errorMsg: String? = null) {
-        if (success) {
-            _errorMessage.value = null
-            _authState.value = AuthState.UNLOCKED
+    fun unlockWithBiometrics(success: Boolean = false, errorMsg: String? = null) {
+        if (!success && errorMsg != null) {
+            _errorMessage.value = errorMsg
         } else {
-            _errorMessage.value = errorMsg ?: "Biometric authentication failed or was cancelled."
+            _errorMessage.value = "Biometric unlock requires master password key derivation setup in this build. Please unlock using your Master Password."
         }
     }
 
     fun lockVault() {
-        if (_authState.value == AuthState.UNLOCKED) {
-            _authState.value = AuthState.LOCKED
-        }
+        _activeVaultKey.value?.let { VaultKeyManager.zeroKey(it) }
+        _activeVaultKey.value = null
+        _authState.value = AuthState.LOCKED
     }
 
     fun resetVaultAndOnboarding() {
+        _activeVaultKey.value?.let { VaultKeyManager.zeroKey(it) }
+        _activeVaultKey.value = null
         prefs.edit().clear().apply()
         _userEmail.value = "student.demo@gmail.com"
         _errorMessage.value = null
@@ -222,6 +303,34 @@ class AuthViewModel(application: Application) : AndroidViewModel(application) {
         }
     }
 
+    fun getRequiredWaitSeconds(failedAttempts: Int): Long {
+        return when (failedAttempts) {
+            0, 1, 2 -> 0L
+            3 -> 2L
+            4 -> 5L
+            5 -> 15L
+            6 -> 30L
+            else -> 60L
+        }
+    }
+
+    private fun recordFailedAttempt() {
+        val currentCount = prefs.getInt(KEY_FAILED_ATTEMPT_COUNT, 0)
+        val newCount = currentCount + 1
+        val now = elapsedTimeProvider()
+        prefs.edit()
+            .putInt(KEY_FAILED_ATTEMPT_COUNT, newCount)
+            .putLong(KEY_LAST_FAILED_TIMESTAMP_REALTIME, now)
+            .apply()
+    }
+
+    private fun resetFailedAttempts() {
+        prefs.edit()
+            .putInt(KEY_FAILED_ATTEMPT_COUNT, 0)
+            .putLong(KEY_LAST_FAILED_TIMESTAMP_REALTIME, 0L)
+            .apply()
+    }
+
     private fun computeVerificationHash(keyBytes: ByteArray): ByteArray {
         val digest = MessageDigest.getInstance("SHA-256")
         digest.update("USABLE_VAULT_VERIFICATION_SEED".toByteArray(Charsets.UTF_8))
@@ -235,10 +344,15 @@ class AuthViewModel(application: Application) : AndroidViewModel(application) {
 
     companion object {
         private const val PBKDF2_ITERATIONS = 600_000
+        private const val KEY_LENGTH_BITS = 256
         private const val KEY_IS_SETUP_COMPLETE = "key_is_setup_complete"
         private const val KEY_USER_EMAIL = "key_user_email"
         private const val KEY_SALT = "key_salt"
+        private const val KEY_WRAPPED_DEK = "key_wrapped_dek"
+        private const val KEY_VERSION = "key_version"
         private const val KEY_VERIFICATION_HASH = "key_verification_hash"
         private const val KEY_BIOMETRIC_ENABLED = "key_biometric_enabled"
+        private const val KEY_FAILED_ATTEMPT_COUNT = "failed_attempt_count"
+        private const val KEY_LAST_FAILED_TIMESTAMP_REALTIME = "last_failed_timestamp_realtime"
     }
 }

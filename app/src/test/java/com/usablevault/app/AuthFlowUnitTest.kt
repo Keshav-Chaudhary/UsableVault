@@ -3,11 +3,12 @@ package com.usablevault.app
 import com.usablevault.app.domain.model.PasswordStrength
 import com.usablevault.app.security.AutoLockTimeout
 import com.usablevault.app.security.KeyDerivationManager
+import com.usablevault.app.security.VaultKeyManager
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
-import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import java.security.GeneralSecurityException
 import java.security.MessageDigest
 
 class AuthFlowUnitTest {
@@ -65,5 +66,49 @@ class AuthFlowUnitTest {
         assertEquals(60_000L, AutoLockTimeout.ONE_MINUTE.timeoutMillis)
         assertEquals(300_000L, AutoLockTimeout.FIVE_MINUTES.timeoutMillis)
         assertEquals(-1L, AutoLockTimeout.NEVER.timeoutMillis)
+    }
+
+    @Test
+    fun testMasterPasswordUnwrapsVaultKeySuccessfully() {
+        val masterPassword = "MasterVaultSecret2026!"
+        val salt = KeyDerivationManager.generateSalt(16)
+        val mek = KeyDerivationManager.deriveKeyFromPassword(masterPassword, salt, 10_000, 256).encoded
+
+        val dek = VaultKeyManager.generateVaultKey()
+        assertEquals(32, dek.size)
+
+        val wrappedBlob = VaultKeyManager.wrapVaultKey(dek, mek)
+        assertTrue(wrappedBlob.size > 32)
+
+        val unwrappedDek = VaultKeyManager.unwrapVaultKey(wrappedBlob, mek)
+        assertTrue(unwrappedDek.contentEquals(dek))
+    }
+
+    @Test
+    fun testIncorrectMasterPasswordFailsTagCheck() {
+        val correctPass = "MasterVaultSecret2026!"
+        val wrongPass = "WrongMasterPassword2026!"
+        val salt = KeyDerivationManager.generateSalt(16)
+
+        val mekCorrect = KeyDerivationManager.deriveKeyFromPassword(correctPass, salt, 10_000, 256).encoded
+        val mekWrong = KeyDerivationManager.deriveKeyFromPassword(wrongPass, salt, 10_000, 256).encoded
+
+        val dek = VaultKeyManager.generateVaultKey()
+        val wrappedBlob = VaultKeyManager.wrapVaultKey(dek, mekCorrect)
+
+        var caughtException = false
+        try {
+            VaultKeyManager.unwrapVaultKey(wrappedBlob, mekWrong)
+        } catch (_: GeneralSecurityException) {
+            caughtException = true
+        }
+        assertTrue("Unwrapping with incorrect MEK must throw GeneralSecurityException", caughtException)
+    }
+
+    @Test
+    fun testVaultKeyZeroingOnLock() {
+        val keyBuffer = byteArrayOf(1, 2, 3, 4, 5, 6, 7, 8)
+        VaultKeyManager.zeroKey(keyBuffer)
+        assertTrue(keyBuffer.all { it == 0.toByte() })
     }
 }

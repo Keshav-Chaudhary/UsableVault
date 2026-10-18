@@ -23,7 +23,13 @@ class AutoLockManager(
     private val onLockRequested: () -> Unit
 ) : DefaultLifecycleObserver, Application.ActivityLifecycleCallbacks {
 
-    private val handler = Handler(Looper.getMainLooper())
+    private val handler: Handler? by lazy {
+        try {
+            Handler(Looper.getMainLooper())
+        } catch (_: Throwable) {
+            null
+        }
+    }
 
     private val _timeoutSetting = MutableStateFlow(AutoLockTimeout.IMMEDIATELY)
     val timeoutSetting: StateFlow<AutoLockTimeout> = _timeoutSetting.asStateFlow()
@@ -50,20 +56,24 @@ class AutoLockManager(
     }
 
     fun resetInactivityTimer() {
-        handler.removeCallbacks(inactivityRunnable)
+        handler?.removeCallbacks(inactivityRunnable)
         val timeoutMs = _timeoutSetting.value.timeoutMillis
         if (timeoutMs > 0) {
-            handler.postDelayed(inactivityRunnable, timeoutMs)
+            handler?.postDelayed(inactivityRunnable, timeoutMs)
         }
     }
 
     fun attachToApplication(application: Application) {
-        application.registerActivityLifecycleCallbacks(this)
+        try {
+            application.registerActivityLifecycleCallbacks(this)
+        } catch (_: Throwable) {}
     }
 
     fun detachFromApplication(application: Application) {
-        application.unregisterActivityLifecycleCallbacks(this)
-        handler.removeCallbacks(inactivityRunnable)
+        try {
+            application.unregisterActivityLifecycleCallbacks(this)
+        } catch (_: Throwable) {}
+        handler?.removeCallbacks(inactivityRunnable)
     }
 
     override fun onStart(owner: LifecycleOwner) {
@@ -92,7 +102,7 @@ class AutoLockManager(
     private fun handleAppBackgrounded() {
         isAppInBackground = true
         backgroundTimestamp = System.currentTimeMillis()
-        handler.removeCallbacks(inactivityRunnable)
+        handler?.removeCallbacks(inactivityRunnable)
 
         if (_timeoutSetting.value == AutoLockTimeout.IMMEDIATELY) {
             onLockRequested()
