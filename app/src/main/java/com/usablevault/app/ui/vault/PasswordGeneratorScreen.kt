@@ -131,7 +131,7 @@ fun PasswordGeneratorScreen(
                     )
                     Spacer(modifier = Modifier.width(6.dp))
                     Text(
-                        text = "CRYPTOGRAPHICALLY SECURE • 128-BIT",
+                        text = "CRYPTOGRAPHICALLY SECURE GENERATOR",
                         fontSize = 11.sp,
                         fontWeight = FontWeight.Bold,
                         color = EmeraldPrimary

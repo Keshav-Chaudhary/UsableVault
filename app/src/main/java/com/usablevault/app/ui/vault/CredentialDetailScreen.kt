@@ -207,7 +207,7 @@ fun CredentialDetailScreen(
                             Column {
                                 Row(verticalAlignment = Alignment.CenterVertically) {
                                     Text(
-                                        text = "VAULT INTEGRITY",
+                                        text = "PASSWORD STRENGTH",
                                         fontSize = 11.sp,
                                         fontWeight = FontWeight.Bold,
                                         color = MaterialTheme.colorScheme.onSurfaceVariant
@@ -220,7 +220,7 @@ fun CredentialDetailScreen(
                                             .padding(horizontal = 6.dp, vertical = 2.dp)
                                     ) {
                                         Text(
-                                            text = "${item.strengthRating.score}% • ${item.strengthRating.label}",
+                                            text = item.strengthRating.label,
                                             fontSize = 10.sp,
                                             fontWeight = FontWeight.Bold,
                                             color = SuccessGreen

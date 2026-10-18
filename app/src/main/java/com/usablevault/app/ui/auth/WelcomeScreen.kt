@@ -88,7 +88,7 @@ fun WelcomeScreen(
                             )
                             Spacer(modifier = Modifier.width(6.dp))
                             Text(
-                                text = "AES-256 GCM ENCRYPTED",
+                                text = "AES-256-GCM LOCAL VAULT",
                                 fontSize = 11.sp,
                                 fontWeight = FontWeight.Bold,
                                 color = MaterialTheme.colorScheme.primary,

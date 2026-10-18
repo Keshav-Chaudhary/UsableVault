@@ -52,17 +52,21 @@ object ClipboardHelper {
         expectedText: String,
         onCleared: (() -> Unit)?
     ) {
-        val clip = clipboardManager.primaryClip
-        if (clip != null && clip.itemCount > 0) {
-            val currentText = clip.getItemAt(0).text?.toString()
-            if (currentText == expectedText) {
-                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
-                    clipboardManager.clearPrimaryClip()
-                } else {
-                    clipboardManager.setPrimaryClip(ClipData.newPlainText("", ""))
+        try {
+            val clip = clipboardManager.primaryClip
+            if (clip != null && clip.itemCount > 0) {
+                val currentText = clip.getItemAt(0).text?.toString()
+                if (currentText == expectedText) {
+                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+                        clipboardManager.clearPrimaryClip()
+                    } else {
+                        clipboardManager.setPrimaryClip(ClipData.newPlainText("", ""))
+                    }
+                    onCleared?.invoke()
                 }
-                onCleared?.invoke()
             }
+        } catch (_: Exception) {
+            // Ignore security or state exceptions during background clipboard operations
         }
     }
 

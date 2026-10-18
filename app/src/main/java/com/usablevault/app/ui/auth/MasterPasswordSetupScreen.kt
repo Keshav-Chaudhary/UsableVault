@@ -141,7 +141,7 @@ fun MasterPasswordSetupScreen(
                         )
                     }
 
-                    // Top Badge: END-TO-END ENCRYPTED
+                    // Top Badge: LOCAL ZERO-KNOWLEDGE VAULT
                     Surface(
                         shape = RoundedCornerShape(50.dp),
                         color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.6f)
@@ -158,7 +158,7 @@ fun MasterPasswordSetupScreen(
                             )
                             Spacer(modifier = Modifier.width(6.dp))
                             Text(
-                                text = "END-TO-END ENCRYPTED",
+                                text = "LOCAL ZERO-KNOWLEDGE VAULT",
                                 fontSize = 11.sp,
                                 fontWeight = FontWeight.Bold,
                                 color = MaterialTheme.colorScheme.primary,
@@ -391,6 +391,37 @@ fun MasterPasswordSetupScreen(
                     }
                 }
 
+                Spacer(modifier = Modifier.height(12.dp))
+
+                // Recovery Warning Note Card
+                Card(
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = RoundedCornerShape(16.dp),
+                    colors = CardDefaults.cardColors(
+                        containerColor = MaterialTheme.colorScheme.errorContainer.copy(alpha = 0.3f)
+                    )
+                ) {
+                    Row(
+                        modifier = Modifier.padding(14.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Icon(
+                            imageVector = Icons.Rounded.Shield,
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme.error,
+                            modifier = Modifier.size(20.dp)
+                        )
+                        Spacer(modifier = Modifier.width(12.dp))
+                        Text(
+                            text = "There is no master-password reset or recovery code. If you forget this password, you may permanently lose access to your vault.",
+                            fontSize = 12.sp,
+                            color = MaterialTheme.colorScheme.onErrorContainer,
+                            fontWeight = FontWeight.Medium,
+                            lineHeight = 16.sp
+                        )
+                    }
+                }
+
                 if (errorMessage != null) {
                     Spacer(modifier = Modifier.height(12.dp))
                     Text(
@@ -452,7 +483,7 @@ fun MasterPasswordSetupScreen(
 
                 // Footnote
                 Text(
-                    text = "Never share your master password. It cannot be recovered if lost.",
+                    text = "There is no master-password reset or recovery code. If you forget this password, you may permanently lose access to your vault.",
                     fontSize = 11.sp,
                     color = MaterialTheme.colorScheme.outline,
                     fontWeight = FontWeight.Medium

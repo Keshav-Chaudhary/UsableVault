@@ -200,7 +200,7 @@ fun SettingsScreen(
                         )
                         Spacer(modifier = Modifier.width(6.dp))
                         Text(
-                            text = "HARDWARE ENCRYPTED",
+                            text = "HARDWARE-BACKED KEYSTORE",
                             style = MaterialTheme.typography.labelSmall,
                             fontWeight = FontWeight.Bold,
                             color = EmeraldOnContainer
@@ -321,11 +321,11 @@ fun SettingsScreen(
 
                     SettingsDivider()
 
-                    // Item 4: Breach Check
+                    // Item 4: Local Security Audit
                     SettingsRowToggleItem(
                         icon = Icons.Rounded.Shield,
-                        title = "Breach Check",
-                        subtitle = "Your passwords are checked against known breach data. Your actual passwords are not displayed.",
+                        title = "Local Security Audit",
+                        subtitle = "Checks credentials locally for weak patterns and password reuse.",
                         checked = breachCheckEnabled,
                         onCheckedChange = { viewModel.toggleBreachCheck(it) }
                     )

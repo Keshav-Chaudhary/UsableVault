@@ -177,7 +177,7 @@ fun DeleteConfirmationDialog(
                     )
                     Spacer(modifier = Modifier.width(4.dp))
                     Text(
-                        text = "Encrypted sync logs will clear instantly",
+                        text = "Local vault record will be deleted",
                         fontSize = 11.sp,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
