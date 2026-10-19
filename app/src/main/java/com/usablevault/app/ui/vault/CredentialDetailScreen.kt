@@ -73,7 +73,8 @@ fun CredentialDetailScreen(
     viewModel: VaultViewModel,
     onBack: () -> Unit,
     onEdit: (VaultItem) -> Unit,
-    onDelete: (VaultItem) -> Unit
+    onDelete: (VaultItem) -> Unit,
+    onCheckWeakPassword: () -> Unit = {}
 ) {
     val context = LocalContext.current
     var passwordVisible by remember { mutableStateOf(false) }
@@ -237,13 +238,16 @@ fun CredentialDetailScreen(
                             }
                         }
 
-                        TextButton(onClick = { /* Audit action */ }) {
-                            Text(
-                                text = "Audit",
-                                fontWeight = FontWeight.Bold,
-                                color = EmeraldPrimary,
-                                fontSize = 13.sp
-                            )
+                        val isWeakItem = item.strengthRating == com.usablevault.app.domain.model.PasswordStrength.VERY_WEAK || item.strengthRating == com.usablevault.app.domain.model.PasswordStrength.WEAK
+                        if (isWeakItem) {
+                            TextButton(onClick = onCheckWeakPassword) {
+                                Text(
+                                    text = "Check",
+                                    fontWeight = FontWeight.Bold,
+                                    color = EmeraldPrimary,
+                                    fontSize = 13.sp
+                                )
+                            }
                         }
                     }
                 }

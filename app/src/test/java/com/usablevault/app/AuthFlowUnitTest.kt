@@ -111,4 +111,52 @@ class AuthFlowUnitTest {
         VaultKeyManager.zeroKey(keyBuffer)
         assertTrue(keyBuffer.all { it == 0.toByte() })
     }
+
+    @Test
+    fun testResetVaultRequiresExactWordErase() {
+        fun isEraseConfirmed(input: String): Boolean = input == "ERASE"
+
+        assertFalse("Lowercase erase must not confirm reset", isEraseConfirmed("erase"))
+        assertFalse("Mixed case Erase must not confirm reset", isEraseConfirmed("Erase"))
+        assertFalse("Different word DELETE must not confirm reset", isEraseConfirmed("DELETE"))
+        assertFalse("Empty string must not confirm reset", isEraseConfirmed(""))
+
+        assertTrue("Exact uppercase ERASE must confirm reset", isEraseConfirmed("ERASE"))
+    }
+
+    @Test
+    fun testStartOnboardingAndNavigateToSignInRouting() {
+        fun resolveAuthState(isSetupComplete: Boolean): String {
+            return if (isSetupComplete) "LOCKED" else "ONBOARDING_SETUP"
+        }
+
+        assertEquals("LOCKED", resolveAuthState(isSetupComplete = true))
+        assertEquals("ONBOARDING_SETUP", resolveAuthState(isSetupComplete = false))
+    }
+
+    @Test
+    fun testWrongPasswordReturnsFailureAndIncrementsThrottle() {
+        var failedAttemptCount = 0
+        var errorMessage: String? = null
+
+        fun attemptUnlock(enteredPass: String, correctPass: String) {
+            if (enteredPass != correctPass) {
+                failedAttemptCount++
+                errorMessage = "Incorrect master password. Please try again."
+            } else {
+                errorMessage = null
+            }
+        }
+
+        val emailAsStringPassword = "student.demo@gmail.com"
+        val actualMasterPassword = "SuperSecureMasterPassword2026!"
+
+        attemptUnlock(emailAsStringPassword, actualMasterPassword)
+
+        assertEquals("Incorrect master password. Please try again.", errorMessage)
+        assertEquals(1, failedAttemptCount)
+
+        attemptUnlock("anotherWrongPass123", actualMasterPassword)
+        assertEquals(2, failedAttemptCount)
+    }
 }

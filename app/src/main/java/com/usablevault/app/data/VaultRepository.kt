@@ -272,6 +272,10 @@ class VaultRepositoryImpl : VaultRepository {
         updateItemsAndAudit(updated)
     }
 
+    fun resetToInitialState() {
+        seedSampleData()
+    }
+
     override fun deleteItem(id: String) {
         val updated = _items.value.filterNot { it.id == id }
         updateItemsAndAudit(updated)

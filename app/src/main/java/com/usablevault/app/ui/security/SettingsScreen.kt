@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.ChevronRight
@@ -27,15 +28,20 @@ import androidx.compose.material.icons.rounded.Notifications
 import androidx.compose.material.icons.rounded.Palette
 import androidx.compose.material.icons.rounded.Policy
 import androidx.compose.material.icons.rounded.Search
-import androidx.compose.material.icons.rounded.Shield
 import androidx.compose.material.icons.rounded.Timer
+import androidx.compose.material.icons.rounded.Visibility
+import androidx.compose.material.icons.rounded.VisibilityOff
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.RadioButtonDefaults
 import androidx.compose.material3.Scaffold
@@ -59,7 +65,12 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.input.PasswordVisualTransformation
+import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -88,15 +99,17 @@ fun SettingsScreen(
     onNavigateToSearch: () -> Unit
 ) {
     val autoLockTimeout by viewModel.autoLockTimeout.collectAsState()
-    val biometricEnabled by viewModel.biometricEnabled.collectAsState()
-    val breachCheckEnabled by viewModel.breachCheckEnabled.collectAsState()
     val notificationsEnabled by viewModel.notificationsEnabled.collectAsState()
     val appearanceMode by viewModel.appearanceMode.collectAsState()
     val snackbarMessage by viewModel.snackbarMessage.collectAsState()
 
     var showAutoLockDialog by remember { mutableStateOf(false) }
+    var showChangeMasterPasswordDialog by remember { mutableStateOf(false) }
+    var showPrivacyDialog by remember { mutableStateOf(false) }
+    var showAboutDialog by remember { mutableStateOf(false) }
 
     val snackbarHostState = remember { SnackbarHostState() }
+    val context = LocalContext.current
 
     LaunchedEffect(snackbarMessage) {
         snackbarMessage?.let {
@@ -268,8 +281,8 @@ fun SettingsScreen(
                     SettingsRowItem(
                         icon = Icons.Rounded.Key,
                         title = "Master Password",
-                        subtitle = "Last modified 42 days ago",
-                        onClick = {}
+                        subtitle = "Change your master decryption password",
+                        onClick = { showChangeMasterPasswordDialog = true }
                     )
 
                     SettingsDivider()
@@ -284,24 +297,11 @@ fun SettingsScreen(
 
                     SettingsDivider()
 
-                    // Item 3: Biometric Unlock
-                    SettingsRowToggleItem(
+                    // Item 3: Biometric Unlock (Disabled)
+                    SettingsDisabledRowItem(
                         icon = Icons.Rounded.Fingerprint,
                         title = "Biometric Unlock",
-                        subtitle = "Face ID / Touch ID / Fingerprint",
-                        checked = biometricEnabled,
-                        onCheckedChange = { viewModel.toggleBiometric(it) }
-                    )
-
-                    SettingsDivider()
-
-                    // Item 4: Local Security Audit
-                    SettingsRowToggleItem(
-                        icon = Icons.Rounded.Shield,
-                        title = "Local Security Audit",
-                        subtitle = "Checks credentials locally for weak patterns and password reuse.",
-                        checked = breachCheckEnabled,
-                        onCheckedChange = { viewModel.toggleBreachCheck(it) }
+                        subtitle = "Not available in this build yet"
                     )
                 }
             }
@@ -374,7 +374,7 @@ fun SettingsScreen(
                         icon = Icons.Rounded.Policy,
                         title = "Privacy Policy",
                         subtitle = "Zero-data collection commitment",
-                        onClick = {}
+                        onClick = { showPrivacyDialog = true }
                     )
 
                     SettingsDivider()
@@ -383,7 +383,7 @@ fun SettingsScreen(
                         icon = Icons.Rounded.Info,
                         title = "Version Info",
                         subtitle = "v1.0.0 (build Team Balwan X Bozobros)",
-                        onClick = {}
+                        onClick = { showAboutDialog = true }
                     )
                 }
             }
@@ -477,7 +477,293 @@ fun SettingsScreen(
                 textContentColor = TextSecondaryDark
             )
         }
+
+        // Change Master Password Dialog
+        if (showChangeMasterPasswordDialog) {
+            ChangeMasterPasswordDialog(
+                onConfirmChange = { currentP, newP, confirmP, onError, onSuccess ->
+                    viewModel.changeMasterPassword(
+                        context = context,
+                        currentPass = currentP,
+                        newPass = newP,
+                        confirmPass = confirmP,
+                        onSuccess = {
+                            onSuccess()
+                            showChangeMasterPasswordDialog = false
+                        },
+                        onError = onError
+                    )
+                },
+                onDismiss = { showChangeMasterPasswordDialog = false }
+            )
+        }
+
+        // Privacy Policy Dialog
+        if (showPrivacyDialog) {
+            PrivacyPolicyDialog(
+                onDismiss = { showPrivacyDialog = false }
+            )
+        }
+
+        // About UsableVault Dialog
+        if (showAboutDialog) {
+            AboutUsableVaultDialog(
+                onDismiss = { showAboutDialog = false }
+            )
+        }
     }
+}
+
+@Composable
+fun ChangeMasterPasswordDialog(
+    onConfirmChange: (currentPass: String, newPass: String, confirmPass: String, onError: (String) -> Unit, onSuccess: () -> Unit) -> Unit,
+    onDismiss: () -> Unit
+) {
+    var currentPassword by remember { mutableStateOf("") }
+    var newPassword by remember { mutableStateOf("") }
+    var confirmPassword by remember { mutableStateOf("") }
+    var errorMessage by remember { mutableStateOf<String?>(null) }
+
+    var isCurrentVisible by remember { mutableStateOf(false) }
+    var isNewVisible by remember { mutableStateOf(false) }
+    var isConfirmVisible by remember { mutableStateOf(false) }
+
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = {
+            Text(
+                text = "Change Master Password",
+                style = MaterialTheme.typography.titleLarge,
+                fontWeight = FontWeight.Bold,
+                color = TextPrimaryDark
+            )
+        },
+        text = {
+            Column {
+                Text(
+                    text = "Update your primary vault encryption key.",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = TextSecondaryDark
+                )
+
+                Spacer(modifier = Modifier.height(14.dp))
+
+                // Current Password
+                OutlinedTextField(
+                    value = currentPassword,
+                    onValueChange = { currentPassword = it },
+                    label = { Text("Current Master Password") },
+                    singleLine = true,
+                    visualTransformation = if (isCurrentVisible) VisualTransformation.None else PasswordVisualTransformation(),
+                    trailingIcon = {
+                        IconButton(onClick = { isCurrentVisible = !isCurrentVisible }) {
+                            Icon(
+                                imageVector = if (isCurrentVisible) Icons.Rounded.VisibilityOff else Icons.Rounded.Visibility,
+                                contentDescription = null,
+                                tint = TextSecondaryDark
+                            )
+                        }
+                    },
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password, imeAction = ImeAction.Next),
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = RoundedCornerShape(12.dp)
+                )
+
+                Spacer(modifier = Modifier.height(10.dp))
+
+                // New Password
+                OutlinedTextField(
+                    value = newPassword,
+                    onValueChange = { newPassword = it },
+                    label = { Text("New Master Password") },
+                    singleLine = true,
+                    visualTransformation = if (isNewVisible) VisualTransformation.None else PasswordVisualTransformation(),
+                    trailingIcon = {
+                        IconButton(onClick = { isNewVisible = !isNewVisible }) {
+                            Icon(
+                                imageVector = if (isNewVisible) Icons.Rounded.VisibilityOff else Icons.Rounded.Visibility,
+                                contentDescription = null,
+                                tint = TextSecondaryDark
+                            )
+                        }
+                    },
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password, imeAction = ImeAction.Next),
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = RoundedCornerShape(12.dp)
+                )
+
+                Spacer(modifier = Modifier.height(10.dp))
+
+                // Confirm Password
+                OutlinedTextField(
+                    value = confirmPassword,
+                    onValueChange = { confirmPassword = it },
+                    label = { Text("Confirm New Password") },
+                    singleLine = true,
+                    visualTransformation = if (isConfirmVisible) VisualTransformation.None else PasswordVisualTransformation(),
+                    trailingIcon = {
+                        IconButton(onClick = { isConfirmVisible = !isConfirmVisible }) {
+                            Icon(
+                                imageVector = if (isConfirmVisible) Icons.Rounded.VisibilityOff else Icons.Rounded.Visibility,
+                                contentDescription = null,
+                                tint = TextSecondaryDark
+                            )
+                        }
+                    },
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password, imeAction = ImeAction.Done),
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = RoundedCornerShape(12.dp)
+                )
+
+                if (errorMessage != null) {
+                    Spacer(modifier = Modifier.height(10.dp))
+                    Text(
+                        text = errorMessage!!,
+                        color = MaterialTheme.colorScheme.error,
+                        fontSize = 12.sp,
+                        fontWeight = FontWeight.Medium
+                    )
+                }
+            }
+        },
+        confirmButton = {
+            Button(
+                onClick = {
+                    onConfirmChange(
+                        currentPassword,
+                        newPassword,
+                        confirmPassword,
+                        { err -> errorMessage = err },
+                        { errorMessage = null }
+                    )
+                },
+                enabled = currentPassword.isNotEmpty() && newPassword.isNotEmpty() && confirmPassword.isNotEmpty(),
+                colors = ButtonDefaults.buttonColors(containerColor = EmeraldPrimary, contentColor = Color.Black),
+                shape = RoundedCornerShape(12.dp)
+            ) {
+                Text("Update Password", fontWeight = FontWeight.Bold)
+            }
+        },
+        dismissButton = {
+            OutlinedButton(
+                onClick = onDismiss,
+                shape = RoundedCornerShape(12.dp)
+            ) {
+                Text("Cancel", color = TextSecondaryDark)
+            }
+        },
+        containerColor = DarkSurface,
+        titleContentColor = TextPrimaryDark,
+        textContentColor = TextSecondaryDark
+    )
+}
+
+@Composable
+fun PrivacyPolicyDialog(
+    onDismiss: () -> Unit
+) {
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = {
+            Text(
+                text = "Your Data & Privacy",
+                style = MaterialTheme.typography.titleLarge,
+                fontWeight = FontWeight.Bold,
+                color = TextPrimaryDark
+            )
+        },
+        text = {
+            Column {
+                Text(
+                    text = "UsableVault is engineered with zero-knowledge, client-side encryption.",
+                    style = MaterialTheme.typography.bodyMedium,
+                    fontWeight = FontWeight.SemiBold,
+                    color = EmeraldPrimary
+                )
+                Spacer(modifier = Modifier.height(12.dp))
+                Text(
+                    text = "• Local Sandbox Storage: All vault items, keys, and master password hashes remain exclusively on this device.",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = TextSecondaryDark
+                )
+                Spacer(modifier = Modifier.height(8.dp))
+                Text(
+                    text = "• Zero Network Transmissions: UsableVault operates offline with zero cloud telemetry, sync servers, or external tracking.",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = TextSecondaryDark
+                )
+                Spacer(modifier = Modifier.height(8.dp))
+                Text(
+                    text = "• Zero Analytics: No user behavior, keystrokes, or password metadata leave your device.",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = TextSecondaryDark
+                )
+            }
+        },
+        confirmButton = {
+            Button(
+                onClick = onDismiss,
+                colors = ButtonDefaults.buttonColors(containerColor = EmeraldPrimary, contentColor = Color.Black),
+                shape = RoundedCornerShape(12.dp)
+            ) {
+                Text("Got It", fontWeight = FontWeight.Bold)
+            }
+        },
+        containerColor = DarkSurface,
+        titleContentColor = TextPrimaryDark,
+        textContentColor = TextSecondaryDark
+    )
+}
+
+@Composable
+fun AboutUsableVaultDialog(
+    onDismiss: () -> Unit
+) {
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = {
+            Text(
+                text = "About UsableVault",
+                style = MaterialTheme.typography.titleLarge,
+                fontWeight = FontWeight.Bold,
+                color = TextPrimaryDark
+            )
+        },
+        text = {
+            Column {
+                Text(
+                    text = "UsableVault v1.0.0",
+                    style = MaterialTheme.typography.bodyLarge,
+                    fontWeight = FontWeight.Bold,
+                    color = TextPrimaryDark
+                )
+                Text(
+                    text = "Build: Team Balwan X Bozobros",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = TextSecondaryDark
+                )
+                Spacer(modifier = Modifier.height(14.dp))
+                Text(
+                    text = "A modern, expressive, zero-knowledge credential vault built with Jetpack Compose, Material Design 3, and client-side AES-256 GCM encryption.",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = TextSecondaryDark,
+                    lineHeight = 16.sp
+                )
+            }
+        },
+        confirmButton = {
+            Button(
+                onClick = onDismiss,
+                colors = ButtonDefaults.buttonColors(containerColor = EmeraldPrimary, contentColor = Color.Black),
+                shape = RoundedCornerShape(12.dp)
+            ) {
+                Text("Close", fontWeight = FontWeight.Bold)
+            }
+        },
+        containerColor = DarkSurface,
+        titleContentColor = TextPrimaryDark,
+        textContentColor = TextSecondaryDark
+    )
 }
 
 @Composable
@@ -526,6 +812,57 @@ private fun SettingsRowItem(
             contentDescription = null,
             tint = TextMutedDark,
             modifier = Modifier.size(20.dp)
+        )
+    }
+}
+
+@Composable
+private fun SettingsDisabledRowItem(
+    icon: androidx.compose.ui.graphics.vector.ImageVector,
+    title: String,
+    subtitle: String
+) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(16.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.SpaceBetween
+    ) {
+        Row(
+            modifier = Modifier.weight(1f),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Icon(
+                imageVector = icon,
+                contentDescription = null,
+                tint = TextMutedDark,
+                modifier = Modifier.size(22.dp)
+            )
+            Spacer(modifier = Modifier.width(14.dp))
+            Column {
+                Text(
+                    text = title,
+                    style = MaterialTheme.typography.titleSmall,
+                    fontWeight = FontWeight.Bold,
+                    color = TextMutedDark
+                )
+                Text(
+                    text = subtitle,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = TextMutedDark
+                )
+            }
+        }
+
+        Switch(
+            checked = false,
+            onCheckedChange = null,
+            enabled = false,
+            colors = SwitchDefaults.colors(
+                disabledUncheckedThumbColor = TextMutedDark,
+                disabledUncheckedTrackColor = DarkBackground
+            )
         )
     }
 }

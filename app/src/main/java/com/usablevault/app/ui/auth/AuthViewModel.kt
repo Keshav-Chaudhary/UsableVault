@@ -69,6 +69,9 @@ class AuthViewModel(application: Application) : AndroidViewModel(application) {
         checkInitialAuthState()
     }
 
+    val isSetupComplete: Boolean
+        get() = prefs.getBoolean(KEY_IS_SETUP_COMPLETE, false)
+
     private fun checkInitialAuthState() {
         val isSetupComplete = prefs.getBoolean(KEY_IS_SETUP_COMPLETE, false)
         val savedEmail = prefs.getString(KEY_USER_EMAIL, "student.demo@gmail.com") ?: "student.demo@gmail.com"
@@ -84,12 +87,15 @@ class AuthViewModel(application: Application) : AndroidViewModel(application) {
 
     fun startOnboarding() {
         _errorMessage.value = null
-        _authState.value = AuthState.ONBOARDING_SETUP
+        if (isSetupComplete) {
+            _authState.value = AuthState.LOCKED
+        } else {
+            _authState.value = AuthState.ONBOARDING_SETUP
+        }
     }
 
     fun navigateToSignIn() {
         _errorMessage.value = null
-        val isSetupComplete = prefs.getBoolean(KEY_IS_SETUP_COMPLETE, false)
         if (isSetupComplete) {
             _authState.value = AuthState.LOCKED
         } else {
@@ -285,6 +291,7 @@ class AuthViewModel(application: Application) : AndroidViewModel(application) {
         _activeVaultKey.value?.let { VaultKeyManager.zeroKey(it) }
         _activeVaultKey.value = null
         prefs.edit().clear().apply()
+        com.usablevault.app.data.VaultRepositoryImpl.instance.resetToInitialState()
         _userEmail.value = "student.demo@gmail.com"
         _errorMessage.value = null
         _authState.value = AuthState.ONBOARDING_WELCOME

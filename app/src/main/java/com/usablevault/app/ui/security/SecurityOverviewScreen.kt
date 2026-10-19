@@ -310,13 +310,15 @@ fun SecurityOverviewScreen(
                 onClick = onNavigateToWeakPasswords
             )
 
-            Spacer(modifier = Modifier.height(10.dp))
+            if (auditReport.olderCount > 0) {
+                Spacer(modifier = Modifier.height(10.dp))
 
-            RecommendationItem(
-                title = "Update older credentials",
-                subtitle = "No passwords expired",
-                onClick = {}
-            )
+                RecommendationItem(
+                    title = "Update older credentials",
+                    subtitle = "${auditReport.olderCount} credential(s) unchanged for over 90 days",
+                    onClick = onNavigateToWeakPasswords
+                )
+            }
 
             Spacer(modifier = Modifier.height(24.dp))
 

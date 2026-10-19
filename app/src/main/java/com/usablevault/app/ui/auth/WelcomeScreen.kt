@@ -17,7 +17,6 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowForward
-import androidx.compose.material.icons.rounded.Key
 import androidx.compose.material.icons.rounded.Lock
 import androidx.compose.material.icons.rounded.Shield
 import androidx.compose.material3.Button
@@ -44,6 +43,7 @@ import com.usablevault.app.ui.theme.UsableVaultTheme
 fun WelcomeScreen(
     onGetStarted: () -> Unit,
     onSignIn: () -> Unit,
+    isSetupComplete: Boolean = false,
     modifier: Modifier = Modifier
 ) {
     Surface(
@@ -188,9 +188,9 @@ fun WelcomeScreen(
                     horizontalAlignment = Alignment.CenterHorizontally,
                     modifier = Modifier.fillMaxWidth()
                 ) {
-                    // Primary Button: Get Started
+                    // Primary Button: Unlock Vault or Get Started
                     Button(
-                        onClick = onGetStarted,
+                        onClick = if (isSetupComplete) onSignIn else onGetStarted,
                         modifier = Modifier
                             .fillMaxWidth()
                             .height(56.dp),
@@ -206,7 +206,7 @@ fun WelcomeScreen(
                             horizontalArrangement = Arrangement.Center
                         ) {
                             Text(
-                                text = "Get Started",
+                                text = if (isSetupComplete) "Unlock Vault" else "Get started",
                                 fontSize = 16.sp,
                                 fontWeight = FontWeight.Bold
                             )
@@ -215,40 +215,6 @@ fun WelcomeScreen(
                                 imageVector = Icons.AutoMirrored.Rounded.ArrowForward,
                                 contentDescription = null,
                                 modifier = Modifier.size(20.dp)
-                            )
-                        }
-                    }
-
-                    Spacer(modifier = Modifier.height(12.dp))
-
-                    // Secondary Button: Sign In
-                    OutlinedButton(
-                        onClick = onSignIn,
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .height(56.dp),
-                        shape = RoundedCornerShape(16.dp),
-                        border = androidx.compose.foundation.BorderStroke(
-                            1.dp,
-                            MaterialTheme.colorScheme.outline.copy(alpha = 0.5f)
-                        )
-                    ) {
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.Center
-                        ) {
-                            Icon(
-                                imageVector = Icons.Rounded.Key,
-                                contentDescription = null,
-                                modifier = Modifier.size(20.dp),
-                                tint = MaterialTheme.colorScheme.primary
-                            )
-                            Spacer(modifier = Modifier.width(8.dp))
-                            Text(
-                                text = "Sign In",
-                                fontSize = 16.sp,
-                                fontWeight = FontWeight.SemiBold,
-                                color = MaterialTheme.colorScheme.primary
                             )
                         }
                     }

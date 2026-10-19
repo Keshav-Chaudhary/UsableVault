@@ -85,7 +85,6 @@ fun SecurityAuditScreen(
     onNavigateToSearch: () -> Unit
 ) {
     val auditReport by viewModel.auditReport.collectAsState()
-    val biometricEnabled by viewModel.biometricEnabled.collectAsState()
     val lastScannedText by viewModel.lastScannedText.collectAsState()
     val snackbarMessage by viewModel.snackbarMessage.collectAsState()
 
@@ -229,9 +228,7 @@ fun SecurityAuditScreen(
 
             // Proactive Protection Section
             ProactiveProtectionSection(
-                report = auditReport,
-                biometricEnabled = biometricEnabled,
-                onToggleBiometric = { viewModel.toggleBiometric(it) }
+                report = auditReport
             )
 
             Spacer(modifier = Modifier.height(24.dp))
@@ -532,9 +529,7 @@ private fun NeedsAttentionSection(
 
 @Composable
 private fun ProactiveProtectionSection(
-    report: SecurityAuditReport,
-    biometricEnabled: Boolean,
-    onToggleBiometric: (Boolean) -> Unit
+    report: SecurityAuditReport
 ) {
     Column(modifier = Modifier.fillMaxWidth()) {
         Text(
@@ -572,7 +567,7 @@ private fun ProactiveProtectionSection(
 
         Spacer(modifier = Modifier.height(12.dp))
 
-        // Card 3: Biometric Toggle Card
+        // Card 3: Biometric Card (Disabled - Not available in this build yet)
         Card(
             modifier = Modifier.fillMaxWidth(),
             shape = RoundedCornerShape(16.dp),
@@ -594,13 +589,13 @@ private fun ProactiveProtectionSection(
                         modifier = Modifier
                             .size(40.dp)
                             .clip(CircleShape)
-                            .background(EmeraldContainer),
+                            .background(DarkBorder),
                         contentAlignment = Alignment.Center
                     ) {
                         Icon(
                             imageVector = Icons.Rounded.Fingerprint,
                             contentDescription = null,
-                            tint = EmeraldPrimary,
+                            tint = TextMutedDark,
                             modifier = Modifier.size(24.dp)
                         )
                     }
@@ -612,24 +607,23 @@ private fun ProactiveProtectionSection(
                             text = "Biometric Unlock",
                             style = MaterialTheme.typography.titleSmall,
                             fontWeight = FontWeight.Bold,
-                            color = TextPrimaryDark
+                            color = TextMutedDark
                         )
                         Text(
-                            text = "FaceID/Fingerprint active for vault decryption",
+                            text = "Not available in this build yet",
                             style = MaterialTheme.typography.bodySmall,
-                            color = TextSecondaryDark
+                            color = TextMutedDark
                         )
                     }
                 }
 
                 Switch(
-                    checked = biometricEnabled,
-                    onCheckedChange = onToggleBiometric,
+                    checked = false,
+                    onCheckedChange = null,
+                    enabled = false,
                     colors = SwitchDefaults.colors(
-                        checkedThumbColor = Color.Black,
-                        checkedTrackColor = EmeraldPrimary,
-                        uncheckedThumbColor = TextMutedDark,
-                        uncheckedTrackColor = DarkBackground
+                        disabledUncheckedThumbColor = TextMutedDark,
+                        disabledUncheckedTrackColor = DarkBackground
                     )
                 )
             }

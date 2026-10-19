@@ -7,9 +7,11 @@ data class SecurityAuditReport(
     val weakCount: Int = 0,
     val reusedCount: Int = 0,
     val exposedCount: Int = 0,
+    val olderCount: Int = 0,
     val weakItems: List<VaultItem> = emptyList(),
     val reusedItems: List<VaultItem> = emptyList(),
-    val exposedItems: List<VaultItem> = emptyList()
+    val exposedItems: List<VaultItem> = emptyList(),
+    val olderItems: List<VaultItem> = emptyList()
 ) {
     companion object {
         fun calculate(items: List<VaultItem>): SecurityAuditReport {
@@ -29,17 +31,21 @@ data class SecurityAuditReport(
             val weakList = mutableListOf<VaultItem>()
             val reusedList = mutableListOf<VaultItem>()
             val exposedList = mutableListOf<VaultItem>()
+            val olderList = mutableListOf<VaultItem>()
 
             var strongCount = 0
+            val ninetyDaysMs = 90L * 24 * 3600 * 1000
 
             for (item in loginItems) {
                 val isWeak = item.strengthRating == PasswordStrength.VERY_WEAK || item.strengthRating == PasswordStrength.WEAK
                 val isReused = item.isReused || (item.clearPassword.isNotBlank() && reusedPasswords.contains(item.clearPassword))
                 val isExposed = item.isExposedInBreach
+                val isOlder = (System.currentTimeMillis() - item.lastRotated) > ninetyDaysMs
 
                 if (isWeak) weakList.add(item.copy(isReused = isReused))
                 if (isReused) reusedList.add(item.copy(isReused = true))
                 if (isExposed) exposedList.add(item)
+                if (isOlder) olderList.add(item)
 
                 if (!isWeak && !isReused && !isExposed) {
                     strongCount++
@@ -60,9 +66,11 @@ data class SecurityAuditReport(
                 weakCount = weakList.size,
                 reusedCount = reusedList.size,
                 exposedCount = exposedList.size,
+                olderCount = olderList.size,
                 weakItems = weakList,
                 reusedItems = reusedList,
-                exposedItems = exposedList
+                exposedItems = exposedList,
+                olderItems = olderList
             )
         }
     }

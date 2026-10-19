@@ -78,7 +78,12 @@ fun VaultMainContainer(
                     viewModel = viewModel,
                     onBack = { viewModel.selectItem(null) },
                     onEdit = { item -> viewModel.openEditCredential(item) },
-                    onDelete = { item -> viewModel.openDeleteConfirmation(item) }
+                    onDelete = { item -> viewModel.openDeleteConfirmation(item) },
+                    onCheckWeakPassword = {
+                        viewModel.selectItem(null)
+                        selectedTab = VaultTab.SECURITY
+                        securityViewModel.navigateToSubScreen(SecuritySubScreen.WEAK_PASSWORDS_DETAIL)
+                    }
                 )
             }
 

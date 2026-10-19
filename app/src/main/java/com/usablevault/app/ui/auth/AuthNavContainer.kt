@@ -1,7 +1,5 @@
 package com.usablevault.app.ui.auth
 
-import android.widget.Toast
-import androidx.biometric.BiometricPrompt
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -12,9 +10,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
-import androidx.core.content.ContextCompat
-import androidx.fragment.app.FragmentActivity
 
 @Composable
 fun AuthNavContainer(
@@ -26,23 +21,6 @@ fun AuthNavContainer(
     val userEmail by viewModel.userEmail.collectAsState()
     val errorMessage by viewModel.errorMessage.collectAsState()
     val isLoading by viewModel.isLoading.collectAsState()
-    val isBiometricAvailable by viewModel.isBiometricAvailable.collectAsState()
-
-    val context = LocalContext.current
-
-    fun launchBiometricPrompt() {
-        val activity = context as? FragmentActivity
-        if (activity == null) {
-            viewModel.unlockWithBiometrics(true)
-            return
-        }
-
-        com.usablevault.app.security.BiometricPromptHelper.showBiometricPrompt(
-            activity = activity,
-            onSuccess = { viewModel.unlockWithBiometrics(true) },
-            onError = { err -> viewModel.unlockWithBiometrics(false, err) }
-        )
-    }
 
     Box(modifier = modifier.fillMaxSize()) {
         AnimatedContent(
@@ -53,6 +31,7 @@ fun AuthNavContainer(
             when (state) {
                 AuthState.ONBOARDING_WELCOME -> {
                     WelcomeScreen(
+                        isSetupComplete = viewModel.isSetupComplete,
                         onGetStarted = { viewModel.startOnboarding() },
                         onSignIn = { viewModel.navigateToSignIn() }
                     )
@@ -63,7 +42,6 @@ fun AuthNavContainer(
                         initialEmail = userEmail,
                         errorMessage = errorMessage,
                         onContinue = { email -> viewModel.saveEmailAndProceed(email) },
-                        onSignIn = { viewModel.navigateToSignIn() },
                         onBack = { viewModel.navigateBack() }
                     )
                 }
@@ -82,15 +60,9 @@ fun AuthNavContainer(
                         userEmail = userEmail,
                         isLoading = isLoading,
                         errorMessage = errorMessage,
-                        isBiometricAvailable = isBiometricAvailable,
+                        isBiometricAvailable = false,
                         onUnlock = { password -> viewModel.unlockWithPassword(password) },
-                        onBiometricUnlock = { launchBiometricPrompt() },
                         onResetOrHelp = {
-                            Toast.makeText(
-                                context,
-                                "Restoring vault configuration...",
-                                Toast.LENGTH_LONG
-                            ).show()
                             viewModel.resetVaultAndOnboarding()
                         }
                     )

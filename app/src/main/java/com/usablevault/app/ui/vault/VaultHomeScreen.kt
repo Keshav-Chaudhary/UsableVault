@@ -209,7 +209,8 @@ fun VaultHomeScreen(
                             modifier = Modifier
                                 .size(36.dp)
                                 .clip(CircleShape)
-                                .background(EmeraldPrimary.copy(alpha = 0.2f)),
+                                .background(EmeraldPrimary.copy(alpha = 0.2f))
+                                .clickable { onTabSelected(VaultTab.SETTINGS) },
                             contentAlignment = Alignment.Center
                         ) {
                             Text(

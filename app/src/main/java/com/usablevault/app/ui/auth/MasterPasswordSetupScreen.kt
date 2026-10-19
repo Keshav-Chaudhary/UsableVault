@@ -413,7 +413,7 @@ fun MasterPasswordSetupScreen(
                         )
                         Spacer(modifier = Modifier.width(12.dp))
                         Text(
-                            text = "There is no master-password reset or recovery code. If you forget this password, you may permanently lose access to your vault.",
+                            text = "UsableVault is not an online account. Nobody can reset this password for you. If you forget this password, you may permanently lose access to your vault.",
                             fontSize = 12.sp,
                             color = MaterialTheme.colorScheme.onErrorContainer,
                             fontWeight = FontWeight.Medium,
@@ -483,7 +483,7 @@ fun MasterPasswordSetupScreen(
 
                 // Footnote
                 Text(
-                    text = "There is no master-password reset or recovery code. If you forget this password, you may permanently lose access to your vault.",
+                    text = "UsableVault is not an online account. Nobody can reset this password for you.",
                     fontSize = 11.sp,
                     color = MaterialTheme.colorScheme.outline,
                     fontWeight = FontWeight.Medium

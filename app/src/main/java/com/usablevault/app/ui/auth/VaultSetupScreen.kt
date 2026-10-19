@@ -61,7 +61,6 @@ fun VaultSetupScreen(
     initialEmail: String = "student.demo@gmail.com",
     errorMessage: String? = null,
     onContinue: (email: String) -> Unit,
-    onSignIn: () -> Unit,
     onBack: () -> Unit,
     modifier: Modifier = Modifier
 ) {
@@ -195,7 +194,7 @@ fun VaultSetupScreen(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Text(
-                        text = "ACCOUNT EMAIL",
+                        text = "NAME OR EMAIL (OPTIONAL)",
                         fontSize = 12.sp,
                         fontWeight = FontWeight.Bold,
                         color = MaterialTheme.colorScheme.primary,
@@ -266,6 +265,15 @@ fun VaultSetupScreen(
                         focusedBorderColor = MaterialTheme.colorScheme.primary,
                         unfocusedBorderColor = MaterialTheme.colorScheme.outline.copy(alpha = 0.4f)
                     )
+                )
+
+                Spacer(modifier = Modifier.height(4.dp))
+
+                Text(
+                    text = "Only shown on this phone. Not used to sign in.",
+                    fontSize = 12.sp,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(start = 4.dp)
                 )
 
                 if (errorMessage != null) {
@@ -357,21 +365,6 @@ fun VaultSetupScreen(
                     }
                 }
 
-                Spacer(modifier = Modifier.height(12.dp))
-
-                // Already have an account link
-                TextButton(
-                    onClick = onSignIn,
-                    modifier = Modifier.fillMaxWidth()
-                ) {
-                    Text(
-                        text = "Already have an account? Sign In",
-                        fontSize = 14.sp,
-                        fontWeight = FontWeight.Medium,
-                        color = MaterialTheme.colorScheme.primary
-                    )
-                }
-
                 Spacer(modifier = Modifier.height(16.dp))
 
                 // Security Specs Footnote
@@ -406,7 +399,6 @@ fun VaultSetupScreenPreview() {
         VaultSetupScreen(
             initialEmail = "student.demo@gmail.com",
             onContinue = {},
-            onSignIn = {},
             onBack = {}
         )
     }
