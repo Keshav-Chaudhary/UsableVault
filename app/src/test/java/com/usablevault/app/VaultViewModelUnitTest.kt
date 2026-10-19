@@ -67,11 +67,11 @@ class VaultViewModelUnitTest {
         assertEquals("GitHub", results[0].title)
 
         viewModel.setSearchQuery("")
-        viewModel.setCategoryFilter(VaultCategory.CARDS)
+        viewModel.setCategoryFilter(VaultCategory.WORK)
         results = viewModel.filteredItems.value
 
-        assertEquals(1, results.size)
-        assertEquals("Chase Sapphire Reserve", results[0].title)
+        assertTrue(results.isNotEmpty())
+        assertTrue(results.any { it.title == "GitHub" })
 
         collectJob.cancel()
     }

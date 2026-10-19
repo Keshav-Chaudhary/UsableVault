@@ -49,7 +49,7 @@ class DomainAndSecurityUnitTest {
         assertEquals(2, report.weakCount) // password123 is weak
         assertEquals(2, report.reusedCount) // password123 is reused twice
         assertEquals(1, report.exposedCount) // Item 3
-        assertTrue(report.overallScore < 100)
+        assertEquals(50, report.overallScore) // 100 - (25 weak penalty + 25 reused penalty), exposed weight removed
     }
 
     @Test

@@ -1,7 +1,5 @@
 package com.usablevault.app.data
 
-import com.usablevault.app.domain.model.CardDetails
-import com.usablevault.app.domain.model.PasskeyDetails
 import com.usablevault.app.domain.model.PasswordStrength
 import com.usablevault.app.domain.model.SecurityAuditReport
 import com.usablevault.app.domain.model.VaultCategory
@@ -169,52 +167,39 @@ class VaultRepositoryImpl : VaultRepository {
             ),
             VaultItem(
                 id = "8",
-                title = "Chase Sapphire Reserve",
+                title = "Chase Bank",
                 domain = "chase.com",
                 username = "Alex Morgan",
-                encryptedPassword = "",
-                clearPassword = "",
-                category = VaultCategory.CARDS,
-                folder = VaultFolder.FINANCE,
+                encryptedPassword = enc("ChaseSecure2026!"),
+                clearPassword = "ChaseSecure2026!",
+                category = VaultCategory.LOGINS,
+                folder = VaultFolder.PERSONAL,
                 isFavorite = true,
-                cardDetails = CardDetails(
-                    cardHolder = "Alex Morgan",
-                    cardNumber = "4532 •••• •••• 8892",
-                    expiryDate = "09/28",
-                    cvv = "742",
-                    cardType = "Visa"
-                ),
-                notes = "Primary travel credit card."
+                notes = "Primary bank account."
             ),
             VaultItem(
                 id = "9",
-                title = "Company Okta Passkey",
+                title = "Company Okta",
                 domain = "okta.mycompany.com",
                 username = "alex.m@company.com",
-                encryptedPassword = "",
-                clearPassword = "",
-                category = VaultCategory.PASSKEYS,
+                encryptedPassword = enc("OktaPasskey2026!"),
+                clearPassword = "OktaPasskey2026!",
+                category = VaultCategory.LOGINS,
                 folder = VaultFolder.WORK,
                 isFavorite = true,
-                passkeyDetails = PasskeyDetails(
-                    rpId = "okta.mycompany.com",
-                    userHandle = "user_89312",
-                    aaguid = "ea9b8c7d-6e5f-4a3b-2c1d-0e9f8a7b6c5d",
-                    credentialId = "cred_392182910"
-                ),
-                notes = "FIDO2 hardware passkey for enterprise SSO."
+                notes = "Enterprise SSO portal."
             ),
             VaultItem(
                 id = "10",
-                title = "Ethereum Seed Key",
-                domain = "",
-                username = "",
-                encryptedPassword = "",
-                clearPassword = "",
-                category = VaultCategory.SECURE_NOTES,
-                folder = VaultFolder.FINANCE,
+                title = "Ethereum Wallet",
+                domain = "ethereum.org",
+                username = "alex_eth",
+                encryptedPassword = enc("EthereumSeed2026!"),
+                clearPassword = "EthereumSeed2026!",
+                category = VaultCategory.LOGINS,
+                folder = VaultFolder.PERSONAL,
                 isFavorite = false,
-                notes = "alpha bravo charlie delta echo foxtrot golf hotel india juliet kilo lima"
+                notes = "Primary crypto wallet login."
             )
         )
 
@@ -291,7 +276,12 @@ class VaultRepositoryImpl : VaultRepository {
     override fun searchAndFilter(query: String, category: VaultCategory, folder: VaultFolder?): List<VaultItem> {
         val q = query.trim().lowercase()
         return _items.value.filter { item ->
-            val matchesCategory = (category == VaultCategory.ALL || item.category == category)
+            val matchesCategory = when (category) {
+                VaultCategory.ALL -> true
+                VaultCategory.LOGINS -> item.category == VaultCategory.LOGINS
+                VaultCategory.WORK -> item.category == VaultCategory.WORK || item.folder == VaultFolder.WORK
+                VaultCategory.PERSONAL -> item.category == VaultCategory.PERSONAL || item.folder == VaultFolder.PERSONAL
+            }
             val matchesFolder = (folder == null || item.folder == folder)
             val matchesQuery = q.isEmpty() ||
                     item.title.lowercase().contains(q) ||

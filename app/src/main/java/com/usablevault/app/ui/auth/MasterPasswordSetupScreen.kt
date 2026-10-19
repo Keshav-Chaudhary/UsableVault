@@ -298,7 +298,7 @@ fun MasterPasswordSetupScreen(
 
                 Spacer(modifier = Modifier.height(24.dp))
 
-                // Real-Time Strength Analysis Section
+                // Strength Analysis Section
                 Card(
                     modifier = Modifier.fillMaxWidth(),
                     shape = RoundedCornerShape(16.dp),

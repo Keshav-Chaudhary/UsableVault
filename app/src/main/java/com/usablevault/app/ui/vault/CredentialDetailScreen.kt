@@ -176,7 +176,7 @@ fun CredentialDetailScreen(
 
                 Spacer(modifier = Modifier.height(24.dp))
 
-                // VAULT INTEGRITY Health Score Card
+                // Password Strength Card
                 Card(
                     modifier = Modifier.fillMaxWidth(),
                     shape = RoundedCornerShape(20.dp),
@@ -209,8 +209,8 @@ fun CredentialDetailScreen(
                             Column {
                                 Row(verticalAlignment = Alignment.CenterVertically) {
                                     Text(
-                                        text = "PASSWORD STRENGTH",
-                                        fontSize = 11.sp,
+                                        text = "Password strength",
+                                        fontSize = 12.sp,
                                         fontWeight = FontWeight.Bold,
                                         color = MaterialTheme.colorScheme.onSurfaceVariant
                                     )

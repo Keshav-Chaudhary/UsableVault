@@ -96,7 +96,7 @@ fun PasswordGeneratorScreen(
                     )
                     Spacer(modifier = Modifier.width(10.dp))
                     Text(
-                        text = "Generator",
+                        text = "Generate password",
                         style = MaterialTheme.typography.titleLarge,
                         fontWeight = FontWeight.Bold,
                         color = MaterialTheme.colorScheme.onBackground
@@ -322,7 +322,7 @@ fun PasswordGeneratorScreen(
                     )
                     Spacer(modifier = Modifier.width(12.dp))
                     Text(
-                        text = "Generated completely client-side in volatile memory. Never transmitted over the network.",
+                        text = "Stays on this phone. Never sent over the internet.",
                         fontSize = 12.sp,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         lineHeight = 16.sp

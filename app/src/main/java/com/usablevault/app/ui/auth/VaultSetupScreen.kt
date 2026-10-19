@@ -318,7 +318,7 @@ fun VaultSetupScreen(
                             )
                             Spacer(modifier = Modifier.height(2.dp))
                             Text(
-                                text = "Master password and key seeds never leave this device sandbox unencrypted.",
+                                text = "Master password and key seeds stay on this phone.",
                                 fontSize = 12.sp,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.8f),
                                 lineHeight = 16.sp

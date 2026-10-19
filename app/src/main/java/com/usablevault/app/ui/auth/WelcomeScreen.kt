@@ -175,7 +175,7 @@ fun WelcomeScreen(
 
                     // Subtitle
                     Text(
-                        text = "Store, manage, and protect your credentials in one place with military-grade client-side encryption.",
+                        text = "Store, manage, and protect your credentials in one place. Stays on this phone.",
                         style = MaterialTheme.typography.bodyMedium,
                         textAlign = TextAlign.Center,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,

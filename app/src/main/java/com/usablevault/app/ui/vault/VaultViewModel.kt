@@ -50,7 +50,12 @@ class VaultViewModel(
     ) { items, query, category, folder ->
         val q = query.trim().lowercase()
         items.filter { item ->
-            val matchesCategory = (category == VaultCategory.ALL || item.category == category)
+            val matchesCategory = when (category) {
+                VaultCategory.ALL -> true
+                VaultCategory.LOGINS -> item.category == VaultCategory.LOGINS
+                VaultCategory.WORK -> item.category == VaultCategory.WORK || item.folder == VaultFolder.WORK
+                VaultCategory.PERSONAL -> item.category == VaultCategory.PERSONAL || item.folder == VaultFolder.PERSONAL
+            }
             val matchesFolder = (folder == null || item.folder == folder)
             val matchesQuery = q.isEmpty() ||
                     item.title.lowercase().contains(q) ||

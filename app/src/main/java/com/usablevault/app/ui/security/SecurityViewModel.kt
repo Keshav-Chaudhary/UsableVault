@@ -95,7 +95,7 @@ class SecurityViewModel(
             delay(1000)
             _isReAnalyzing.value = false
             _lastScannedText.value = "Scanned just now"
-            _snackbarMessage.value = "Vault cryptographic audit completed. All keys verified."
+            _snackbarMessage.value = "Security scan completed."
         }
     }
 
@@ -120,7 +120,7 @@ class SecurityViewModel(
             )
             repository.updateItem(updated)
             _candidateItem.value = null
-            _snackbarMessage.value = "Upgraded password for ${item.title} to high entropy."
+            _snackbarMessage.value = "Updated password for ${item.title}."
         }
     }
 

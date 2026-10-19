@@ -53,11 +53,10 @@ data class SecurityAuditReport(
             }
 
             val total = loginItems.size
-            val weakPenalty = (weakList.size.toDouble() / total) * 35
-            val reusedPenalty = (reusedList.size.toDouble() / total) * 35
-            val exposedPenalty = (exposedList.size.toDouble() / total) * 30
+            val weakPenalty = (weakList.size.toDouble() / total) * 50
+            val reusedPenalty = (reusedList.size.toDouble() / total) * 50
 
-            val score = (100 - (weakPenalty + reusedPenalty + exposedPenalty)).toInt().coerceIn(0, 100)
+            val score = maxOf(0, (100 - (weakPenalty + reusedPenalty)).toInt()).coerceIn(0, 100)
 
             return SecurityAuditReport(
                 overallScore = score,

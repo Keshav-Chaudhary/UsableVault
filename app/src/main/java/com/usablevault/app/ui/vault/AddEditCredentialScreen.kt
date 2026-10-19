@@ -111,7 +111,7 @@ fun AddEditCredentialScreen(
                 }
                 Spacer(modifier = Modifier.width(8.dp))
                 Text(
-                    text = if (itemToEdit == null) "Add Password" else "Edit Credential",
+                    text = if (itemToEdit == null) "Add password" else "Edit credential",
                     style = MaterialTheme.typography.titleLarge,
                     fontWeight = FontWeight.Bold,
                     color = MaterialTheme.colorScheme.onBackground
@@ -164,7 +164,7 @@ fun AddEditCredentialScreen(
                                 color = MaterialTheme.colorScheme.onSurface
                             )
                             Text(
-                                text = "Client-side encrypted entry",
+                                text = "Stays on this phone",
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )

@@ -89,6 +89,23 @@ class SecurityViewModelUnitTest {
     }
 
     @Test
+    fun testSecurityAuditScoreFormulaWithoutExposedWeight() {
+        val items = listOf(
+            VaultItem(title = "Item 1", clearPassword = "password123", category = VaultCategory.LOGINS),
+            VaultItem(title = "Item 2", clearPassword = "password123", category = VaultCategory.LOGINS),
+            VaultItem(title = "Item 3", clearPassword = "g$9K#xL!mQ2vP8wZ", category = VaultCategory.LOGINS, isExposedInBreach = true),
+            VaultItem(title = "Item 4", clearPassword = "SuperSecurePassword2026!", category = VaultCategory.LOGINS)
+        )
+
+        val report = com.usablevault.app.domain.model.SecurityAuditReport.calculate(items)
+        // weak = 2/4 = 50% * 50 = 25 penalty
+        // reused = 2/4 = 50% * 50 = 25 penalty
+        // overall score = max(0, 100 - (25 + 25)) = 50
+        assertEquals(50, report.overallScore)
+        assertEquals(1, report.exposedCount)
+    }
+
+    @Test
     fun testPrepareCandidateImprovementSetsStateWithoutUpdatingRepository() = runTest {
         val repository = VaultRepositoryImpl()
         val viewModel = SecurityViewModel(repository)

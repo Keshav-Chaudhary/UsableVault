@@ -316,7 +316,7 @@ fun VaultHomeScreen(
                         )
                         Spacer(modifier = Modifier.width(10.dp))
                         Text(
-                            text = "This prototype currently keeps vault entries in memory. Entries may be lost when the app closes.",
+                            text = "Added for this session — entries remain in memory while app is active.",
                             style = MaterialTheme.typography.bodySmall,
                             fontWeight = FontWeight.Medium,
                             color = MaterialTheme.colorScheme.onErrorContainer

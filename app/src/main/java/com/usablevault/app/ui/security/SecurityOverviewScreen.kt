@@ -222,7 +222,7 @@ fun SecurityOverviewScreen(
                         border = androidx.compose.foundation.BorderStroke(1.dp, CyanAccent)
                     ) {
                         Text(
-                            text = "Security Overview Audit",
+                            text = "Security Overview",
                             style = MaterialTheme.typography.labelSmall,
                             fontWeight = FontWeight.Bold,
                             color = CyanOnContainer,
@@ -254,7 +254,7 @@ fun SecurityOverviewScreen(
                         modifier = Modifier.weight(1f),
                         title = "Strong",
                         count = "${auditReport.strongCount}",
-                        subtitle = "High entropy",
+                        subtitle = "Strong passwords",
                         icon = Icons.Rounded.CheckCircle,
                         tint = SuccessGreen
                     )
@@ -283,8 +283,8 @@ fun SecurityOverviewScreen(
                     MetricCard(
                         modifier = Modifier.weight(1f),
                         title = "Exposed",
-                        count = "${auditReport.exposedCount}",
-                        subtitle = if (auditReport.exposedCount == 0) "Zero breaches" else "Breached",
+                        count = "—",
+                        subtitle = "Not checked in this version",
                         icon = Icons.Rounded.Radar,
                         tint = InfoBlue
                     )

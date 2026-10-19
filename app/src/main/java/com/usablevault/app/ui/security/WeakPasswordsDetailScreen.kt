@@ -43,6 +43,7 @@ import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import com.usablevault.app.domain.model.PasswordStrength
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
@@ -65,8 +66,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import com.usablevault.app.domain.model.VaultItem
-import com.usablevault.app.ui.theme.CyanContainer
-import com.usablevault.app.ui.theme.CyanOnContainer
 import com.usablevault.app.ui.theme.DangerRed
 import com.usablevault.app.ui.theme.DarkBackground
 import com.usablevault.app.ui.theme.DarkBorder
@@ -102,7 +101,7 @@ fun WeakPasswordsDetailScreen(
 
     val weakCount = auditReport.weakCount.coerceAtLeast(1)
     val totalCount = auditReport.totalCount.coerceAtLeast(1)
-    val weakItems = if (auditReport.weakItems.isNotEmpty()) auditReport.weakItems else listOf(
+    val weakItems = (if (auditReport.weakItems.isNotEmpty()) auditReport.weakItems else listOf(
         VaultItem(
             id = "demo_1",
             title = "Instagram",
@@ -117,7 +116,7 @@ fun WeakPasswordsDetailScreen(
             username = "demo_user",
             clearPassword = "qwerty2020"
         )
-    )
+    )).sortedBy { PasswordStrength.evaluate(it.clearPassword).score }
 
     candidateItem?.let { (item, candidatePassword) ->
         CandidatePasswordSheet(
@@ -133,28 +132,13 @@ fun WeakPasswordsDetailScreen(
         topBar = {
             TopAppBar(
                 title = {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Text(
-                            text = "SECURITY AUDIT",
-                            style = MaterialTheme.typography.titleMedium,
-                            fontWeight = FontWeight.Bold,
-                            letterSpacing = 1.sp,
-                            color = TextPrimaryDark
-                        )
-                        Spacer(modifier = Modifier.width(10.dp))
-                        Surface(
-                            shape = RoundedCornerShape(12.dp),
-                            color = CyanContainer
-                        ) {
-                            Text(
-                                text = "SANDBOX MODE",
-                                style = MaterialTheme.typography.labelSmall,
-                                fontWeight = FontWeight.Bold,
-                                color = CyanOnContainer,
-                                modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp)
-                            )
-                        }
-                    }
+                    Text(
+                        text = "SECURITY AUDIT",
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.Bold,
+                        letterSpacing = 1.sp,
+                        color = TextPrimaryDark
+                    )
                 },
                 navigationIcon = {
                     IconButton(onClick = onBackClicked) {
@@ -214,7 +198,7 @@ fun WeakPasswordsDetailScreen(
                                 color = TextPrimaryDark
                             )
                             Text(
-                                text = "$weakCount credentials with insufficient entropy requiring immediate attention",
+                                text = "$weakCount passwords that are too easy to guess requiring immediate attention",
                                 style = MaterialTheme.typography.bodySmall,
                                 color = TextSecondaryDark
                             )
@@ -282,52 +266,6 @@ fun WeakPasswordsDetailScreen(
                     onImproveClicked = { viewModel.prepareCandidateImprovement(item) }
                 )
                 Spacer(modifier = Modifier.height(16.dp))
-            }
-
-            // Footnote Card
-            Card(
-                modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(16.dp),
-                colors = CardDefaults.cardColors(containerColor = DarkSurface),
-                border = androidx.compose.foundation.BorderStroke(1.dp, DarkBorder)
-            ) {
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(16.dp),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Box(
-                        modifier = Modifier
-                            .size(36.dp)
-                            .clip(CircleShape)
-                            .background(EmeraldContainer),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Icon(
-                            imageVector = Icons.Rounded.Lock,
-                            contentDescription = null,
-                            tint = EmeraldPrimary,
-                            modifier = Modifier.size(20.dp)
-                        )
-                    }
-
-                    Spacer(modifier = Modifier.width(12.dp))
-
-                    Column {
-                        Text(
-                            text = "Password Generator Automation",
-                            style = MaterialTheme.typography.labelMedium,
-                            fontWeight = FontWeight.Bold,
-                            color = TextPrimaryDark
-                        )
-                        Text(
-                            text = "UsableVault generates strong passwords directly on your device.",
-                            style = MaterialTheme.typography.bodySmall,
-                            color = TextSecondaryDark
-                        )
-                    }
-                }
             }
 
             Spacer(modifier = Modifier.height(24.dp))
@@ -636,13 +574,11 @@ private fun WeakItemCard(
                     .border(1.dp, DarkBorder, RoundedCornerShape(12.dp))
                     .padding(12.dp)
             ) {
-                DiagnosticItem(label = "PROBLEM", value = "Insufficient Entropy / Pattern Vulnerability", color = DangerRed)
+                DiagnosticItem(label = "PROBLEM", value = "Too easy to guess", color = DangerRed)
                 Spacer(modifier = Modifier.height(6.dp))
-                DiagnosticItem(label = "WHY", value = "Too short (< 8 characters), Predictable dictionary sequence", color = TextSecondaryDark)
+                DiagnosticItem(label = "WHY", value = "This password is too short or predictable, making it easy to guess.", color = TextSecondaryDark)
                 Spacer(modifier = Modifier.height(6.dp))
-                DiagnosticItem(label = "RISK", value = "Cracked in ~2s / Vulnerable to spray", color = WarningAmber)
-                Spacer(modifier = Modifier.height(6.dp))
-                DiagnosticItem(label = "ACTION", value = "Rotate credential / Improve password", color = EmeraldPrimary)
+                DiagnosticItem(label = "ACTION", value = "Create new password", color = EmeraldPrimary)
             }
 
             Spacer(modifier = Modifier.height(14.dp))
@@ -666,7 +602,7 @@ private fun WeakItemCard(
                     )
                     Spacer(modifier = Modifier.width(6.dp))
                     Text(
-                        text = "Generate Key",
+                        text = "Create new password",
                         color = EmeraldPrimary,
                         style = MaterialTheme.typography.labelLarge,
                         fontWeight = FontWeight.Bold
@@ -687,7 +623,7 @@ private fun WeakItemCard(
                     )
                     Spacer(modifier = Modifier.width(6.dp))
                     Text(
-                        text = "Improve",
+                        text = "Create new password",
                         color = Color.Black,
                         style = MaterialTheme.typography.labelLarge,
                         fontWeight = FontWeight.Bold

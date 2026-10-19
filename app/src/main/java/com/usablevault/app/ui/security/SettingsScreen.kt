@@ -24,7 +24,6 @@ import androidx.compose.material.icons.rounded.Fingerprint
 import androidx.compose.material.icons.rounded.Info
 import androidx.compose.material.icons.rounded.Key
 import androidx.compose.material.icons.rounded.Lock
-import androidx.compose.material.icons.rounded.Notifications
 import androidx.compose.material.icons.rounded.Palette
 import androidx.compose.material.icons.rounded.Policy
 import androidx.compose.material.icons.rounded.Search
@@ -99,7 +98,6 @@ fun SettingsScreen(
     onNavigateToSearch: () -> Unit
 ) {
     val autoLockTimeout by viewModel.autoLockTimeout.collectAsState()
-    val notificationsEnabled by viewModel.notificationsEnabled.collectAsState()
     val appearanceMode by viewModel.appearanceMode.collectAsState()
     val snackbarMessage by viewModel.snackbarMessage.collectAsState()
 
@@ -246,7 +244,7 @@ fun SettingsScreen(
                             color = CyanContainer
                         ) {
                             Text(
-                                text = "PRO • LOCAL VAULT",
+                                text = "LOCAL VAULT",
                                 style = MaterialTheme.typography.labelSmall,
                                 fontWeight = FontWeight.Bold,
                                 color = CyanOnContainer,
@@ -261,7 +259,7 @@ fun SettingsScreen(
 
             // SECURITY Section
             Text(
-                text = "SECURITY - Level 3 / High",
+                text = "SECURITY",
                 style = MaterialTheme.typography.labelSmall,
                 fontWeight = FontWeight.Bold,
                 letterSpacing = 1.sp,
@@ -326,18 +324,7 @@ fun SettingsScreen(
                 border = androidx.compose.foundation.BorderStroke(1.dp, DarkBorder)
             ) {
                 Column(modifier = Modifier.fillMaxWidth()) {
-                    // Item 1: Notifications
-                    SettingsRowToggleItem(
-                        icon = Icons.Rounded.Notifications,
-                        title = "Notifications",
-                        subtitle = "Breach alerts, audit pings - ${if (notificationsEnabled) "Active" else "Off"}",
-                        checked = notificationsEnabled,
-                        onCheckedChange = { viewModel.toggleNotifications(it) }
-                    )
-
-                    SettingsDivider()
-
-                    // Item 2: Appearance
+                    // Item 1: Appearance
                     SettingsRowItem(
                         icon = Icons.Rounded.Palette,
                         title = "Appearance",
@@ -675,26 +662,26 @@ fun PrivacyPolicyDialog(
         text = {
             Column {
                 Text(
-                    text = "UsableVault is engineered with zero-knowledge, client-side encryption.",
+                    text = "UsableVault keeps all your passwords on this phone.",
                     style = MaterialTheme.typography.bodyMedium,
                     fontWeight = FontWeight.SemiBold,
                     color = EmeraldPrimary
                 )
                 Spacer(modifier = Modifier.height(12.dp))
                 Text(
-                    text = "• Local Sandbox Storage: All vault items, keys, and master password hashes remain exclusively on this device.",
+                    text = "• On-Device Storage: All vault items and master password hashes remain on this phone.",
                     style = MaterialTheme.typography.bodySmall,
                     color = TextSecondaryDark
                 )
                 Spacer(modifier = Modifier.height(8.dp))
                 Text(
-                    text = "• Zero Network Transmissions: UsableVault operates offline with zero cloud telemetry, sync servers, or external tracking.",
+                    text = "• No Internet Transmission: UsableVault operates offline with no cloud sync or external tracking.",
                     style = MaterialTheme.typography.bodySmall,
                     color = TextSecondaryDark
                 )
                 Spacer(modifier = Modifier.height(8.dp))
                 Text(
-                    text = "• Zero Analytics: No user behavior, keystrokes, or password metadata leave your device.",
+                    text = "• No Data Collection: No user behavior, keystrokes, or password metadata leave your phone.",
                     style = MaterialTheme.typography.bodySmall,
                     color = TextSecondaryDark
                 )
@@ -744,7 +731,7 @@ fun AboutUsableVaultDialog(
                 )
                 Spacer(modifier = Modifier.height(14.dp))
                 Text(
-                    text = "A modern, expressive, zero-knowledge credential vault built with Jetpack Compose, Material Design 3, and client-side AES-256 GCM encryption.",
+                    text = "A simple, secure password manager built with Jetpack Compose and Material Design. All passwords stay on this phone.",
                     style = MaterialTheme.typography.bodySmall,
                     color = TextSecondaryDark,
                     lineHeight = 16.sp

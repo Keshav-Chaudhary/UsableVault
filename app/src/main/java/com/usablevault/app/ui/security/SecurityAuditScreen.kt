@@ -516,7 +516,7 @@ private fun NeedsAttentionSection(
                             color = TextPrimaryDark
                         )
                         Text(
-                            text = "All passwords meet high entropy standards.",
+                            text = "All passwords are strong.",
                             style = MaterialTheme.typography.bodySmall,
                             color = TextSecondaryDark
                         )
@@ -546,11 +546,11 @@ private fun ProactiveProtectionSection(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(12.dp)
         ) {
-            // Card 1: Auto-Rotated
+            // Card 1: Total Items
             ProactiveCard(
                 modifier = Modifier.weight(1f),
-                title = "Auto-Rotated",
-                value = "${report.totalCount} Keys",
+                title = "Total Items",
+                value = "${report.totalCount} Stored",
                 icon = Icons.Rounded.Key,
                 tint = CyanAccent
             )

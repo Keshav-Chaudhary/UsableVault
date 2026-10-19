@@ -210,7 +210,7 @@ fun SearchScreen(
                             )
                             Spacer(modifier = Modifier.width(10.dp))
                             Text(
-                                text = "ProTip: You can tap any credential to review details or autofill securely with hardware biometrics.",
+                                text = "Tap any credential to review details or copy password.",
                                 fontSize = 12.sp,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 lineHeight = 16.sp
