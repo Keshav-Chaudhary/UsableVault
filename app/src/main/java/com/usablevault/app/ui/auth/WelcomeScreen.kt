@@ -88,7 +88,7 @@ fun WelcomeScreen(
                             )
                             Spacer(modifier = Modifier.width(6.dp))
                             Text(
-                                text = "AES-256-GCM LOCAL VAULT",
+                                text = "LOCAL VAULT",
                                 fontSize = 11.sp,
                                 fontWeight = FontWeight.Bold,
                                 color = MaterialTheme.colorScheme.primary,
@@ -134,7 +134,7 @@ fun WelcomeScreen(
 
                     Spacer(modifier = Modifier.height(28.dp))
 
-                    // Zero-Knowledge Architecture Pill Badge
+                    // Local Security Architecture Pill Badge
                     Surface(
                         shape = RoundedCornerShape(50.dp),
                         color = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.6f)
@@ -151,7 +151,7 @@ fun WelcomeScreen(
                             )
                             Spacer(modifier = Modifier.width(8.dp))
                             Text(
-                                text = "Zero-Knowledge Architecture",
+                                text = "Local Security Architecture",
                                 fontSize = 12.sp,
                                 fontWeight = FontWeight.Medium,
                                 color = MaterialTheme.colorScheme.onSecondaryContainer

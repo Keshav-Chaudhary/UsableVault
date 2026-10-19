@@ -109,7 +109,7 @@ fun PasswordSavedDialog(
                         )
                         Spacer(modifier = Modifier.width(6.dp))
                         Text(
-                            text = "AES-GCM-256 LOCAL VAULT",
+                            text = "SAVED TO LOCAL VAULT",
                             fontSize = 11.sp,
                             fontWeight = FontWeight.Bold,
                             color = EmeraldPrimary

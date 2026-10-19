@@ -120,7 +120,7 @@ fun AddEditCredentialScreen(
 
             Spacer(modifier = Modifier.height(16.dp))
 
-            // Zero-Knowledge Entry Banner Card
+            // Vault Entry Banner Card
             Card(
                 modifier = Modifier.fillMaxWidth(),
                 shape = RoundedCornerShape(18.dp),
@@ -158,13 +158,13 @@ fun AddEditCredentialScreen(
                         Spacer(modifier = Modifier.width(12.dp))
                         Column {
                             Text(
-                                text = "Zero-Knowledge Entry",
+                                text = "Vault Entry",
                                 style = MaterialTheme.typography.bodyMedium,
                                 fontWeight = FontWeight.Bold,
                                 color = MaterialTheme.colorScheme.onSurface
                             )
                             Text(
-                                text = "AES-256 client-side encryption",
+                                text = "Client-side encrypted entry",
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )

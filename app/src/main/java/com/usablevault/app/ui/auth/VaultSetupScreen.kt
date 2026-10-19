@@ -119,7 +119,7 @@ fun VaultSetupScreen(
                     }
                 }
 
-                // Header Card: Zero-Knowledge Enclave
+                // Header Card: Local Vault Setup
                 Card(
                     modifier = Modifier
                         .fillMaxWidth()
@@ -154,13 +154,13 @@ fun VaultSetupScreen(
                         Spacer(modifier = Modifier.width(14.dp))
                         Column {
                             Text(
-                                text = "Zero-Knowledge Enclave",
+                                text = "Local Vault Setup",
                                 fontSize = 14.sp,
                                 fontWeight = FontWeight.Bold,
                                 color = MaterialTheme.colorScheme.primary
                             )
                             Text(
-                                text = "Hardware-backed cryptographic security architecture",
+                                text = "Client-side encrypted vault architecture",
                                 fontSize = 12.sp,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
@@ -387,7 +387,7 @@ fun VaultSetupScreen(
                     )
                     Spacer(modifier = Modifier.width(6.dp))
                     Text(
-                        text = "AES-256-GCM • PBKDF2 600k",
+                        text = "LOCAL VAULT SETUP",
                         fontSize = 11.sp,
                         color = MaterialTheme.colorScheme.outline,
                         fontWeight = FontWeight.Bold,

@@ -18,6 +18,7 @@ data class VaultItem(
     val cardDetails: CardDetails? = null,
     val passkeyDetails: PasskeyDetails? = null,
     val totpSecret: String? = null,
+    val previousPassword: String? = null,
     val isExposedInBreach: Boolean = false,
     val isReused: Boolean = false
 )

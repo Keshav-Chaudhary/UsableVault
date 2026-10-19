@@ -256,7 +256,7 @@ fun VaultHomeScreen(
 
                 Spacer(modifier = Modifier.height(16.dp))
 
-                // Zero-Knowledge Banner Card
+                // Local Vault Banner Card
                 Card(
                     modifier = Modifier.fillMaxWidth(),
                     shape = RoundedCornerShape(18.dp),
@@ -278,13 +278,13 @@ fun VaultHomeScreen(
                         Spacer(modifier = Modifier.width(12.dp))
                         Column {
                             Text(
-                                text = "Zero-Knowledge Active",
+                                text = "Local Vault Active",
                                 style = MaterialTheme.typography.bodyLarge,
                                 fontWeight = FontWeight.Bold,
                                 color = MaterialTheme.colorScheme.onSurface
                             )
                             Text(
-                                text = "End-to-end hardware secured",
+                                text = "Stored locally on this device",
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )

@@ -112,10 +112,9 @@ class SecurityViewModel(
 
     fun confirmCandidateImprovement(item: VaultItem, newPassword: String) {
         viewModelScope.launch {
-            val updatedNotes = (item.notes + "\nPrevious Password: ${item.clearPassword}").trim()
             val updated = item.copy(
                 clearPassword = newPassword,
-                notes = updatedNotes,
+                previousPassword = item.clearPassword,
                 lastRotated = System.currentTimeMillis(),
                 strengthRating = PasswordStrength.evaluate(newPassword)
             )

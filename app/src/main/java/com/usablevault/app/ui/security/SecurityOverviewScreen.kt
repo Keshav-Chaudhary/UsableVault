@@ -222,7 +222,7 @@ fun SecurityOverviewScreen(
                         border = androidx.compose.foundation.BorderStroke(1.dp, CyanAccent)
                     ) {
                         Text(
-                            text = "AES-256 GCM Cryptographic Audit",
+                            text = "Security Overview Audit",
                             style = MaterialTheme.typography.labelSmall,
                             fontWeight = FontWeight.Bold,
                             color = CyanOnContainer,

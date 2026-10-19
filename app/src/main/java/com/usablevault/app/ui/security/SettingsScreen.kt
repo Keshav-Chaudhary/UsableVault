@@ -23,7 +23,6 @@ import androidx.compose.material.icons.rounded.Fingerprint
 import androidx.compose.material.icons.rounded.Info
 import androidx.compose.material.icons.rounded.Key
 import androidx.compose.material.icons.rounded.Lock
-import androidx.compose.material.icons.rounded.Memory
 import androidx.compose.material.icons.rounded.Notifications
 import androidx.compose.material.icons.rounded.Palette
 import androidx.compose.material.icons.rounded.Policy
@@ -182,31 +181,6 @@ fun SettingsScreen(
                         color = TextPrimaryDark
                     )
                 }
-
-                Surface(
-                    shape = RoundedCornerShape(20.dp),
-                    color = EmeraldContainer,
-                    border = androidx.compose.foundation.BorderStroke(1.dp, EmeraldPrimary)
-                ) {
-                    Row(
-                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Icon(
-                            imageVector = Icons.Rounded.Memory,
-                            contentDescription = null,
-                            tint = EmeraldOnContainer,
-                            modifier = Modifier.size(14.dp)
-                        )
-                        Spacer(modifier = Modifier.width(6.dp))
-                        Text(
-                            text = "HARDWARE-BACKED KEYSTORE",
-                            style = MaterialTheme.typography.labelSmall,
-                            fontWeight = FontWeight.Bold,
-                            color = EmeraldOnContainer
-                        )
-                    }
-                }
             }
 
             Spacer(modifier = Modifier.height(16.dp))
@@ -259,7 +233,7 @@ fun SettingsScreen(
                             color = CyanContainer
                         ) {
                             Text(
-                                text = "PRO • ZERO KNOWLEDGE ENCLAVE",
+                                text = "PRO • LOCAL VAULT",
                                 style = MaterialTheme.typography.labelSmall,
                                 fontWeight = FontWeight.Bold,
                                 color = CyanOnContainer,
@@ -431,7 +405,7 @@ fun SettingsScreen(
                 )
                 Spacer(modifier = Modifier.width(8.dp))
                 Text(
-                    text = "AES-256-GCM VAULT - Decryption keys reside only within this client secure enclave.",
+                    text = "LOCAL VAULT - Credentials stored locally on this device.",
                     style = MaterialTheme.typography.bodySmall,
                     color = TextMutedDark
                 )

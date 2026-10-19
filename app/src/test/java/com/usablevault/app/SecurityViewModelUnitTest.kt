@@ -145,7 +145,7 @@ class SecurityViewModelUnitTest {
     }
 
     @Test
-    fun testConfirmCandidateImprovementUpdatesRepositoryAndRetainsOldPasswordReference() = runTest {
+    fun testConfirmCandidateImprovementUpdatesRepositoryAndSetsPreviousPasswordWithoutModifyingNotes() = runTest {
         val repository = VaultRepositoryImpl()
         val viewModel = SecurityViewModel(repository)
 
@@ -169,14 +169,75 @@ class SecurityViewModelUnitTest {
         // Verify candidate state cleared
         assertNull(viewModel.candidateItem.value)
 
-        // Verify repository item updated with new password
+        // Verify repository item updated with new password and previousPassword property
         val updatedItem = repository.getItemById("test_weak_1")
         assertNotNull(updatedItem)
         assertEquals(candidatePassword, updatedItem!!.clearPassword)
+        assertEquals("old_password_123", updatedItem.previousPassword)
 
-        // Verify old password retained in notes
-        assertTrue(updatedItem.notes.contains("Previous Password: old_password_123"))
-        assertTrue(updatedItem.notes.contains("Existing notes"))
+        // Verify notes was NOT modified or appended to
+        assertEquals("Existing notes", updatedItem.notes)
+        assertFalse(updatedItem.notes.contains("Previous Password:"))
+    }
+
+    @Test
+    fun testRegenerateAndDismissCandidateLeavesActiveAndPreviousPasswordUnchanged() = runTest {
+        val repository = VaultRepositoryImpl()
+        val viewModel = SecurityViewModel(repository)
+
+        val item = VaultItem(
+            id = "test_item_1",
+            title = "Test Login",
+            clearPassword = "current_pass_123",
+            previousPassword = "ancient_pass_000",
+            category = VaultCategory.LOGINS
+        )
+        repository.addItem(item)
+
+        viewModel.prepareCandidateImprovement(item)
+        testDispatcher.scheduler.advanceUntilIdle()
+
+        viewModel.regenerateCandidatePassword()
+        testDispatcher.scheduler.advanceUntilIdle()
+
+        viewModel.dismissCandidateImprovement()
+        testDispatcher.scheduler.advanceUntilIdle()
+
+        val repoItem = repository.getItemById("test_item_1")
+        assertNotNull(repoItem)
+        assertEquals("current_pass_123", repoItem!!.clearPassword)
+        assertEquals("ancient_pass_000", repoItem.previousPassword)
+    }
+
+    @Test
+    fun testOnlyMostRecentPreviousPasswordIsRetainedOnMultipleUpdates() = runTest {
+        val repository = VaultRepositoryImpl()
+        val viewModel = SecurityViewModel(repository)
+
+        val item = VaultItem(
+            id = "test_item_2",
+            title = "Test Multi-Rotation",
+            clearPassword = "pass_v1",
+            previousPassword = null,
+            category = VaultCategory.LOGINS
+        )
+        repository.addItem(item)
+
+        // Rotation 1
+        viewModel.confirmCandidateImprovement(repository.getItemById("test_item_2")!!, "pass_v2")
+        testDispatcher.scheduler.advanceUntilIdle()
+
+        var updatedItem = repository.getItemById("test_item_2")!!
+        assertEquals("pass_v2", updatedItem.clearPassword)
+        assertEquals("pass_v1", updatedItem.previousPassword)
+
+        // Rotation 2
+        viewModel.confirmCandidateImprovement(updatedItem, "pass_v3")
+        testDispatcher.scheduler.advanceUntilIdle()
+
+        updatedItem = repository.getItemById("test_item_2")!!
+        assertEquals("pass_v3", updatedItem.clearPassword)
+        assertEquals("pass_v2", updatedItem.previousPassword) // Only most recent previous password retained
     }
 
     @Test

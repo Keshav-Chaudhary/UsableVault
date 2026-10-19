@@ -311,7 +311,7 @@ private fun OverallScoreCard(
             Spacer(modifier = Modifier.height(4.dp))
 
             Text(
-                text = "AES-256-GCM Zero-Knowledge Diagnostic • On-Device Audit",
+                text = "On-Device Security Audit",
                 style = MaterialTheme.typography.bodySmall,
                 color = TextMutedDark
             )

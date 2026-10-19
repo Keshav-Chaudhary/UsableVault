@@ -178,7 +178,7 @@ fun UnlockVaultScreen(
                     )
 
                     Text(
-                        text = "Encrypted with AES-256",
+                        text = "Local Security Vault",
                         fontSize = 11.sp,
                         fontWeight = FontWeight.Medium,
                         color = MaterialTheme.colorScheme.outline
@@ -327,7 +327,7 @@ fun UnlockVaultScreen(
                 }
             }
 
-            // Footer / Reset / Zero Knowledge Help
+            // Footer / Reset / Help
             Column(
                 horizontalAlignment = Alignment.CenterHorizontally,
                 modifier = Modifier
@@ -344,7 +344,7 @@ fun UnlockVaultScreen(
                         )
                         Spacer(modifier = Modifier.width(6.dp))
                         Text(
-                            text = "Need help? Zero-Knowledge Architecture",
+                            text = "Need help? Reset Vault",
                             fontSize = 12.sp,
                             fontWeight = FontWeight.SemiBold,
                             color = MaterialTheme.colorScheme.primary

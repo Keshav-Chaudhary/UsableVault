@@ -77,6 +77,41 @@ class VaultViewModelUnitTest {
     }
 
     @Test
+    fun testPreviousPasswordExcludedFromSearchResults() = runTest {
+        val repository = VaultRepositoryImpl()
+        val viewModel = VaultViewModel(repository)
+
+        val collectJob = backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) {
+            viewModel.filteredItems.collect()
+        }
+
+        // Add item with a unique previous password
+        viewModel.saveCredential(
+            id = null,
+            title = "Secret Portal",
+            domain = "secretportal.com",
+            username = "portaluser",
+            clearPassword = "NewActivePass123!",
+            category = VaultCategory.LOGINS,
+            folder = VaultFolder.WORK,
+            notes = "Standard notes"
+        )
+
+        val saved = viewModel.rawItems.value.find { it.title == "Secret Portal" }!!
+        repository.updateItem(saved.copy(previousPassword = "UniquePreviousPass987!"))
+
+        // Search for active title -> should match
+        viewModel.setSearchQuery("Secret Portal")
+        assertEquals(1, viewModel.filteredItems.value.size)
+
+        // Search for previous password -> MUST NOT match
+        viewModel.setSearchQuery("UniquePreviousPass987!")
+        assertEquals(0, viewModel.filteredItems.value.size)
+
+        collectJob.cancel()
+    }
+
+    @Test
     fun testSaveAndUpdateAndDeleteCredential() {
         val repository = VaultRepositoryImpl()
         val viewModel = VaultViewModel(repository)

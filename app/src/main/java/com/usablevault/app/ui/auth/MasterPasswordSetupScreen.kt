@@ -141,7 +141,7 @@ fun MasterPasswordSetupScreen(
                         )
                     }
 
-                    // Top Badge: LOCAL ZERO-KNOWLEDGE VAULT
+                    // Top Badge: LOCAL VAULT
                     Surface(
                         shape = RoundedCornerShape(50.dp),
                         color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.6f)
@@ -158,7 +158,7 @@ fun MasterPasswordSetupScreen(
                             )
                             Spacer(modifier = Modifier.width(6.dp))
                             Text(
-                                text = "LOCAL ZERO-KNOWLEDGE VAULT",
+                                text = "LOCAL VAULT",
                                 fontSize = 11.sp,
                                 fontWeight = FontWeight.Bold,
                                 color = MaterialTheme.colorScheme.primary,
@@ -362,7 +362,7 @@ fun MasterPasswordSetupScreen(
 
                 Spacer(modifier = Modifier.height(16.dp))
 
-                // Zero-Knowledge Architecture Card
+                // Local Security Architecture Card
                 Card(
                     modifier = Modifier.fillMaxWidth(),
                     shape = RoundedCornerShape(16.dp),
@@ -382,7 +382,7 @@ fun MasterPasswordSetupScreen(
                         )
                         Spacer(modifier = Modifier.width(12.dp))
                         Text(
-                            text = "Zero-Knowledge Architecture: Your key is never transmitted or stored remotely.",
+                            text = "Local Vault Security: Your key is stored on this device.",
                             fontSize = 12.sp,
                             color = MaterialTheme.colorScheme.onSecondaryContainer,
                             fontWeight = FontWeight.Medium,

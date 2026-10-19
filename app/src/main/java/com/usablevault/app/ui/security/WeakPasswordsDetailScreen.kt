@@ -316,13 +316,13 @@ fun WeakPasswordsDetailScreen(
 
                     Column {
                         Text(
-                            text = "Zero-Knowledge Automation",
+                            text = "Password Generator Automation",
                             style = MaterialTheme.typography.labelMedium,
                             fontWeight = FontWeight.Bold,
                             color = TextPrimaryDark
                         )
                         Text(
-                            text = "UsableVault generates cryptographically isolated keys directly in your device enclave. Decryption occurs strictly on-device using AES-256-GCM.",
+                            text = "UsableVault generates strong passwords directly on your device.",
                             style = MaterialTheme.typography.bodySmall,
                             color = TextSecondaryDark
                         )

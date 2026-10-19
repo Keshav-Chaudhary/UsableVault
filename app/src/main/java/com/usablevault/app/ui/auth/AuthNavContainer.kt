@@ -88,7 +88,7 @@ fun AuthNavContainer(
                         onResetOrHelp = {
                             Toast.makeText(
                                 context,
-                                "UsableVault is Zero-Knowledge. Restoring vault configuration...",
+                                "Restoring vault configuration...",
                                 Toast.LENGTH_LONG
                             ).show()
                             viewModel.resetVaultAndOnboarding()
