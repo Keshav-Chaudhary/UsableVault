@@ -7,6 +7,8 @@ import com.usablevault.app.domain.model.VaultCategory
 import com.usablevault.app.domain.model.VaultFolder
 import com.usablevault.app.domain.model.VaultItem
 import com.usablevault.app.security.KeyDerivationManager
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
@@ -24,8 +26,9 @@ class DomainAndSecurityUnitTest {
         assertTrue(strong == PasswordStrength.STRONG || strong == PasswordStrength.VERY_STRONG)
     }
 
+    @OptIn(ExperimentalCoroutinesApi::class)
     @Test
-    fun testKeyDerivationManager() {
+    fun testKeyDerivationManager() = runTest {
         val salt = KeyDerivationManager.generateSalt(16)
         assertEquals(16, salt.size)
 

@@ -16,12 +16,14 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material.icons.rounded.Lock
+import androidx.compose.material.icons.rounded.Visibility
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -39,6 +41,7 @@ import com.usablevault.app.ui.theme.SuccessGreen
 @Composable
 fun PasswordSavedDialog(
     itemTitle: String,
+    onViewCredential: () -> Unit = {},
     onDone: () -> Unit
 ) {
     Dialog(onDismissRequest = onDone) {
@@ -75,10 +78,11 @@ fun PasswordSavedDialog(
                 Spacer(modifier = Modifier.height(20.dp))
 
                 Text(
-                    text = "Password Saved",
-                    style = MaterialTheme.typography.headlineSmall,
+                    text = "${itemTitle.ifBlank { "Credential" }} added for this session",
+                    style = MaterialTheme.typography.titleLarge,
                     fontWeight = FontWeight.Bold,
-                    color = MaterialTheme.colorScheme.onSurface
+                    color = MaterialTheme.colorScheme.onSurface,
+                    textAlign = TextAlign.Center
                 )
 
                 Spacer(modifier = Modifier.height(8.dp))
@@ -117,10 +121,11 @@ fun PasswordSavedDialog(
                     }
                 }
 
-                Spacer(modifier = Modifier.height(28.dp))
+                Spacer(modifier = Modifier.height(24.dp))
 
+                // View Credential Primary Button
                 Button(
-                    onClick = onDone,
+                    onClick = onViewCredential,
                     modifier = Modifier
                         .fillMaxWidth()
                         .height(50.dp),
@@ -130,10 +135,33 @@ fun PasswordSavedDialog(
                         contentColor = Color.Black
                     )
                 ) {
+                    Icon(
+                        imageVector = Icons.Rounded.Visibility,
+                        contentDescription = "View Credential Icon",
+                        modifier = Modifier.size(18.dp)
+                    )
+                    Spacer(modifier = Modifier.width(8.dp))
+                    Text(
+                        text = "View Credential",
+                        fontWeight = FontWeight.Bold,
+                        fontSize = 15.sp
+                    )
+                }
+
+                Spacer(modifier = Modifier.height(10.dp))
+
+                // Done Secondary Button
+                OutlinedButton(
+                    onClick = onDone,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(50.dp),
+                    shape = RoundedCornerShape(16.dp)
+                ) {
                     Text(
                         text = "Done",
-                        fontWeight = FontWeight.Bold,
-                        fontSize = 16.sp
+                        fontWeight = FontWeight.SemiBold,
+                        fontSize = 15.sp
                     )
                 }
             }

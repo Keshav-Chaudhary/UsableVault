@@ -21,6 +21,7 @@ fun AuthNavContainer(
     val userEmail by viewModel.userEmail.collectAsState()
     val errorMessage by viewModel.errorMessage.collectAsState()
     val isLoading by viewModel.isLoading.collectAsState()
+    val remainingThrottleSeconds by viewModel.remainingThrottleSeconds.collectAsState()
 
     Box(modifier = modifier.fillMaxSize()) {
         AnimatedContent(
@@ -60,6 +61,7 @@ fun AuthNavContainer(
                         userEmail = userEmail,
                         isLoading = isLoading,
                         errorMessage = errorMessage,
+                        remainingThrottleSeconds = remainingThrottleSeconds,
                         isBiometricAvailable = false,
                         onUnlock = { password -> viewModel.unlockWithPassword(password) },
                         onResetOrHelp = {

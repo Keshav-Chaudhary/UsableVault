@@ -8,11 +8,13 @@ import com.usablevault.app.domain.model.PasswordStrength
 import com.usablevault.app.domain.model.SecurityAuditReport
 import com.usablevault.app.domain.model.VaultItem
 import com.usablevault.app.security.AutoLockTimeout
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import java.security.SecureRandom
 
 enum class SecuritySubScreen {
@@ -53,6 +55,9 @@ class SecurityViewModel(
 
     private val _snackbarMessage = MutableStateFlow<String?>(null)
     val snackbarMessage: StateFlow<String?> = _snackbarMessage.asStateFlow()
+
+    private val _isChangingPassword = MutableStateFlow(false)
+    val isChangingPassword: StateFlow<Boolean> = _isChangingPassword.asStateFlow()
 
     private val _candidateItem = MutableStateFlow<Pair<VaultItem, String>?>(null)
     val candidateItem: StateFlow<Pair<VaultItem, String>?> = _candidateItem.asStateFlow()
@@ -157,6 +162,8 @@ class SecurityViewModel(
         onSuccess: () -> Unit,
         onError: (String) -> Unit
     ) {
+        if (_isChangingPassword.value) return // Guard against double-tap
+
         if (newPass != confirmPass) {
             onError("New master passwords do not match.")
             return
@@ -166,57 +173,84 @@ class SecurityViewModel(
             return
         }
 
-        val prefs = context.getSharedPreferences("usable_vault_auth_prefs", android.content.Context.MODE_PRIVATE)
-        val saltBase64 = prefs.getString("key_salt", null)
-        val wrappedDekBase64 = prefs.getString("key_wrapped_dek", null)
+        viewModelScope.launch {
+            _isChangingPassword.value = true
+            try {
+                withContext(Dispatchers.Default) {
+                    val prefs = context.getSharedPreferences("usable_vault_auth_prefs", android.content.Context.MODE_PRIVATE)
+                    val saltBase64 = prefs.getString("key_salt", null)
+                    val wrappedDekBase64 = prefs.getString("key_wrapped_dek", null)
 
-        if (saltBase64 == null || wrappedDekBase64 == null) {
-            val salt = com.usablevault.app.security.KeyDerivationManager.generateSalt(16)
-            val newMek = com.usablevault.app.security.KeyDerivationManager.deriveKeyFromPassword(newPass, salt, 600_000, 256).encoded
-            val dek = com.usablevault.app.security.VaultKeyManager.generateVaultKey()
-            val newWrappedDek = com.usablevault.app.security.VaultKeyManager.wrapVaultKey(dek, newMek)
+                    if (saltBase64 == null || wrappedDekBase64 == null) {
+                        var newMek: ByteArray? = null
+                        var dek: ByteArray? = null
+                        try {
+                            val salt = com.usablevault.app.security.KeyDerivationManager.generateSalt(16)
+                            val derivedKey = com.usablevault.app.security.KeyDerivationManager.deriveKeyFromPassword(newPass, salt, 600_000, 256)
+                            newMek = derivedKey.encoded
+                            dek = com.usablevault.app.security.VaultKeyManager.generateVaultKey()
+                            val newWrappedDek = com.usablevault.app.security.VaultKeyManager.wrapVaultKey(dek, newMek)
 
-            prefs.edit()
-                .putString("key_salt", com.usablevault.app.security.Base64Utils.encodeToString(salt))
-                .putString("key_wrapped_dek", com.usablevault.app.security.Base64Utils.encodeToString(newWrappedDek))
-                .putBoolean("key_is_setup_complete", true)
-                .apply()
+                            prefs.edit()
+                                .putString("key_salt", com.usablevault.app.security.Base64Utils.encodeToString(salt))
+                                .putString("key_wrapped_dek", com.usablevault.app.security.Base64Utils.encodeToString(newWrappedDek))
+                                .putBoolean("key_is_setup_complete", true)
+                                .apply()
 
-            com.usablevault.app.security.VaultKeyManager.zeroKey(newMek)
-            com.usablevault.app.security.VaultKeyManager.zeroKey(dek)
-            _snackbarMessage.value = "Master password successfully changed."
-            onSuccess()
-            return
-        }
+                            withContext(Dispatchers.Main) {
+                                _snackbarMessage.value = "Master password successfully changed."
+                                onSuccess()
+                            }
+                        } catch (_: Exception) {
+                            withContext(Dispatchers.Main) {
+                                onError("Failed to change master password.")
+                            }
+                        } finally {
+                            newMek?.let { com.usablevault.app.security.VaultKeyManager.zeroKey(it) }
+                            dek?.let { com.usablevault.app.security.VaultKeyManager.zeroKey(it) }
+                        }
+                        return@withContext
+                    }
 
-        val salt = com.usablevault.app.security.Base64Utils.decode(saltBase64)
-        val wrappedDek = com.usablevault.app.security.Base64Utils.decode(wrappedDekBase64)
+                    val salt = com.usablevault.app.security.Base64Utils.decode(saltBase64)
+                    val wrappedDek = com.usablevault.app.security.Base64Utils.decode(wrappedDekBase64)
 
-        var currentMek: ByteArray? = null
-        var newMek: ByteArray? = null
-        var dek: ByteArray? = null
+                    var currentMek: ByteArray? = null
+                    var newMek: ByteArray? = null
+                    var dek: ByteArray? = null
 
-        try {
-            currentMek = com.usablevault.app.security.KeyDerivationManager.deriveKeyFromPassword(currentPass, salt, 600_000, 256).encoded
-            dek = com.usablevault.app.security.VaultKeyManager.unwrapVaultKey(wrappedDek, currentMek)
+                    try {
+                        val currentDerived = com.usablevault.app.security.KeyDerivationManager.deriveKeyFromPassword(currentPass, salt, 600_000, 256)
+                        currentMek = currentDerived.encoded
+                        dek = com.usablevault.app.security.VaultKeyManager.unwrapVaultKey(wrappedDek, currentMek)
 
-            val newSalt = com.usablevault.app.security.KeyDerivationManager.generateSalt(16)
-            newMek = com.usablevault.app.security.KeyDerivationManager.deriveKeyFromPassword(newPass, newSalt, 600_000, 256).encoded
-            val newWrappedDek = com.usablevault.app.security.VaultKeyManager.wrapVaultKey(dek, newMek)
+                        val newSalt = com.usablevault.app.security.KeyDerivationManager.generateSalt(16)
+                        val newDerived = com.usablevault.app.security.KeyDerivationManager.deriveKeyFromPassword(newPass, newSalt, 600_000, 256)
+                        newMek = newDerived.encoded
+                        val newWrappedDek = com.usablevault.app.security.VaultKeyManager.wrapVaultKey(dek, newMek)
 
-            prefs.edit()
-                .putString("key_salt", com.usablevault.app.security.Base64Utils.encodeToString(newSalt))
-                .putString("key_wrapped_dek", com.usablevault.app.security.Base64Utils.encodeToString(newWrappedDek))
-                .apply()
+                        prefs.edit()
+                            .putString("key_salt", com.usablevault.app.security.Base64Utils.encodeToString(newSalt))
+                            .putString("key_wrapped_dek", com.usablevault.app.security.Base64Utils.encodeToString(newWrappedDek))
+                            .apply()
 
-            _snackbarMessage.value = "Master password successfully changed."
-            onSuccess()
-        } catch (_: Exception) {
-            onError("Incorrect current master password.")
-        } finally {
-            currentMek?.let { com.usablevault.app.security.VaultKeyManager.zeroKey(it) }
-            newMek?.let { com.usablevault.app.security.VaultKeyManager.zeroKey(it) }
-            dek?.let { com.usablevault.app.security.VaultKeyManager.zeroKey(it) }
+                        withContext(Dispatchers.Main) {
+                            _snackbarMessage.value = "Master password successfully changed."
+                            onSuccess()
+                        }
+                    } catch (_: Exception) {
+                        withContext(Dispatchers.Main) {
+                            onError("Incorrect current master password.")
+                        }
+                    } finally {
+                        currentMek?.let { com.usablevault.app.security.VaultKeyManager.zeroKey(it) }
+                        newMek?.let { com.usablevault.app.security.VaultKeyManager.zeroKey(it) }
+                        dek?.let { com.usablevault.app.security.VaultKeyManager.zeroKey(it) }
+                    }
+                }
+            } finally {
+                _isChangingPassword.value = false
+            }
         }
     }
 

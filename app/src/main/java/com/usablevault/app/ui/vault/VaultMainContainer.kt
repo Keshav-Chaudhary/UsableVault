@@ -185,6 +185,7 @@ fun VaultMainContainer(
         if (showSavedDialog) {
             PasswordSavedDialog(
                 itemTitle = lastSavedTitle,
+                onViewCredential = { viewModel.viewSavedCredential() },
                 onDone = { viewModel.dismissPasswordSavedDialog() }
             )
         }

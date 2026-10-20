@@ -19,6 +19,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
+import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.ContentCopy
 import androidx.compose.material.icons.rounded.Delete
 import androidx.compose.material.icons.rounded.Edit
@@ -73,6 +74,15 @@ fun CredentialDetailScreen(
     var previousPasswordVisible by remember { mutableStateOf(false) }
     val snackbarMessage by viewModel.snackbarMessage.collectAsState()
     val snackbarHostState = remember { SnackbarHostState() }
+
+    var isPasswordCopied by remember { mutableStateOf(false) }
+
+    LaunchedEffect(isPasswordCopied) {
+        if (isPasswordCopied) {
+            kotlinx.coroutines.delay(2000L)
+            isPasswordCopied = false
+        }
+    }
 
     LaunchedEffect(snackbarMessage) {
         snackbarMessage?.let {
@@ -390,12 +400,13 @@ fun CredentialDetailScreen(
                             )
 
                             UsableVaultButton(
-                                text = "Copy",
+                                text = if (isPasswordCopied) "Copied!" else "Copy",
                                 onClick = {
                                     viewModel.copyPasswordToClipboard(context, item.title, item.clearPassword)
+                                    isPasswordCopied = true
                                 },
-                                icon = Icons.Rounded.ContentCopy,
-                                iconContentDescription = "Copy Password Icon",
+                                icon = if (isPasswordCopied) Icons.Rounded.Check else Icons.Rounded.ContentCopy,
+                                iconContentDescription = if (isPasswordCopied) "Password Copied" else "Copy Password Icon",
                                 modifier = Modifier.weight(1f)
                             )
                         }

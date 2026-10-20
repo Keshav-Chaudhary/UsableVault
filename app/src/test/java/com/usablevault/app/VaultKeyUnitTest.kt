@@ -34,16 +34,20 @@ class VaultKeyUnitTest {
     @Before
     fun setUp() {
         Dispatchers.setMain(testDispatcher)
+        KeyDerivationManager.dispatcher = testDispatcher
+        VaultKeyManager.dispatcher = testDispatcher
         fakePrefs.edit().clear().commit()
     }
 
     @After
     fun tearDown() {
+        KeyDerivationManager.dispatcher = Dispatchers.Default
+        VaultKeyManager.dispatcher = Dispatchers.Default
         Dispatchers.resetMain()
     }
 
     @Test
-    fun testMasterPasswordUnwrapsVaultKeySuccessfully() {
+    fun testMasterPasswordUnwrapsVaultKeySuccessfully() = runTest {
         val masterPassword = "MasterVaultSecret2026!"
         val salt = KeyDerivationManager.generateSalt(16)
         val mekKey = KeyDerivationManager.deriveKeyFromPassword(masterPassword, salt, 10_000, 256)
@@ -60,7 +64,7 @@ class VaultKeyUnitTest {
     }
 
     @Test
-    fun testIncorrectMasterPasswordFailsTagCheck() {
+    fun testIncorrectMasterPasswordFailsTagCheck() = runTest {
         val correctPass = "MasterVaultSecret2026!"
         val wrongPass = "WrongMasterPassword2026!"
         val salt = KeyDerivationManager.generateSalt(16)
@@ -89,7 +93,7 @@ class VaultKeyUnitTest {
 
     @Test
     fun testVaultKeyZeroingOnLock() = runTest {
-        val viewModel = AuthViewModel(testApp).apply { coroutineDispatcher = testDispatcher }
+        val viewModel = AuthViewModel(testApp, testDispatcher)
         val pass = "SuperVaultPass2026!"
 
         viewModel.createMasterPassword(pass)
@@ -108,7 +112,7 @@ class VaultKeyUnitTest {
 
     @Test
     fun testFailedUnwrapPreservesLockedStateAndNullKey() = runTest {
-        val viewModel = AuthViewModel(testApp).apply { coroutineDispatcher = testDispatcher }
+        val viewModel = AuthViewModel(testApp, testDispatcher)
         viewModel.createMasterPassword("CorrectPass2026!")
         testDispatcher.scheduler.advanceUntilIdle()
 
@@ -126,7 +130,7 @@ class VaultKeyUnitTest {
 
     @Test
     fun testThrottlingEscalation() = runTest {
-        val viewModel = AuthViewModel(testApp).apply { coroutineDispatcher = testDispatcher }
+        val viewModel = AuthViewModel(testApp, testDispatcher)
 
         assertEquals(0L, viewModel.getRequiredWaitSeconds(0))
         assertEquals(0L, viewModel.getRequiredWaitSeconds(1))
@@ -148,20 +152,23 @@ class VaultKeyUnitTest {
         // Simulate 3 failures
         repeat(3) {
             viewModel.unlockWithPassword("WrongPass!")
-            testDispatcher.scheduler.advanceUntilIdle()
+            testDispatcher.scheduler.runCurrent()
             fakeTime += 100 // 0.1s
         }
 
         // 4th attempt immediately should be blocked by 2-second lockout
         viewModel.unlockWithPassword("ValidPassword2026!")
-        testDispatcher.scheduler.advanceUntilIdle()
+        testDispatcher.scheduler.runCurrent()
 
         assertEquals(AuthState.LOCKED, viewModel.authState.value)
+        assertTrue("Remaining throttle seconds should be > 0", viewModel.remainingThrottleSeconds.value > 0L)
         assertNotNull(viewModel.errorMessage.value)
         assertTrue(viewModel.errorMessage.value!!.contains("Too many failed attempts"))
 
         // Advance time by 3 seconds
         fakeTime += 3000
+        testDispatcher.scheduler.advanceTimeBy(3000)
+
         viewModel.unlockWithPassword("ValidPassword2026!")
         testDispatcher.scheduler.advanceUntilIdle()
 
@@ -187,7 +194,7 @@ class VaultKeyUnitTest {
             .putString("key_verification_hash", hashBase64)
             .commit()
 
-        val viewModel = AuthViewModel(testApp).apply { coroutineDispatcher = testDispatcher }
+        val viewModel = AuthViewModel(testApp, testDispatcher)
         viewModel.unlockWithPassword(pass)
         testDispatcher.scheduler.advanceUntilIdle()
 

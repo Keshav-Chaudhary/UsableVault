@@ -20,6 +20,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
+import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.ContentCopy
@@ -42,7 +43,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -242,6 +245,15 @@ fun SearchResultCard(
     onClick: () -> Unit,
     onCopy: () -> Unit
 ) {
+    var isCopied by remember { mutableStateOf(false) }
+
+    LaunchedEffect(isCopied) {
+        if (isCopied) {
+            kotlinx.coroutines.delay(2000L)
+            isCopied = false
+        }
+    }
+
     UsableVaultCard(
         modifier = Modifier
             .fillMaxWidth()
@@ -294,11 +306,14 @@ fun SearchResultCard(
             }
 
             Row(verticalAlignment = Alignment.CenterVertically) {
-                IconButton(onClick = onCopy) {
+                IconButton(onClick = {
+                    onCopy()
+                    isCopied = true
+                }) {
                     Icon(
-                        imageVector = Icons.Rounded.ContentCopy,
-                        contentDescription = "Copy Password",
-                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                        imageVector = if (isCopied) Icons.Rounded.Check else Icons.Rounded.ContentCopy,
+                        contentDescription = if (isCopied) "Password Copied" else "Copy Password",
+                        tint = if (isCopied) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.size(20.dp)
                     )
                 }

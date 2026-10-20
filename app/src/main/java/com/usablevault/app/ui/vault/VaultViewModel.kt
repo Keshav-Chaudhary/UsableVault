@@ -106,6 +106,9 @@ class VaultViewModel(
     private val _lastSavedTitle = MutableStateFlow("")
     val lastSavedTitle: StateFlow<String> = _lastSavedTitle.asStateFlow()
 
+    private val _lastSavedItem = MutableStateFlow<VaultItem?>(null)
+    val lastSavedItem: StateFlow<VaultItem?> = _lastSavedItem.asStateFlow()
+
     private val _showDeleteConfirmation = MutableStateFlow(false)
     val showDeleteConfirmation: StateFlow<Boolean> = _showDeleteConfirmation.asStateFlow()
 
@@ -146,7 +149,7 @@ class VaultViewModel(
                 _snackbarMessage.value = "Clipboard cleared automatically for security."
             }
         )
-        _snackbarMessage.value = "Password copied to clipboard. Auto-clearing in 30 seconds."
+        _snackbarMessage.value = "Password copied. Clears in 30s"
     }
 
     fun copyUsernameToClipboard(context: Context, username: String) {
@@ -293,9 +296,18 @@ class VaultViewModel(
 
         _selectedItem.value = itemToSave
         _lastSavedTitle.value = itemToSave.title
+        _lastSavedItem.value = itemToSave
         _showAddEdit.value = false
         _editingItem.value = null
         _showPasswordSavedDialog.value = true
+    }
+
+    fun viewSavedCredential() {
+        val item = _lastSavedItem.value
+        if (item != null) {
+            _selectedItem.value = item
+        }
+        _showPasswordSavedDialog.value = false
     }
 
     fun dismissPasswordSavedDialog() {
@@ -320,7 +332,7 @@ class VaultViewModel(
         }
         _showDeleteConfirmation.value = false
         _deletingItem.value = null
-        _snackbarMessage.value = "${item.title} deleted from vault."
+        _snackbarMessage.value = "Item deleted"
     }
 
     fun toggleFavorite(itemId: String) {

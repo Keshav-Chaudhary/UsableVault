@@ -9,6 +9,8 @@ import com.usablevault.app.security.Base64Utils
 import com.usablevault.app.security.KeyDerivationManager
 import com.usablevault.app.security.VaultKeyManager
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -24,7 +26,10 @@ enum class AuthState {
     UNLOCKED
 }
 
-class AuthViewModel(application: Application) : AndroidViewModel(application) {
+class AuthViewModel(
+    application: Application,
+    var coroutineDispatcher: kotlinx.coroutines.CoroutineDispatcher = Dispatchers.Default
+) : AndroidViewModel(application) {
 
     private val prefs = application.getSharedPreferences("usable_vault_auth_prefs", Context.MODE_PRIVATE)
 
@@ -46,6 +51,9 @@ class AuthViewModel(application: Application) : AndroidViewModel(application) {
     private val _isLoading = MutableStateFlow(false)
     val isLoading: StateFlow<Boolean> = _isLoading.asStateFlow()
 
+    private val _remainingThrottleSeconds = MutableStateFlow(0L)
+    val remainingThrottleSeconds: StateFlow<Long> = _remainingThrottleSeconds.asStateFlow()
+
     private val _isBiometricEnabled = MutableStateFlow(true)
     val isBiometricEnabled: StateFlow<Boolean> = _isBiometricEnabled.asStateFlow()
 
@@ -55,6 +63,8 @@ class AuthViewModel(application: Application) : AndroidViewModel(application) {
     private val _activeVaultKey = MutableStateFlow<ByteArray?>(null)
     val activeVaultKey: StateFlow<ByteArray?> = _activeVaultKey.asStateFlow()
 
+    private var throttleJob: Job? = null
+
     var elapsedTimeProvider: () -> Long = {
         try {
             android.os.SystemClock.elapsedRealtime()
@@ -62,8 +72,6 @@ class AuthViewModel(application: Application) : AndroidViewModel(application) {
             System.currentTimeMillis()
         }
     }
-
-    var coroutineDispatcher: kotlinx.coroutines.CoroutineDispatcher = Dispatchers.Default
 
     init {
         checkInitialAuthState()
@@ -80,8 +88,49 @@ class AuthViewModel(application: Application) : AndroidViewModel(application) {
 
         if (isSetupComplete) {
             _authState.value = AuthState.LOCKED
+            checkThrottleState()
         } else {
             _authState.value = AuthState.ONBOARDING_WELCOME
+        }
+    }
+
+    fun checkThrottleState() {
+        val failedCount = prefs.getInt(KEY_FAILED_ATTEMPT_COUNT, 0)
+        val lastFailedTime = prefs.getLong(KEY_LAST_FAILED_TIMESTAMP_REALTIME, 0L)
+        val now = elapsedTimeProvider()
+        val requiredWaitSec = getRequiredWaitSeconds(failedCount)
+
+        if (requiredWaitSec > 0 && lastFailedTime > 0) {
+            val elapsedSec = (now - lastFailedTime) / 1000
+            val remainingWaitSec = requiredWaitSec - elapsedSec
+            if (remainingWaitSec > 0) {
+                startThrottleCountdown(remainingWaitSec)
+            } else {
+                _remainingThrottleSeconds.value = 0L
+            }
+        } else {
+            _remainingThrottleSeconds.value = 0L
+        }
+    }
+
+    fun startThrottleCountdown(initialSeconds: Long) {
+        throttleJob?.cancel()
+        if (initialSeconds <= 0L) {
+            _remainingThrottleSeconds.value = 0L
+            return
+        }
+        throttleJob = viewModelScope.launch {
+            var current = initialSeconds
+            while (current > 0) {
+                _remainingThrottleSeconds.value = current
+                _errorMessage.value = "Too many failed attempts. Try again in ${current}s"
+                delay(1000L)
+                current--
+            }
+            _remainingThrottleSeconds.value = 0L
+            if (_errorMessage.value?.startsWith("Too many failed attempts") == true) {
+                _errorMessage.value = null
+            }
         }
     }
 
@@ -115,6 +164,7 @@ class AuthViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     fun createMasterPassword(password: String) {
+        if (_isLoading.value) return // Double-tap guard
         if (password.length < 8) {
             _errorMessage.value = "Master password must be at least 8 characters long."
             return
@@ -168,9 +218,24 @@ class AuthViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     fun unlockWithPassword(password: String) {
+        if (_isLoading.value) return // Double-tap guard
         if (password.isEmpty()) {
             _errorMessage.value = "Please enter your master password."
             return
+        }
+
+        val failedCount = prefs.getInt(KEY_FAILED_ATTEMPT_COUNT, 0)
+        val lastFailedTime = prefs.getLong(KEY_LAST_FAILED_TIMESTAMP_REALTIME, 0L)
+        val now = elapsedTimeProvider()
+        val requiredWaitSec = getRequiredWaitSeconds(failedCount)
+
+        if (requiredWaitSec > 0 && lastFailedTime > 0) {
+            val elapsedSec = (now - lastFailedTime) / 1000
+            val remainingWaitSec = requiredWaitSec - elapsedSec
+            if (remainingWaitSec > 0) {
+                startThrottleCountdown(remainingWaitSec)
+                return
+            }
         }
 
         viewModelScope.launch {
@@ -180,20 +245,6 @@ class AuthViewModel(application: Application) : AndroidViewModel(application) {
             withContext(coroutineDispatcher) {
                 var mek: ByteArray? = null
                 try {
-                    val failedCount = prefs.getInt(KEY_FAILED_ATTEMPT_COUNT, 0)
-                    val lastFailedTime = prefs.getLong(KEY_LAST_FAILED_TIMESTAMP_REALTIME, 0L)
-                    val now = elapsedTimeProvider()
-                    val requiredWaitSec = getRequiredWaitSeconds(failedCount)
-
-                    if (requiredWaitSec > 0 && lastFailedTime > 0) {
-                        val elapsedSec = (now - lastFailedTime) / 1000
-                        val remainingWaitSec = requiredWaitSec - elapsedSec
-                        if (remainingWaitSec > 0) {
-                            _errorMessage.value = "Too many failed attempts. Please wait $remainingWaitSec seconds before trying again."
-                            return@withContext
-                        }
-                    }
-
                     val saltBase64 = prefs.getString(KEY_SALT, null)
                     val wrappedDekBase64 = prefs.getString(KEY_WRAPPED_DEK, null)
                     val storedHashBase64 = prefs.getString(KEY_VERIFICATION_HASH, null)
@@ -205,8 +256,7 @@ class AuthViewModel(application: Application) : AndroidViewModel(application) {
                             resetFailedAttempts()
                             _authState.value = AuthState.UNLOCKED
                         } else {
-                            recordFailedAttempt()
-                            _errorMessage.value = "Incorrect master password. Please try again."
+                            handleFailedAttempt()
                         }
                         return@withContext
                     }
@@ -228,8 +278,7 @@ class AuthViewModel(application: Application) : AndroidViewModel(application) {
                             resetFailedAttempts()
                             _authState.value = AuthState.UNLOCKED
                         } catch (_: Exception) {
-                            recordFailedAttempt()
-                            _errorMessage.value = "Incorrect master password. Please try again."
+                            handleFailedAttempt()
                         }
                     } else if (storedHashBase64 != null) {
                         val calculatedHash = computeVerificationHash(mek)
@@ -255,16 +304,13 @@ class AuthViewModel(application: Application) : AndroidViewModel(application) {
                             _activeVaultKey.value = dek
                             _authState.value = AuthState.UNLOCKED
                         } else {
-                            recordFailedAttempt()
-                            _errorMessage.value = "Incorrect master password. Please try again."
+                            handleFailedAttempt()
                         }
                     } else {
-                        recordFailedAttempt()
-                        _errorMessage.value = "Incorrect master password. Please try again."
+                        handleFailedAttempt()
                     }
                 } catch (e: Exception) {
-                    recordFailedAttempt()
-                    _errorMessage.value = "Incorrect master password. Please try again."
+                    handleFailedAttempt()
                 } finally {
                     mek?.let { VaultKeyManager.zeroKey(it) }
                     _isLoading.value = false
@@ -288,6 +334,8 @@ class AuthViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     fun resetVaultAndOnboarding() {
+        throttleJob?.cancel()
+        _remainingThrottleSeconds.value = 0L
         _activeVaultKey.value?.let { VaultKeyManager.zeroKey(it) }
         _activeVaultKey.value = null
         prefs.edit().clear().apply()
@@ -321,6 +369,17 @@ class AuthViewModel(application: Application) : AndroidViewModel(application) {
         }
     }
 
+    private fun handleFailedAttempt() {
+        recordFailedAttempt()
+        val newCount = prefs.getInt(KEY_FAILED_ATTEMPT_COUNT, 0)
+        val waitSec = getRequiredWaitSeconds(newCount)
+        if (waitSec > 0) {
+            startThrottleCountdown(waitSec)
+        } else {
+            _errorMessage.value = "Incorrect master password. Please try again."
+        }
+    }
+
     private fun recordFailedAttempt() {
         val currentCount = prefs.getInt(KEY_FAILED_ATTEMPT_COUNT, 0)
         val newCount = currentCount + 1
@@ -332,6 +391,8 @@ class AuthViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     private fun resetFailedAttempts() {
+        throttleJob?.cancel()
+        _remainingThrottleSeconds.value = 0L
         prefs.edit()
             .putInt(KEY_FAILED_ATTEMPT_COUNT, 0)
             .putLong(KEY_LAST_FAILED_TIMESTAMP_REALTIME, 0L)
@@ -346,6 +407,7 @@ class AuthViewModel(application: Application) : AndroidViewModel(application) {
 
     override fun onCleared() {
         super.onCleared()
+        throttleJob?.cancel()
         autoLockManager.detachFromApplication(getApplication())
     }
 

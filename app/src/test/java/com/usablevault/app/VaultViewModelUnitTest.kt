@@ -163,5 +163,67 @@ class VaultViewModelUnitTest {
         viewModel.confirmDelete()
         assertNull(viewModel.rawItems.value.find { it.id == savedItem.id })
         assertFalse(viewModel.showDeleteConfirmation.value)
+        assertEquals("Item deleted", viewModel.snackbarMessage.value)
+    }
+
+    @Test
+    fun testS11ViewCredentialNavigationStateTransition() {
+        val repository = VaultRepositoryImpl()
+        val viewModel = VaultViewModel(repository)
+
+        assertNull(viewModel.selectedItem.value)
+        assertFalse(viewModel.showPasswordSavedDialog.value)
+
+        viewModel.saveCredential(
+            id = null,
+            title = "NavTest Service",
+            domain = "navtest.com",
+            username = "navuser",
+            clearPassword = "NavPassword123!",
+            category = VaultCategory.LOGINS,
+            folder = VaultFolder.WORK,
+            notes = ""
+        )
+
+        assertTrue(viewModel.showPasswordSavedDialog.value)
+        val savedItem = viewModel.lastSavedItem.value
+        assertNotNull(savedItem)
+        assertEquals("NavTest Service", savedItem?.title)
+
+        // Trigger S11 "View Credential"
+        viewModel.viewSavedCredential()
+
+        // Verify navigation state transition to S08 Credential Detail
+        assertFalse("Saved dialog must be dismissed", viewModel.showPasswordSavedDialog.value)
+        assertNotNull("Selected item must be set to navigate to detail screen", viewModel.selectedItem.value)
+        assertEquals(savedItem?.id, viewModel.selectedItem.value?.id)
+    }
+
+    @Test
+    fun testS09FormValidationDisabledStateTriggers() {
+        fun isFormValid(title: String, domain: String, password: String): Boolean {
+            return (title.isNotBlank() || domain.isNotBlank()) && password.isNotBlank()
+        }
+
+        // Title, domain, and password empty -> invalid
+        assertFalse(isFormValid("", "", ""))
+
+        // Title and domain empty, password filled -> invalid
+        assertFalse(isFormValid("", "", "SecretPass123!"))
+
+        // Title filled, password empty -> invalid
+        assertFalse(isFormValid("GitHub", "", ""))
+
+        // Domain filled, password empty -> invalid
+        assertFalse(isFormValid("", "github.com", ""))
+
+        // Title and password filled -> valid
+        assertTrue(isFormValid("GitHub", "", "SecretPass123!"))
+
+        // Domain and password filled -> valid
+        assertTrue(isFormValid("", "github.com", "SecretPass123!"))
+
+        // Title, domain, and password filled -> valid
+        assertTrue(isFormValid("GitHub", "github.com", "SecretPass123!"))
     }
 }

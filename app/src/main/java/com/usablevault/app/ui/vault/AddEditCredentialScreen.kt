@@ -54,6 +54,7 @@ import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.usablevault.app.domain.model.PasswordStrength
 import com.usablevault.app.domain.model.VaultCategory
 import com.usablevault.app.domain.model.VaultFolder
 import com.usablevault.app.domain.model.VaultItem
@@ -86,6 +87,15 @@ fun AddEditCredentialScreen(
     var notes by remember { mutableStateOf(itemToEdit?.notes ?: "") }
 
     var passwordVisible by remember { mutableStateOf(false) }
+
+    val passwordStrength = PasswordStrength.evaluate(password)
+    val isFormValid = (title.isNotBlank() || domain.isNotBlank()) && password.isNotBlank()
+    val formHelperText = when {
+        title.isBlank() && domain.isBlank() && password.isBlank() -> "Enter a service title or domain and password to save."
+        title.isBlank() && domain.isBlank() -> "Enter a service title or website domain."
+        password.isBlank() -> "Enter or generate a password."
+        else -> null
+    }
 
     Surface(
         modifier = Modifier.fillMaxSize(),
@@ -336,6 +346,30 @@ fun AddEditCredentialScreen(
                 singleLine = true
             )
 
+            if (password.isNotEmpty()) {
+                Spacer(modifier = Modifier.height(6.dp))
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    modifier = Modifier.padding(horizontal = 4.dp)
+                ) {
+                    Text(
+                        text = "Password Strength: ",
+                        fontSize = 12.sp,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                    Text(
+                        text = passwordStrength.displayLabel,
+                        fontSize = 12.sp,
+                        fontWeight = FontWeight.Bold,
+                        color = when (passwordStrength) {
+                            PasswordStrength.VERY_WEAK, PasswordStrength.WEAK -> com.usablevault.app.ui.theme.DangerRedDark
+                            PasswordStrength.FAIR -> com.usablevault.app.ui.theme.WarningAmberDark
+                            PasswordStrength.STRONG, PasswordStrength.VERY_STRONG -> com.usablevault.app.ui.theme.SuccessGreenDark
+                        }
+                    )
+                }
+            }
+
             Spacer(modifier = Modifier.height(20.dp))
 
             // VAULT FOLDER SELECTOR
@@ -377,6 +411,15 @@ fun AddEditCredentialScreen(
 
             Spacer(modifier = Modifier.height(32.dp))
 
+            if (formHelperText != null) {
+                Text(
+                    text = formHelperText,
+                    fontSize = 12.sp,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(bottom = 10.dp, start = 4.dp)
+                )
+            }
+
             // ACTION BUTTONS
             UsableVaultButton(
                 text = if (itemToEdit == null) "Save Password" else "Update Credential",
@@ -392,6 +435,7 @@ fun AddEditCredentialScreen(
                         notes
                     )
                 },
+                enabled = isFormValid,
                 icon = Icons.Rounded.Lock,
                 iconContentDescription = "Save Lock Icon",
                 modifier = Modifier.fillMaxWidth()

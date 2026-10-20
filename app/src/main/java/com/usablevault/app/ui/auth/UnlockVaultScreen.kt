@@ -68,6 +68,7 @@ fun UnlockVaultScreen(
     userEmail: String = "student.demo@gmail.com",
     isLoading: Boolean = false,
     errorMessage: String? = null,
+    remainingThrottleSeconds: Long = 0L,
     isBiometricAvailable: Boolean = false,
     onUnlock: (password: String) -> Unit,
     onBiometricUnlock: () -> Unit = {},
@@ -224,7 +225,7 @@ fun UnlockVaultScreen(
                     ),
                     keyboardActions = KeyboardActions(
                         onDone = {
-                            if (password.isNotEmpty() && !isLoading) {
+                            if (password.isNotEmpty() && !isLoading && remainingThrottleSeconds <= 0L) {
                                 onUnlock(password)
                             }
                         }
@@ -259,9 +260,14 @@ fun UnlockVaultScreen(
 
                 UsableVaultButton(
                     text = "Unlock Vault",
-                    onClick = { onUnlock(password) },
-                    enabled = password.isNotEmpty(),
+                    onClick = {
+                        if (!isLoading && remainingThrottleSeconds <= 0L && password.isNotEmpty()) {
+                            onUnlock(password)
+                        }
+                    },
+                    enabled = password.isNotEmpty() && !isLoading && remainingThrottleSeconds <= 0L,
                     isLoading = isLoading,
+                    loadingText = "Unlocking...",
                     icon = Icons.Rounded.Lock,
                     iconContentDescription = "Unlock Vault Icon",
                     modifier = Modifier.fillMaxWidth()
@@ -271,7 +277,7 @@ fun UnlockVaultScreen(
 
                 // Disabled Biometrics Option with reason
                 OutlinedButton(
-                    onClick = {},
+                    onClick = { onBiometricUnlock() },
                     enabled = false,
                     modifier = Modifier
                         .fillMaxWidth()

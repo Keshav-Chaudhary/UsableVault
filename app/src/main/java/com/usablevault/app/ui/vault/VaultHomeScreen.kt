@@ -21,6 +21,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
 import androidx.compose.material.icons.automirrored.rounded.Sort
 import androidx.compose.material.icons.rounded.Add
+import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material.icons.rounded.ContentCopy
 import androidx.compose.material.icons.rounded.Info
@@ -47,6 +48,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -371,6 +375,15 @@ fun CredentialListItem(
     onClick: () -> Unit,
     onCopyPassword: () -> Unit
 ) {
+    var isCopied by remember { mutableStateOf(false) }
+
+    LaunchedEffect(isCopied) {
+        if (isCopied) {
+            kotlinx.coroutines.delay(2000L)
+            isCopied = false
+        }
+    }
+
     UsableVaultCard(
         modifier = Modifier
             .fillMaxWidth()
@@ -412,11 +425,14 @@ fun CredentialListItem(
 
             Row(verticalAlignment = Alignment.CenterVertically) {
                 if (item.clearPassword.isNotEmpty()) {
-                    IconButton(onClick = onCopyPassword) {
+                    IconButton(onClick = {
+                        onCopyPassword()
+                        isCopied = true
+                    }) {
                         Icon(
-                            imageVector = Icons.Rounded.ContentCopy,
-                            contentDescription = "Copy Password",
-                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                            imageVector = if (isCopied) Icons.Rounded.Check else Icons.Rounded.ContentCopy,
+                            contentDescription = if (isCopied) "Password Copied" else "Copy Password",
+                            tint = if (isCopied) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
                             modifier = Modifier.size(20.dp)
                         )
                     }

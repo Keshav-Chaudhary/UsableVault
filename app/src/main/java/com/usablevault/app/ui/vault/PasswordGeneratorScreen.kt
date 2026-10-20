@@ -15,6 +15,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.AutoAwesome
+import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.ContentCopy
 import androidx.compose.material.icons.rounded.Lock
@@ -32,8 +33,12 @@ import androidx.compose.material3.Switch
 import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -63,6 +68,15 @@ fun PasswordGeneratorScreen(
     val password by viewModel.generatedPassword.collectAsState()
 
     val strength = PasswordStrength.evaluate(password)
+
+    var isCopied by remember { mutableStateOf(false) }
+
+    LaunchedEffect(isCopied) {
+        if (isCopied) {
+            kotlinx.coroutines.delay(2000L)
+            isCopied = false
+        }
+    }
 
     Surface(
         modifier = Modifier.fillMaxSize(),
@@ -151,20 +165,21 @@ fun PasswordGeneratorScreen(
                         Button(
                             onClick = {
                                 viewModel.copyPasswordToClipboard(context, "Generated Password", password)
+                                isCopied = true
                             },
                             shape = RoundedCornerShape(12.dp),
                             colors = ButtonDefaults.buttonColors(
-                                containerColor = MaterialTheme.colorScheme.surfaceVariant,
-                                contentColor = MaterialTheme.colorScheme.onSurface
+                                containerColor = if (isCopied) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceVariant,
+                                contentColor = if (isCopied) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface
                             )
                         ) {
                             Icon(
-                                imageVector = Icons.Rounded.ContentCopy,
-                                contentDescription = "Copy Password to Clipboard",
+                                imageVector = if (isCopied) Icons.Rounded.Check else Icons.Rounded.ContentCopy,
+                                contentDescription = if (isCopied) "Password Copied" else "Copy Password to Clipboard",
                                 modifier = Modifier.size(16.dp)
                             )
                             Spacer(modifier = Modifier.width(6.dp))
-                            Text(text = "Copy", fontSize = 13.sp)
+                            Text(text = if (isCopied) "Copied!" else "Copy", fontSize = 13.sp)
                         }
                     }
                 }

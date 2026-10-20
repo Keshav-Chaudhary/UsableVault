@@ -29,11 +29,12 @@ fun UsableVaultButton(
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
     isLoading: Boolean = false,
+    loadingText: String? = null,
     icon: ImageVector? = null,
     iconContentDescription: String? = null
 ) {
     Button(
-        onClick = onClick,
+        onClick = { if (!isLoading) onClick() },
         enabled = enabled && !isLoading,
         modifier = modifier
             .defaultMinSize(minHeight = 48.dp),
@@ -46,11 +47,24 @@ fun UsableVaultButton(
         )
     ) {
         if (isLoading) {
-            CircularProgressIndicator(
-                modifier = Modifier.size(22.dp),
-                color = MaterialTheme.colorScheme.onPrimary,
-                strokeWidth = 2.dp
-            )
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.Center
+            ) {
+                CircularProgressIndicator(
+                    modifier = Modifier.size(20.dp),
+                    color = MaterialTheme.colorScheme.onPrimary,
+                    strokeWidth = 2.dp
+                )
+                if (loadingText != null) {
+                    Spacer(modifier = Modifier.width(8.dp))
+                    Text(
+                        text = loadingText,
+                        fontSize = 15.sp,
+                        fontWeight = FontWeight.Bold
+                    )
+                }
+            }
         } else {
             Row(
                 verticalAlignment = Alignment.CenterVertically,

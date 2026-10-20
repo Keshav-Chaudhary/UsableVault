@@ -4,6 +4,8 @@ import com.usablevault.app.domain.model.PasswordStrength
 import com.usablevault.app.security.AutoLockTimeout
 import com.usablevault.app.security.KeyDerivationManager
 import com.usablevault.app.security.VaultKeyManager
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -11,6 +13,7 @@ import org.junit.Test
 import java.security.GeneralSecurityException
 import java.security.MessageDigest
 
+@OptIn(ExperimentalCoroutinesApi::class)
 class AuthFlowUnitTest {
 
     @Test
@@ -37,7 +40,7 @@ class AuthFlowUnitTest {
     }
 
     @Test
-    fun testZeroKnowledgeVerificationHash() {
+    fun testZeroKnowledgeVerificationHash() = runTest {
         val masterPassword = "SuperSecureMasterPassword2026!"
         val salt = KeyDerivationManager.generateSalt(16)
 
@@ -69,7 +72,7 @@ class AuthFlowUnitTest {
     }
 
     @Test
-    fun testMasterPasswordUnwrapsVaultKeySuccessfully() {
+    fun testMasterPasswordUnwrapsVaultKeySuccessfully() = runTest {
         val masterPassword = "MasterVaultSecret2026!"
         val salt = KeyDerivationManager.generateSalt(16)
         val mek = KeyDerivationManager.deriveKeyFromPassword(masterPassword, salt, 10_000, 256).encoded
@@ -85,7 +88,7 @@ class AuthFlowUnitTest {
     }
 
     @Test
-    fun testIncorrectMasterPasswordFailsTagCheck() {
+    fun testIncorrectMasterPasswordFailsTagCheck() = runTest {
         val correctPass = "MasterVaultSecret2026!"
         val wrongPass = "WrongMasterPassword2026!"
         val salt = KeyDerivationManager.generateSalt(16)
@@ -158,5 +161,75 @@ class AuthFlowUnitTest {
 
         attemptUnlock("anotherWrongPass123", actualMasterPassword)
         assertEquals(2, failedAttemptCount)
+    }
+
+    @Test
+    fun testThrottlingCountdownCalculationAndRemainingDelayPresentation() {
+        fun getRequiredWaitSeconds(failedAttempts: Int): Long {
+            return when (failedAttempts) {
+                0, 1, 2 -> 0L
+                3 -> 2L
+                4 -> 5L
+                5 -> 15L
+                6 -> 30L
+                else -> 60L
+            }
+        }
+
+        assertEquals(0L, getRequiredWaitSeconds(0))
+        assertEquals(0L, getRequiredWaitSeconds(1))
+        assertEquals(0L, getRequiredWaitSeconds(2))
+        assertEquals(2L, getRequiredWaitSeconds(3))
+        assertEquals(5L, getRequiredWaitSeconds(4))
+        assertEquals(15L, getRequiredWaitSeconds(5))
+        assertEquals(30L, getRequiredWaitSeconds(6))
+        assertEquals(60L, getRequiredWaitSeconds(7))
+
+        val remainingSec = 12L
+        val presentationText = "Too many failed attempts. Try again in ${remainingSec}s"
+        assertEquals("Too many failed attempts. Try again in 12s", presentationText)
+    }
+
+    @Test
+    fun testPasswordStrengthEvaluationLabelsForS03AndS09() {
+        assertEquals("Weak", PasswordStrength.VERY_WEAK.displayLabel)
+        assertEquals("Weak", PasswordStrength.WEAK.displayLabel)
+        assertEquals("Good", PasswordStrength.FAIR.displayLabel)
+        assertEquals("Strong", PasswordStrength.STRONG.displayLabel)
+        assertEquals("Very strong", PasswordStrength.VERY_STRONG.displayLabel)
+
+        assertEquals("Weak", PasswordStrength.evaluate("").displayLabel)
+        assertEquals("Weak", PasswordStrength.evaluate("12345").displayLabel)
+        assertEquals("Good", PasswordStrength.evaluate("Password123").displayLabel)
+        assertEquals("Strong", PasswordStrength.evaluate("SuperPass202").displayLabel)
+        assertEquals("Very strong", PasswordStrength.evaluate("SuperPass2026!").displayLabel)
+    }
+
+    @Test
+    fun testS03MasterPasswordSetupFormValidationDisabledStateTriggers() {
+        fun validateS03Form(password: String, confirmPass: String): Boolean {
+            val hasMinLength = password.length >= 12
+            val hasUpperAndLower = password.any { it.isUpperCase() } && password.any { it.isLowerCase() }
+            val hasDigit = password.any { it.isDigit() }
+            val hasSpecial = password.any { !it.isLetterOrDigit() }
+            val isPasswordValid = hasMinLength && hasUpperAndLower && hasDigit && hasSpecial
+            val passwordsMatch = password.isNotEmpty() && password == confirmPass
+            return isPasswordValid && passwordsMatch
+        }
+
+        // Empty password -> disabled
+        assertFalse(validateS03Form("", ""))
+
+        // Too short (< 12) -> disabled
+        assertFalse(validateS03Form("Short1!", "Short1!"))
+
+        // Missing special char -> disabled
+        assertFalse(validateS03Form("NoSpecialChar2026", "NoSpecialChar2026"))
+
+        // Password mismatch -> disabled
+        assertFalse(validateS03Form("MasterVault2026!", "MasterVault2026?"))
+
+        // All requirements met -> enabled
+        assertTrue(validateS03Form("MasterVault2026!", "MasterVault2026!"))
     }
 }

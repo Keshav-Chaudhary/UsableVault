@@ -33,6 +33,7 @@ import androidx.compose.material.icons.rounded.VisibilityOff
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -97,6 +98,7 @@ fun SettingsScreen(
     val autoLockTimeout by viewModel.autoLockTimeout.collectAsState()
     val appearanceMode by viewModel.appearanceMode.collectAsState()
     val snackbarMessage by viewModel.snackbarMessage.collectAsState()
+    val isChangingPassword by viewModel.isChangingPassword.collectAsState()
 
     var showAutoLockDialog by remember { mutableStateOf(false) }
     var showChangeMasterPasswordDialog by remember { mutableStateOf(false) }
@@ -455,6 +457,7 @@ fun SettingsScreen(
         // Change Master Password Dialog
         if (showChangeMasterPasswordDialog) {
             ChangeMasterPasswordDialog(
+                isChangingPassword = isChangingPassword,
                 onConfirmChange = { currentP, newP, confirmP, onError, onSuccess ->
                     viewModel.changeMasterPassword(
                         context = context,
@@ -490,6 +493,7 @@ fun SettingsScreen(
 
 @Composable
 fun ChangeMasterPasswordDialog(
+    isChangingPassword: Boolean = false,
     onConfirmChange: (currentPass: String, newPass: String, confirmPass: String, onError: (String) -> Unit, onSuccess: () -> Unit) -> Unit,
     onDismiss: () -> Unit
 ) {
@@ -603,19 +607,33 @@ fun ChangeMasterPasswordDialog(
         confirmButton = {
             Button(
                 onClick = {
-                    onConfirmChange(
-                        currentPassword,
-                        newPassword,
-                        confirmPassword,
-                        { err -> errorMessage = err },
-                        { errorMessage = null }
-                    )
+                    if (!isChangingPassword) {
+                        onConfirmChange(
+                            currentPassword,
+                            newPassword,
+                            confirmPassword,
+                            { err -> errorMessage = err },
+                            { errorMessage = null }
+                        )
+                    }
                 },
-                enabled = currentPassword.isNotEmpty() && newPassword.isNotEmpty() && confirmPassword.isNotEmpty(),
+                enabled = currentPassword.isNotEmpty() && newPassword.isNotEmpty() && confirmPassword.isNotEmpty() && !isChangingPassword,
                 colors = ButtonDefaults.buttonColors(containerColor = EmeraldPrimary, contentColor = Color.Black),
                 shape = RoundedCornerShape(12.dp)
             ) {
-                Text("Update Password", fontWeight = FontWeight.Bold)
+                if (isChangingPassword) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        CircularProgressIndicator(
+                            modifier = Modifier.size(18.dp),
+                            color = Color.Black,
+                            strokeWidth = 2.dp
+                        )
+                        Spacer(modifier = Modifier.width(8.dp))
+                        Text("Changing password...", fontWeight = FontWeight.Bold)
+                    }
+                } else {
+                    Text("Update Password", fontWeight = FontWeight.Bold)
+                }
             }
         },
         dismissButton = {

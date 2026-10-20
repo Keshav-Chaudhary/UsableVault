@@ -438,9 +438,10 @@ fun MasterPasswordSetupScreen(
             ) {
                 UsableVaultButton(
                     text = "Create Vault",
-                    onClick = { onCreateVault(password) },
-                    enabled = isFormValid,
+                    onClick = { if (!isLoading && isFormValid) onCreateVault(password) },
+                    enabled = isFormValid && !isLoading,
                     isLoading = isLoading,
+                    loadingText = "Creating vault...",
                     icon = Icons.Rounded.Lock,
                     iconContentDescription = "Lock Icon",
                     modifier = Modifier.fillMaxWidth()

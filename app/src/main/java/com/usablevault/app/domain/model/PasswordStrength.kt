@@ -7,6 +7,14 @@ enum class PasswordStrength(val label: String, val score: Int) {
     STRONG("Strong", 80),
     VERY_STRONG("Very Strong", 100);
 
+    val displayLabel: String
+        get() = when (this) {
+            VERY_WEAK, WEAK -> "Weak"
+            FAIR -> "Good"
+            STRONG -> "Strong"
+            VERY_STRONG -> "Very strong"
+        }
+
     companion object {
         fun evaluate(password: String): PasswordStrength {
             if (password.isEmpty()) return VERY_WEAK
