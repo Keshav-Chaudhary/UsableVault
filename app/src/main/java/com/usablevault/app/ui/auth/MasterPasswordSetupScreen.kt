@@ -3,7 +3,6 @@ package com.usablevault.app.ui.auth
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -29,11 +28,6 @@ import androidx.compose.material.icons.rounded.RadioButtonUnchecked
 import androidx.compose.material.icons.rounded.Shield
 import androidx.compose.material.icons.rounded.Visibility
 import androidx.compose.material.icons.rounded.VisibilityOff
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
@@ -50,7 +44,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
@@ -60,7 +54,12 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.usablevault.app.domain.model.PasswordStrength
+import com.usablevault.app.ui.components.UsableVaultButton
+import com.usablevault.app.ui.components.UsableVaultCard
+import com.usablevault.app.ui.theme.DangerRedDark
+import com.usablevault.app.ui.theme.SuccessGreenDark
 import com.usablevault.app.ui.theme.UsableVaultTheme
+import com.usablevault.app.ui.theme.WarningAmberDark
 
 @Composable
 fun MasterPasswordSetupScreen(
@@ -95,11 +94,11 @@ fun MasterPasswordSetupScreen(
     }
 
     val strengthColor = when (strength) {
-        PasswordStrength.VERY_WEAK -> Color(0xFFE53935)
-        PasswordStrength.WEAK -> Color(0xFFFB8C00)
-        PasswordStrength.FAIR -> Color(0xFFFDD835)
-        PasswordStrength.STRONG -> Color(0xFF43A047)
-        PasswordStrength.VERY_STRONG -> Color(0xFF00ACC1)
+        PasswordStrength.VERY_WEAK -> DangerRedDark
+        PasswordStrength.WEAK -> WarningAmberDark
+        PasswordStrength.FAIR -> WarningAmberDark
+        PasswordStrength.STRONG -> SuccessGreenDark
+        PasswordStrength.VERY_STRONG -> SuccessGreenDark
     }
 
     val animatedBarColor by animateColorAsState(targetValue = strengthColor, label = "StrengthColor")
@@ -136,7 +135,7 @@ fun MasterPasswordSetupScreen(
                     ) {
                         Icon(
                             imageVector = Icons.AutoMirrored.Rounded.ArrowBack,
-                            contentDescription = "Back",
+                            contentDescription = "Back navigation arrow",
                             tint = MaterialTheme.colorScheme.onSurface
                         )
                     }
@@ -152,7 +151,7 @@ fun MasterPasswordSetupScreen(
                         ) {
                             Icon(
                                 imageVector = Icons.Rounded.Shield,
-                                contentDescription = null,
+                                contentDescription = "Shield Icon",
                                 modifier = Modifier.size(12.dp),
                                 tint = MaterialTheme.colorScheme.primary
                             )
@@ -203,10 +202,13 @@ fun MasterPasswordSetupScreen(
                     onValueChange = { password = it },
                     modifier = Modifier.fillMaxWidth(),
                     shape = RoundedCornerShape(16.dp),
+                    textStyle = MaterialTheme.typography.bodyLarge.copy(
+                        fontFamily = if (isPasswordVisible) FontFamily.Monospace else FontFamily.Default
+                    ),
                     leadingIcon = {
                         Icon(
                             imageVector = Icons.Rounded.Key,
-                            contentDescription = null,
+                            contentDescription = "Key Icon",
                             tint = MaterialTheme.colorScheme.primary
                         )
                     },
@@ -250,10 +252,13 @@ fun MasterPasswordSetupScreen(
                     onValueChange = { confirmPassword = it },
                     modifier = Modifier.fillMaxWidth(),
                     shape = RoundedCornerShape(16.dp),
+                    textStyle = MaterialTheme.typography.bodyLarge.copy(
+                        fontFamily = if (isConfirmPasswordVisible) FontFamily.Monospace else FontFamily.Default
+                    ),
                     leadingIcon = {
                         Icon(
                             imageVector = Icons.Rounded.Lock,
-                            contentDescription = null,
+                            contentDescription = "Lock Icon",
                             tint = MaterialTheme.colorScheme.primary
                         )
                     },
@@ -299,12 +304,9 @@ fun MasterPasswordSetupScreen(
                 Spacer(modifier = Modifier.height(24.dp))
 
                 // Strength Analysis Section
-                Card(
+                UsableVaultCard(
                     modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(16.dp),
-                    colors = CardDefaults.cardColors(
-                        containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.4f)
-                    )
+                    containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.4f)
                 ) {
                     Column(modifier = Modifier.padding(16.dp)) {
                         Row(
@@ -363,12 +365,9 @@ fun MasterPasswordSetupScreen(
                 Spacer(modifier = Modifier.height(16.dp))
 
                 // Local Security Architecture Card
-                Card(
+                UsableVaultCard(
                     modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(16.dp),
-                    colors = CardDefaults.cardColors(
-                        containerColor = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.4f)
-                    )
+                    containerColor = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.4f)
                 ) {
                     Row(
                         modifier = Modifier.padding(14.dp),
@@ -376,7 +375,7 @@ fun MasterPasswordSetupScreen(
                     ) {
                         Icon(
                             imageVector = Icons.Rounded.Shield,
-                            contentDescription = null,
+                            contentDescription = "Shield Icon",
                             tint = MaterialTheme.colorScheme.primary,
                             modifier = Modifier.size(20.dp)
                         )
@@ -394,12 +393,9 @@ fun MasterPasswordSetupScreen(
                 Spacer(modifier = Modifier.height(12.dp))
 
                 // Recovery Warning Note Card
-                Card(
+                UsableVaultCard(
                     modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(16.dp),
-                    colors = CardDefaults.cardColors(
-                        containerColor = MaterialTheme.colorScheme.errorContainer.copy(alpha = 0.3f)
-                    )
+                    containerColor = MaterialTheme.colorScheme.errorContainer.copy(alpha = 0.3f)
                 ) {
                     Row(
                         modifier = Modifier.padding(14.dp),
@@ -407,7 +403,7 @@ fun MasterPasswordSetupScreen(
                     ) {
                         Icon(
                             imageVector = Icons.Rounded.Shield,
-                            contentDescription = null,
+                            contentDescription = "Warning Shield Icon",
                             tint = MaterialTheme.colorScheme.error,
                             modifier = Modifier.size(20.dp)
                         )
@@ -440,44 +436,15 @@ fun MasterPasswordSetupScreen(
                     .padding(vertical = 24.dp),
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
-                // Primary Button: Create Vault
-                Button(
+                UsableVaultButton(
+                    text = "Create Vault",
                     onClick = { onCreateVault(password) },
-                    enabled = isFormValid && !isLoading,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(56.dp),
-                    shape = RoundedCornerShape(16.dp),
-                    colors = ButtonDefaults.buttonColors(
-                        containerColor = MaterialTheme.colorScheme.primary,
-                        contentColor = MaterialTheme.colorScheme.onPrimary
-                    )
-                ) {
-                    if (isLoading) {
-                        CircularProgressIndicator(
-                            modifier = Modifier.size(24.dp),
-                            color = MaterialTheme.colorScheme.onPrimary,
-                            strokeWidth = 2.dp
-                        )
-                    } else {
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.Center
-                        ) {
-                            Icon(
-                                imageVector = Icons.Rounded.Lock,
-                                contentDescription = null,
-                                modifier = Modifier.size(20.dp)
-                            )
-                            Spacer(modifier = Modifier.width(8.dp))
-                            Text(
-                                text = "Create Vault",
-                                fontSize = 16.sp,
-                                fontWeight = FontWeight.Bold
-                            )
-                        }
-                    }
-                }
+                    enabled = isFormValid,
+                    isLoading = isLoading,
+                    icon = Icons.Rounded.Lock,
+                    iconContentDescription = "Lock Icon",
+                    modifier = Modifier.fillMaxWidth()
+                )
 
                 Spacer(modifier = Modifier.height(16.dp))
 
@@ -503,8 +470,8 @@ private fun ChecklistItem(
     ) {
         Icon(
             imageVector = if (isMet) Icons.Rounded.CheckCircle else Icons.Rounded.RadioButtonUnchecked,
-            contentDescription = null,
-            tint = if (isMet) Color(0xFF43A047) else MaterialTheme.colorScheme.outline.copy(alpha = 0.5f),
+            contentDescription = if (isMet) "Condition met" else "Condition not met",
+            tint = if (isMet) SuccessGreenDark else MaterialTheme.colorScheme.outline.copy(alpha = 0.5f),
             modifier = Modifier.size(18.dp)
         )
         Spacer(modifier = Modifier.width(10.dp))

@@ -30,9 +30,6 @@ import androidx.compose.material.icons.rounded.VisibilityOff
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -52,6 +49,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
@@ -61,6 +59,8 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.usablevault.app.ui.components.UsableVaultButton
+import com.usablevault.app.ui.components.UsableVaultCard
 import com.usablevault.app.ui.theme.UsableVaultTheme
 
 @Composable
@@ -122,7 +122,7 @@ fun UnlockVaultScreen(
                         Box(contentAlignment = Alignment.Center) {
                             Icon(
                                 imageVector = Icons.Rounded.Shield,
-                                contentDescription = "Locked Vault",
+                                contentDescription = "Locked Vault Shield Graphic",
                                 modifier = Modifier.size(42.dp),
                                 tint = MaterialTheme.colorScheme.onPrimaryContainer
                             )
@@ -198,10 +198,13 @@ fun UnlockVaultScreen(
                     onValueChange = { password = it },
                     modifier = Modifier.fillMaxWidth(),
                     shape = RoundedCornerShape(16.dp),
+                    textStyle = MaterialTheme.typography.bodyLarge.copy(
+                        fontFamily = if (isPasswordVisible) FontFamily.Monospace else FontFamily.Default
+                    ),
                     leadingIcon = {
                         Icon(
                             imageVector = Icons.Rounded.Key,
-                            contentDescription = null,
+                            contentDescription = "Key Icon",
                             tint = MaterialTheme.colorScheme.primary
                         )
                     },
@@ -237,12 +240,10 @@ fun UnlockVaultScreen(
                 // Error Message Card
                 if (errorMessage != null) {
                     Spacer(modifier = Modifier.height(12.dp))
-                    Card(
+                    UsableVaultCard(
                         modifier = Modifier.fillMaxWidth(),
-                        shape = RoundedCornerShape(12.dp),
-                        colors = CardDefaults.cardColors(
-                            containerColor = MaterialTheme.colorScheme.errorContainer
-                        )
+                        containerColor = MaterialTheme.colorScheme.errorContainer,
+                        borderColor = MaterialTheme.colorScheme.error
                     ) {
                         Text(
                             text = errorMessage,
@@ -256,44 +257,15 @@ fun UnlockVaultScreen(
 
                 Spacer(modifier = Modifier.height(24.dp))
 
-                // Primary Button: Unlock Vault
-                Button(
+                UsableVaultButton(
+                    text = "Unlock Vault",
                     onClick = { onUnlock(password) },
-                    enabled = password.isNotEmpty() && !isLoading,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(56.dp),
-                    shape = RoundedCornerShape(16.dp),
-                    colors = ButtonDefaults.buttonColors(
-                        containerColor = MaterialTheme.colorScheme.primary,
-                        contentColor = MaterialTheme.colorScheme.onPrimary
-                    )
-                ) {
-                    if (isLoading) {
-                        CircularProgressIndicator(
-                            modifier = Modifier.size(24.dp),
-                            color = MaterialTheme.colorScheme.onPrimary,
-                            strokeWidth = 2.dp
-                        )
-                    } else {
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.Center
-                        ) {
-                            Icon(
-                                imageVector = Icons.Rounded.Lock,
-                                contentDescription = null,
-                                modifier = Modifier.size(20.dp)
-                            )
-                            Spacer(modifier = Modifier.width(8.dp))
-                            Text(
-                                text = "Unlock Vault",
-                                fontSize = 16.sp,
-                                fontWeight = FontWeight.Bold
-                            )
-                        }
-                    }
-                }
+                    enabled = password.isNotEmpty(),
+                    isLoading = isLoading,
+                    icon = Icons.Rounded.Lock,
+                    iconContentDescription = "Unlock Vault Icon",
+                    modifier = Modifier.fillMaxWidth()
+                )
 
                 Spacer(modifier = Modifier.height(12.dp))
 
@@ -316,7 +288,7 @@ fun UnlockVaultScreen(
                     ) {
                         Icon(
                             imageVector = Icons.Rounded.Fingerprint,
-                            contentDescription = null,
+                            contentDescription = "Biometric Sensor Icon",
                             modifier = Modifier.size(22.dp),
                             tint = MaterialTheme.colorScheme.outline
                         )
@@ -349,7 +321,7 @@ fun UnlockVaultScreen(
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Icon(
                             imageVector = Icons.Rounded.Info,
-                            contentDescription = null,
+                            contentDescription = "Reset Help Icon",
                             modifier = Modifier.size(14.dp),
                             tint = MaterialTheme.colorScheme.primary
                         )

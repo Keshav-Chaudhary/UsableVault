@@ -23,27 +23,20 @@ import androidx.compose.material.icons.rounded.AutoAwesome
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.ContentCopy
 import androidx.compose.material.icons.rounded.Key
-import androidx.compose.material.icons.rounded.Lock
 import androidx.compose.material.icons.rounded.Refresh
 import androidx.compose.material.icons.rounded.Visibility
 import androidx.compose.material.icons.rounded.VisibilityOff
 import androidx.compose.material.icons.rounded.Warning
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import com.usablevault.app.domain.model.PasswordStrength
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
@@ -65,12 +58,17 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
+import com.usablevault.app.domain.model.PasswordStrength
 import com.usablevault.app.domain.model.VaultItem
+import com.usablevault.app.ui.components.BadgeStatus
+import com.usablevault.app.ui.components.UsableVaultBadge
+import com.usablevault.app.ui.components.UsableVaultButton
+import com.usablevault.app.ui.components.UsableVaultCard
+import com.usablevault.app.ui.components.UsableVaultOutlinedButton
 import com.usablevault.app.ui.theme.DangerRed
 import com.usablevault.app.ui.theme.DarkBackground
 import com.usablevault.app.ui.theme.DarkBorder
 import com.usablevault.app.ui.theme.DarkSurface
-import com.usablevault.app.ui.theme.EmeraldContainer
 import com.usablevault.app.ui.theme.EmeraldPrimary
 import com.usablevault.app.ui.theme.TextMutedDark
 import com.usablevault.app.ui.theme.TextPrimaryDark
@@ -144,7 +142,7 @@ fun WeakPasswordsDetailScreen(
                     IconButton(onClick = onBackClicked) {
                         Icon(
                             imageVector = Icons.AutoMirrored.Rounded.ArrowBack,
-                            contentDescription = "Back",
+                            contentDescription = "Back navigation arrow",
                             tint = TextPrimaryDark
                         )
                     }
@@ -163,11 +161,10 @@ fun WeakPasswordsDetailScreen(
                 .padding(horizontal = 16.dp, vertical = 12.dp)
         ) {
             // Header Diagnostic Warning Card
-            Card(
+            UsableVaultCard(
                 modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(16.dp),
-                colors = CardDefaults.cardColors(containerColor = DarkSurface),
-                border = androidx.compose.foundation.BorderStroke(1.dp, WarningAmber)
+                containerColor = DarkSurface,
+                borderColor = WarningAmber
             ) {
                 Column(
                     modifier = Modifier
@@ -184,7 +181,7 @@ fun WeakPasswordsDetailScreen(
                         ) {
                             Icon(
                                 imageVector = Icons.Rounded.Warning,
-                                contentDescription = null,
+                                contentDescription = "Warning Diagnostic Icon",
                                 tint = WarningAmber,
                                 modifier = Modifier.size(24.dp)
                             )
@@ -212,21 +209,16 @@ fun WeakPasswordsDetailScreen(
                         horizontalArrangement = Arrangement.SpaceBetween,
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Surface(
-                            shape = RoundedCornerShape(12.dp),
-                            color = Color(0xFF78350F)
-                        ) {
-                            Text(
-                                text = "$weakCount/$totalCount AT RISK",
-                                style = MaterialTheme.typography.labelSmall,
-                                fontWeight = FontWeight.Bold,
-                                color = WarningAmber,
-                                modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp)
-                            )
-                        }
+                        UsableVaultBadge(
+                            text = "$weakCount/$totalCount AT RISK",
+                            status = BadgeStatus.WARNING,
+                            icon = Icons.Rounded.Warning,
+                            iconContentDescription = "Warning At Risk Badge"
+                        )
 
                         Text(
                             text = "${100 - (weakCount * 5)}% System Integrity",
+                            fontFamily = FontFamily.Monospace,
                             style = MaterialTheme.typography.labelSmall,
                             fontWeight = FontWeight.Bold,
                             color = EmeraldPrimary
@@ -293,14 +285,11 @@ fun CandidatePasswordSheet(
     }
 
     Dialog(onDismissRequest = onDismiss) {
-        Card(
+        UsableVaultCard(
             modifier = Modifier.fillMaxWidth(),
-            shape = RoundedCornerShape(28.dp),
-            colors = CardDefaults.cardColors(
-                containerColor = DarkSurface
-            ),
-            border = androidx.compose.foundation.BorderStroke(1.dp, DarkBorder),
-            elevation = CardDefaults.cardElevation(defaultElevation = 8.dp)
+            containerColor = DarkSurface,
+            borderColor = DarkBorder,
+            elevation = 8.dp
         ) {
             Column(
                 modifier = Modifier
@@ -323,7 +312,7 @@ fun CandidatePasswordSheet(
                     IconButton(onClick = onDismiss) {
                         Icon(
                             imageVector = Icons.Rounded.Close,
-                            contentDescription = "Close",
+                            contentDescription = "Close Candidate Password Sheet",
                             tint = TextSecondaryDark
                         )
                     }
@@ -332,11 +321,10 @@ fun CandidatePasswordSheet(
                 Spacer(modifier = Modifier.height(16.dp))
 
                 // Password Display Card
-                Card(
+                UsableVaultCard(
                     modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(16.dp),
-                    colors = CardDefaults.cardColors(containerColor = DarkBackground),
-                    border = androidx.compose.foundation.BorderStroke(1.dp, DarkBorder)
+                    containerColor = DarkBackground,
+                    borderColor = DarkBorder
                 ) {
                     Column(
                         modifier = Modifier
@@ -369,7 +357,7 @@ fun CandidatePasswordSheet(
                                 IconButton(onClick = { isPasswordVisible = !isPasswordVisible }) {
                                     Icon(
                                         imageVector = if (isPasswordVisible) Icons.Rounded.VisibilityOff else Icons.Rounded.Visibility,
-                                        contentDescription = if (isPasswordVisible) "Hide Password" else "Show Password",
+                                        contentDescription = if (isPasswordVisible) "Hide Candidate Password" else "Show Candidate Password",
                                         tint = TextSecondaryDark
                                     )
                                 }
@@ -379,7 +367,7 @@ fun CandidatePasswordSheet(
                                 }) {
                                     Icon(
                                         imageVector = Icons.Rounded.ContentCopy,
-                                        contentDescription = "Copy Password",
+                                        contentDescription = "Copy Candidate Password",
                                         tint = if (showCopiedFeedback) EmeraldPrimary else TextSecondaryDark
                                     )
                                 }
@@ -399,11 +387,10 @@ fun CandidatePasswordSheet(
                 Spacer(modifier = Modifier.height(16.dp))
 
                 // Warning Card
-                Card(
+                UsableVaultCard(
                     modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(16.dp),
-                    colors = CardDefaults.cardColors(containerColor = Color(0xFF3B1E08)),
-                    border = androidx.compose.foundation.BorderStroke(1.dp, WarningAmber)
+                    containerColor = Color(0xFF3B1E08),
+                    borderColor = WarningAmber
                 ) {
                     Row(
                         modifier = Modifier
@@ -413,7 +400,7 @@ fun CandidatePasswordSheet(
                     ) {
                         Icon(
                             imageVector = Icons.Rounded.Warning,
-                            contentDescription = null,
+                            contentDescription = "Warning Update Note Icon",
                             tint = WarningAmber,
                             modifier = Modifier.size(24.dp)
                         )
@@ -430,66 +417,33 @@ fun CandidatePasswordSheet(
                 Spacer(modifier = Modifier.height(20.dp))
 
                 // Action 1: Regenerate Candidate
-                OutlinedButton(
+                UsableVaultOutlinedButton(
+                    text = "Regenerate Candidate",
                     onClick = onRegenerate,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(48.dp),
-                    shape = RoundedCornerShape(12.dp),
-                    border = androidx.compose.foundation.BorderStroke(1.dp, TextSecondaryDark)
-                ) {
-                    Icon(
-                        imageVector = Icons.Rounded.Refresh,
-                        contentDescription = null,
-                        tint = TextPrimaryDark,
-                        modifier = Modifier.size(18.dp)
-                    )
-                    Spacer(modifier = Modifier.width(8.dp))
-                    Text(
-                        text = "Regenerate Candidate",
-                        color = TextPrimaryDark,
-                        fontWeight = FontWeight.SemiBold
-                    )
-                }
+                    icon = Icons.Rounded.Refresh,
+                    iconContentDescription = "Regenerate Candidate Icon",
+                    modifier = Modifier.fillMaxWidth()
+                )
 
                 Spacer(modifier = Modifier.height(10.dp))
 
-                // Action 2: I've Updated It on the Website — Save to Vault
-                Button(
+                // Action 2: Save to Vault
+                UsableVaultButton(
+                    text = "I've Updated It on the Website — Save to Vault",
                     onClick = onConfirm,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(48.dp),
-                    shape = RoundedCornerShape(12.dp),
-                    colors = ButtonDefaults.buttonColors(
-                        containerColor = EmeraldPrimary,
-                        contentColor = Color.Black
-                    )
-                ) {
-                    Text(
-                        text = "I've Updated It on the Website — Save to Vault",
-                        fontWeight = FontWeight.Bold,
-                        fontSize = 13.sp
-                    )
-                }
+                    icon = Icons.Rounded.AutoAwesome,
+                    iconContentDescription = "Confirm Save Icon",
+                    modifier = Modifier.fillMaxWidth()
+                )
 
                 Spacer(modifier = Modifier.height(10.dp))
 
                 // Dismiss / Cancel button
-                OutlinedButton(
+                UsableVaultOutlinedButton(
+                    text = "Cancel",
                     onClick = onDismiss,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(44.dp),
-                    shape = RoundedCornerShape(12.dp),
-                    border = androidx.compose.foundation.BorderStroke(1.dp, DarkBorder)
-                ) {
-                    Text(
-                        text = "Cancel",
-                        color = TextSecondaryDark,
-                        fontWeight = FontWeight.Medium
-                    )
-                }
+                    modifier = Modifier.fillMaxWidth()
+                )
             }
         }
     }
@@ -500,11 +454,10 @@ private fun WeakItemCard(
     item: VaultItem,
     onImproveClicked: () -> Unit
 ) {
-    Card(
+    UsableVaultCard(
         modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(16.dp),
-        colors = CardDefaults.cardColors(containerColor = DarkSurface),
-        border = androidx.compose.foundation.BorderStroke(1.dp, DarkBorder)
+        containerColor = DarkSurface,
+        borderColor = DarkBorder
     ) {
         Column(
             modifier = Modifier
@@ -538,29 +491,12 @@ private fun WeakItemCard(
                     }
                 }
 
-                Surface(
-                    shape = RoundedCornerShape(12.dp),
-                    color = Color(0xFF78350F)
-                ) {
-                    Row(
-                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Icon(
-                            imageVector = Icons.Rounded.Warning,
-                            contentDescription = null,
-                            tint = WarningAmber,
-                            modifier = Modifier.size(14.dp)
-                        )
-                        Spacer(modifier = Modifier.width(4.dp))
-                        Text(
-                            text = "WEAK PASSWORD",
-                            style = MaterialTheme.typography.labelSmall,
-                            fontWeight = FontWeight.Bold,
-                            color = WarningAmber
-                        )
-                    }
-                }
+                UsableVaultBadge(
+                    text = "WEAK PASSWORD",
+                    status = BadgeStatus.WARNING,
+                    icon = Icons.Rounded.Warning,
+                    iconContentDescription = "Weak Password Badge Icon"
+                )
             }
 
             Spacer(modifier = Modifier.height(14.dp))
@@ -588,47 +524,21 @@ private fun WeakItemCard(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(10.dp)
             ) {
-                OutlinedButton(
+                UsableVaultOutlinedButton(
+                    text = "Create new password",
                     onClick = onImproveClicked,
-                    modifier = Modifier.weight(1f),
-                    shape = RoundedCornerShape(10.dp),
-                    border = androidx.compose.foundation.BorderStroke(1.dp, EmeraldPrimary)
-                ) {
-                    Icon(
-                        imageVector = Icons.Rounded.Key,
-                        contentDescription = null,
-                        tint = EmeraldPrimary,
-                        modifier = Modifier.size(18.dp)
-                    )
-                    Spacer(modifier = Modifier.width(6.dp))
-                    Text(
-                        text = "Create new password",
-                        color = EmeraldPrimary,
-                        style = MaterialTheme.typography.labelLarge,
-                        fontWeight = FontWeight.Bold
-                    )
-                }
+                    icon = Icons.Rounded.Key,
+                    iconContentDescription = "Create New Password Key Icon",
+                    modifier = Modifier.weight(1f)
+                )
 
-                Button(
+                UsableVaultButton(
+                    text = "Upgrade Password",
                     onClick = onImproveClicked,
-                    modifier = Modifier.weight(1f),
-                    shape = RoundedCornerShape(10.dp),
-                    colors = ButtonDefaults.buttonColors(containerColor = EmeraldPrimary)
-                ) {
-                    Icon(
-                        imageVector = Icons.Rounded.AutoAwesome,
-                        contentDescription = null,
-                        tint = Color.Black,
-                        modifier = Modifier.size(18.dp)
-                    )
-                    Spacer(modifier = Modifier.width(6.dp))
-                    Text(
-                        text = "Create new password",
-                        color = Color.Black,
-                        style = MaterialTheme.typography.labelLarge,
-                        fontWeight = FontWeight.Bold
-                    )
-                }
+                    icon = Icons.Rounded.AutoAwesome,
+                    iconContentDescription = "Upgrade Password Wand Icon",
+                    modifier = Modifier.weight(1f)
+                )
             }
         }
     }

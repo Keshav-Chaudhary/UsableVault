@@ -1,7 +1,6 @@
 package com.usablevault.app.ui.vault
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -33,8 +32,6 @@ import androidx.compose.material.icons.rounded.Settings
 import androidx.compose.material.icons.rounded.Shield
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -54,14 +51,15 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.usablevault.app.domain.model.VaultItem
-import com.usablevault.app.ui.theme.EmeraldPrimary
-import com.usablevault.app.ui.theme.SuccessGreen
+import com.usablevault.app.ui.components.BadgeStatus
+import com.usablevault.app.ui.components.UsableVaultBadge
+import com.usablevault.app.ui.components.UsableVaultCard
 
 enum class VaultTab {
     VAULT, SEARCH, SECURITY, SETTINGS
@@ -101,17 +99,16 @@ fun VaultHomeScreen(
                 onClick = onAddPasswordClicked,
                 shape = RoundedCornerShape(28.dp),
                 colors = ButtonDefaults.buttonColors(
-                    containerColor = MaterialTheme.colorScheme.surface,
-                    contentColor = MaterialTheme.colorScheme.onSurface
+                    containerColor = MaterialTheme.colorScheme.primary,
+                    contentColor = MaterialTheme.colorScheme.onPrimary
                 ),
                 elevation = ButtonDefaults.buttonElevation(defaultElevation = 6.dp),
-                border = androidx.compose.foundation.BorderStroke(1.dp, EmeraldPrimary.copy(alpha = 0.5f)),
                 modifier = Modifier.height(50.dp)
             ) {
                 Icon(
                     imageVector = Icons.Rounded.Add,
-                    contentDescription = "Add Password",
-                    tint = EmeraldPrimary,
+                    contentDescription = "Add Password FAB",
+                    tint = MaterialTheme.colorScheme.onPrimary,
                     modifier = Modifier.size(20.dp)
                 )
                 Spacer(modifier = Modifier.width(8.dp))
@@ -119,7 +116,7 @@ fun VaultHomeScreen(
                     text = "Add Password",
                     fontWeight = FontWeight.Bold,
                     fontSize = 15.sp,
-                    color = MaterialTheme.colorScheme.onSurface
+                    color = MaterialTheme.colorScheme.onPrimary
                 )
             }
         }
@@ -146,13 +143,13 @@ fun VaultHomeScreen(
                             modifier = Modifier
                                 .size(38.dp)
                                 .clip(RoundedCornerShape(12.dp))
-                                .background(EmeraldPrimary.copy(alpha = 0.15f)),
+                                .background(MaterialTheme.colorScheme.primaryContainer),
                             contentAlignment = Alignment.Center
                         ) {
                             Icon(
                                 imageVector = Icons.Rounded.Shield,
-                                contentDescription = "Shield",
-                                tint = EmeraldPrimary,
+                                contentDescription = "Vault Shield Header",
+                                tint = MaterialTheme.colorScheme.primary,
                                 modifier = Modifier.size(22.dp)
                             )
                         }
@@ -170,29 +167,12 @@ fun VaultHomeScreen(
                         Spacer(modifier = Modifier.width(10.dp))
 
                         // SECURE Badge
-                        Box(
-                            modifier = Modifier
-                                .clip(RoundedCornerShape(12.dp))
-                                .background(SuccessGreen.copy(alpha = 0.15f))
-                                .border(1.dp, SuccessGreen.copy(alpha = 0.3f), RoundedCornerShape(12.dp))
-                                .padding(horizontal = 8.dp, vertical = 3.dp)
-                        ) {
-                            Row(verticalAlignment = Alignment.CenterVertically) {
-                                Box(
-                                    modifier = Modifier
-                                        .size(6.dp)
-                                        .clip(CircleShape)
-                                        .background(SuccessGreen)
-                                )
-                                Spacer(modifier = Modifier.width(4.dp))
-                                Text(
-                                    text = "SECURE",
-                                    fontSize = 10.sp,
-                                    fontWeight = FontWeight.Bold,
-                                    color = SuccessGreen
-                                )
-                            }
-                        }
+                        UsableVaultBadge(
+                            text = "SECURE",
+                            status = BadgeStatus.SUCCESS,
+                            icon = Icons.Rounded.CheckCircle,
+                            iconContentDescription = "Secure Status Icon"
+                        )
                     }
 
                     // Profile / Avatar Button & Lock Button
@@ -209,7 +189,7 @@ fun VaultHomeScreen(
                             modifier = Modifier
                                 .size(36.dp)
                                 .clip(CircleShape)
-                                .background(EmeraldPrimary.copy(alpha = 0.2f))
+                                .background(MaterialTheme.colorScheme.primaryContainer)
                                 .clickable { onTabSelected(VaultTab.SETTINGS) },
                             contentAlignment = Alignment.Center
                         ) {
@@ -217,7 +197,7 @@ fun VaultHomeScreen(
                                 text = "AM",
                                 fontSize = 12.sp,
                                 fontWeight = FontWeight.Bold,
-                                color = EmeraldPrimary
+                                color = MaterialTheme.colorScheme.primary
                             )
                         }
                     }
@@ -226,15 +206,11 @@ fun VaultHomeScreen(
                 Spacer(modifier = Modifier.height(16.dp))
 
                 // Search Bar Trigger
-                Card(
+                UsableVaultCard(
                     modifier = Modifier
                         .fillMaxWidth()
                         .clickable { onTabSelected(VaultTab.SEARCH) },
-                    shape = RoundedCornerShape(16.dp),
-                    colors = CardDefaults.cardColors(
-                        containerColor = MaterialTheme.colorScheme.surface
-                    ),
-                    border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.3f))
+                    containerColor = MaterialTheme.colorScheme.surface
                 ) {
                     Row(
                         modifier = Modifier.padding(14.dp),
@@ -242,7 +218,7 @@ fun VaultHomeScreen(
                     ) {
                         Icon(
                             imageVector = Icons.Rounded.Search,
-                            contentDescription = "Search",
+                            contentDescription = "Search Trigger",
                             tint = MaterialTheme.colorScheme.onSurfaceVariant,
                             modifier = Modifier.size(20.dp)
                         )
@@ -258,13 +234,10 @@ fun VaultHomeScreen(
                 Spacer(modifier = Modifier.height(16.dp))
 
                 // Local Vault Banner Card
-                Card(
+                UsableVaultCard(
                     modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(18.dp),
-                    colors = CardDefaults.cardColors(
-                        containerColor = EmeraldPrimary.copy(alpha = 0.1f)
-                    ),
-                    border = androidx.compose.foundation.BorderStroke(1.dp, EmeraldPrimary.copy(alpha = 0.25f))
+                    containerColor = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.3f),
+                    borderColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.2f)
                 ) {
                     Row(
                         modifier = Modifier.padding(16.dp),
@@ -272,8 +245,8 @@ fun VaultHomeScreen(
                     ) {
                         Icon(
                             imageVector = Icons.Rounded.CheckCircle,
-                            contentDescription = "Active",
-                            tint = EmeraldPrimary,
+                            contentDescription = "Local Vault Active Icon",
+                            tint = MaterialTheme.colorScheme.primary,
                             modifier = Modifier.size(24.dp)
                         )
                         Spacer(modifier = Modifier.width(12.dp))
@@ -296,13 +269,10 @@ fun VaultHomeScreen(
                 Spacer(modifier = Modifier.height(12.dp))
 
                 // Prototype In-Memory Warning Banner Card
-                Card(
+                UsableVaultCard(
                     modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(18.dp),
-                    colors = CardDefaults.cardColors(
-                        containerColor = MaterialTheme.colorScheme.errorContainer.copy(alpha = 0.15f)
-                    ),
-                    border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.error.copy(alpha = 0.3f))
+                    containerColor = MaterialTheme.colorScheme.errorContainer.copy(alpha = 0.15f),
+                    borderColor = MaterialTheme.colorScheme.error.copy(alpha = 0.3f)
                 ) {
                     Row(
                         modifier = Modifier.padding(14.dp),
@@ -310,7 +280,7 @@ fun VaultHomeScreen(
                     ) {
                         Icon(
                             imageVector = Icons.Rounded.Info,
-                            contentDescription = "Notice",
+                            contentDescription = "Notice Icon",
                             tint = MaterialTheme.colorScheme.error,
                             modifier = Modifier.size(20.dp)
                         )
@@ -348,6 +318,7 @@ fun VaultHomeScreen(
                         ) {
                             Text(
                                 text = "${items.size}",
+                                fontFamily = FontFamily.Monospace,
                                 fontSize = 12.sp,
                                 fontWeight = FontWeight.Bold,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
@@ -358,7 +329,7 @@ fun VaultHomeScreen(
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Icon(
                             imageVector = Icons.AutoMirrored.Rounded.Sort,
-                            contentDescription = "Sort",
+                            contentDescription = "Sort Icon",
                             tint = MaterialTheme.colorScheme.onSurfaceVariant,
                             modifier = Modifier.size(18.dp)
                         )
@@ -400,14 +371,11 @@ fun CredentialListItem(
     onClick: () -> Unit,
     onCopyPassword: () -> Unit
 ) {
-    Card(
+    UsableVaultCard(
         modifier = Modifier
             .fillMaxWidth()
             .clickable(onClick = onClick),
-        shape = RoundedCornerShape(16.dp),
-        colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.surface
-        )
+        containerColor = MaterialTheme.colorScheme.surface
     ) {
         Row(
             modifier = Modifier
@@ -456,7 +424,7 @@ fun CredentialListItem(
 
                 Icon(
                     imageVector = Icons.AutoMirrored.Rounded.KeyboardArrowRight,
-                    contentDescription = null,
+                    contentDescription = "View Credential Details",
                     tint = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.size(20.dp)
                 )
@@ -480,14 +448,14 @@ fun VaultBottomNavigation(
             icon = {
                 Icon(
                     imageVector = Icons.Rounded.Lock,
-                    contentDescription = "Vault"
+                    contentDescription = "Vault Tab"
                 )
             },
             label = { Text("Vault") },
             colors = NavigationBarItemDefaults.colors(
-                selectedIconColor = Color.Black,
-                selectedTextColor = EmeraldPrimary,
-                indicatorColor = EmeraldPrimary,
+                selectedIconColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                selectedTextColor = MaterialTheme.colorScheme.primary,
+                indicatorColor = MaterialTheme.colorScheme.primaryContainer,
                 unselectedIconColor = MaterialTheme.colorScheme.onSurfaceVariant,
                 unselectedTextColor = MaterialTheme.colorScheme.onSurfaceVariant
             )
@@ -499,14 +467,14 @@ fun VaultBottomNavigation(
             icon = {
                 Icon(
                     imageVector = Icons.Rounded.Search,
-                    contentDescription = "Search"
+                    contentDescription = "Search Tab"
                 )
             },
             label = { Text("Search") },
             colors = NavigationBarItemDefaults.colors(
-                selectedIconColor = Color.Black,
-                selectedTextColor = EmeraldPrimary,
-                indicatorColor = EmeraldPrimary,
+                selectedIconColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                selectedTextColor = MaterialTheme.colorScheme.primary,
+                indicatorColor = MaterialTheme.colorScheme.primaryContainer,
                 unselectedIconColor = MaterialTheme.colorScheme.onSurfaceVariant,
                 unselectedTextColor = MaterialTheme.colorScheme.onSurfaceVariant
             )
@@ -518,14 +486,14 @@ fun VaultBottomNavigation(
             icon = {
                 Icon(
                     imageVector = Icons.Rounded.Security,
-                    contentDescription = "Security"
+                    contentDescription = "Security Tab"
                 )
             },
             label = { Text("Security") },
             colors = NavigationBarItemDefaults.colors(
-                selectedIconColor = Color.Black,
-                selectedTextColor = EmeraldPrimary,
-                indicatorColor = EmeraldPrimary,
+                selectedIconColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                selectedTextColor = MaterialTheme.colorScheme.primary,
+                indicatorColor = MaterialTheme.colorScheme.primaryContainer,
                 unselectedIconColor = MaterialTheme.colorScheme.onSurfaceVariant,
                 unselectedTextColor = MaterialTheme.colorScheme.onSurfaceVariant
             )
@@ -537,15 +505,15 @@ fun VaultBottomNavigation(
             icon = {
                 Icon(
                     imageVector = Icons.Rounded.Settings,
-                    contentDescription = "Settings"
+                    contentDescription = "Settings Tab"
                 )
             },
             label = { Text("Settings") },
             colors = NavigationBarItemDefaults.colors(
-                selectedIconColor = Color.Black,
-                selectedTextColor = EmeraldPrimary,
-                indicatorColor = EmeraldPrimary,
-                unselectedIconColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                selectedIconColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                selectedTextColor = MaterialTheme.colorScheme.primary,
+                indicatorColor = MaterialTheme.colorScheme.primaryContainer,
+                unselectedIconColor = MaterialTheme.colorScheme.primary,
                 unselectedTextColor = MaterialTheme.colorScheme.onSurfaceVariant
             )
         )

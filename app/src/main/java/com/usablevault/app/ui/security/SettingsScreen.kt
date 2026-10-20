@@ -33,8 +33,6 @@ import androidx.compose.material.icons.rounded.VisibilityOff
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -47,8 +45,6 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
-import androidx.compose.material3.Switch
-import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
@@ -74,8 +70,9 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.usablevault.app.security.AutoLockTimeout
-import com.usablevault.app.ui.theme.CyanContainer
-import com.usablevault.app.ui.theme.CyanOnContainer
+import com.usablevault.app.ui.components.BadgeStatus
+import com.usablevault.app.ui.components.UsableVaultBadge
+import com.usablevault.app.ui.components.UsableVaultCard
 import com.usablevault.app.ui.theme.DarkBackground
 import com.usablevault.app.ui.theme.DarkBorder
 import com.usablevault.app.ui.theme.DarkSurface
@@ -132,7 +129,7 @@ fun SettingsScreen(
                     IconButton(onClick = onNavigateToSearch) {
                         Icon(
                             imageVector = Icons.Rounded.Search,
-                            contentDescription = "Search",
+                            contentDescription = "Search Vault",
                             tint = TextSecondaryDark
                         )
                     }
@@ -197,11 +194,10 @@ fun SettingsScreen(
             Spacer(modifier = Modifier.height(16.dp))
 
             // Profile Banner Card
-            Card(
+            UsableVaultCard(
                 modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(16.dp),
-                colors = CardDefaults.cardColors(containerColor = DarkSurface),
-                border = androidx.compose.foundation.BorderStroke(1.dp, DarkBorder)
+                containerColor = DarkSurface,
+                borderColor = DarkBorder
             ) {
                 Row(
                     modifier = Modifier
@@ -239,18 +235,12 @@ fun SettingsScreen(
                             color = TextSecondaryDark
                         )
                         Spacer(modifier = Modifier.height(6.dp))
-                        Surface(
-                            shape = RoundedCornerShape(8.dp),
-                            color = CyanContainer
-                        ) {
-                            Text(
-                                text = "LOCAL VAULT",
-                                style = MaterialTheme.typography.labelSmall,
-                                fontWeight = FontWeight.Bold,
-                                color = CyanOnContainer,
-                                modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp)
-                            )
-                        }
+                        UsableVaultBadge(
+                            text = "LOCAL VAULT",
+                            status = BadgeStatus.INFO,
+                            icon = Icons.Rounded.Lock,
+                            iconContentDescription = "Local Vault Lock Badge"
+                        )
                     }
                 }
             }
@@ -268,11 +258,10 @@ fun SettingsScreen(
 
             Spacer(modifier = Modifier.height(10.dp))
 
-            Card(
+            UsableVaultCard(
                 modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(16.dp),
-                colors = CardDefaults.cardColors(containerColor = DarkSurface),
-                border = androidx.compose.foundation.BorderStroke(1.dp, DarkBorder)
+                containerColor = DarkSurface,
+                borderColor = DarkBorder
             ) {
                 Column(modifier = Modifier.fillMaxWidth()) {
                     // Item 1: Master Password
@@ -317,11 +306,10 @@ fun SettingsScreen(
 
             Spacer(modifier = Modifier.height(10.dp))
 
-            Card(
+            UsableVaultCard(
                 modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(16.dp),
-                colors = CardDefaults.cardColors(containerColor = DarkSurface),
-                border = androidx.compose.foundation.BorderStroke(1.dp, DarkBorder)
+                containerColor = DarkSurface,
+                borderColor = DarkBorder
             ) {
                 Column(modifier = Modifier.fillMaxWidth()) {
                     // Item 1: Appearance
@@ -350,11 +338,10 @@ fun SettingsScreen(
 
             Spacer(modifier = Modifier.height(10.dp))
 
-            Card(
+            UsableVaultCard(
                 modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(16.dp),
-                colors = CardDefaults.cardColors(containerColor = DarkSurface),
-                border = androidx.compose.foundation.BorderStroke(1.dp, DarkBorder)
+                containerColor = DarkSurface,
+                borderColor = DarkBorder
             ) {
                 Column(modifier = Modifier.fillMaxWidth()) {
                     SettingsRowItem(
@@ -386,7 +373,7 @@ fun SettingsScreen(
             ) {
                 Icon(
                     imageVector = Icons.Rounded.Lock,
-                    contentDescription = null,
+                    contentDescription = "Footer Local Storage Lock Icon",
                     tint = EmeraldPrimary,
                     modifier = Modifier.size(16.dp)
                 )
@@ -546,7 +533,7 @@ fun ChangeMasterPasswordDialog(
                         IconButton(onClick = { isCurrentVisible = !isCurrentVisible }) {
                             Icon(
                                 imageVector = if (isCurrentVisible) Icons.Rounded.VisibilityOff else Icons.Rounded.Visibility,
-                                contentDescription = null,
+                                contentDescription = if (isCurrentVisible) "Hide Password" else "Show Password",
                                 tint = TextSecondaryDark
                             )
                         }
@@ -569,7 +556,7 @@ fun ChangeMasterPasswordDialog(
                         IconButton(onClick = { isNewVisible = !isNewVisible }) {
                             Icon(
                                 imageVector = if (isNewVisible) Icons.Rounded.VisibilityOff else Icons.Rounded.Visibility,
-                                contentDescription = null,
+                                contentDescription = if (isNewVisible) "Hide Password" else "Show Password",
                                 tint = TextSecondaryDark
                             )
                         }
@@ -592,7 +579,7 @@ fun ChangeMasterPasswordDialog(
                         IconButton(onClick = { isConfirmVisible = !isConfirmVisible }) {
                             Icon(
                                 imageVector = if (isConfirmVisible) Icons.Rounded.VisibilityOff else Icons.Rounded.Visibility,
-                                contentDescription = null,
+                                contentDescription = if (isConfirmVisible) "Hide Password" else "Show Password",
                                 tint = TextSecondaryDark
                             )
                         }
@@ -796,8 +783,8 @@ private fun SettingsRowItem(
 
         Icon(
             imageVector = Icons.Rounded.ChevronRight,
-            contentDescription = null,
-            tint = TextMutedDark,
+            contentDescription = "Navigate Option Chevron Arrow",
+            tint = TextSecondaryDark,
             modifier = Modifier.size(20.dp)
         )
     }
@@ -841,84 +828,17 @@ private fun SettingsDisabledRowItem(
                 )
             }
         }
-
-        Switch(
-            checked = false,
-            onCheckedChange = null,
-            enabled = false,
-            colors = SwitchDefaults.colors(
-                disabledUncheckedThumbColor = TextMutedDark,
-                disabledUncheckedTrackColor = DarkBackground
-            )
-        )
-    }
-}
-
-@Composable
-private fun SettingsRowToggleItem(
-    icon: androidx.compose.ui.graphics.vector.ImageVector,
-    title: String,
-    subtitle: String,
-    checked: Boolean,
-    onCheckedChange: (Boolean) -> Unit
-) {
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(16.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.SpaceBetween
-    ) {
-        Row(
-            modifier = Modifier.weight(1f),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Icon(
-                imageVector = icon,
-                contentDescription = null,
-                tint = EmeraldPrimary,
-                modifier = Modifier.size(22.dp)
-            )
-            Spacer(modifier = Modifier.width(14.dp))
-            Column {
-                Text(
-                    text = title,
-                    style = MaterialTheme.typography.titleSmall,
-                    fontWeight = FontWeight.Bold,
-                    color = TextPrimaryDark
-                )
-                Text(
-                    text = subtitle,
-                    style = MaterialTheme.typography.bodySmall,
-                    color = TextSecondaryDark
-                )
-            }
-        }
-
-        Spacer(modifier = Modifier.width(8.dp))
-
-        Switch(
-            checked = checked,
-            onCheckedChange = onCheckedChange,
-            colors = SwitchDefaults.colors(
-                checkedThumbColor = Color.Black,
-                checkedTrackColor = EmeraldPrimary,
-                uncheckedThumbColor = TextMutedDark,
-                uncheckedTrackColor = DarkBackground
-            )
-        )
     }
 }
 
 @Composable
 private fun SettingsDivider() {
-    Box(
+    Surface(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(horizontal = 16.dp)
-            .height(1.dp)
-            .background(DarkBorder)
-    )
+            .height(1.dp),
+        color = DarkBorder
+    ) {}
 }
 
 @Preview(showBackground = true)

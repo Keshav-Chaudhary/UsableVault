@@ -12,49 +12,70 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 
 private val UsableVaultDarkColorScheme = darkColorScheme(
-    primary = EmeraldPrimary,
-    onPrimary = EmeraldOnPrimary,
-    primaryContainer = EmeraldContainer,
-    onPrimaryContainer = EmeraldOnContainer,
-    secondary = CyanAccent,
-    onSecondary = Color.Black,
-    secondaryContainer = CyanContainer,
-    onSecondaryContainer = CyanOnContainer,
+    primary = LavenderPrimaryDark,
+    onPrimary = Color(0xFF121824),
+    primaryContainer = Color(0xFF381E72),
+    onPrimaryContainer = Color(0xFFE8DEF8),
+    secondary = LavenderAccent,
+    onSecondary = Color.White,
+    secondaryContainer = Color(0xFF2A1B4E),
+    onSecondaryContainer = Color(0xFFE8DEF8),
     background = DarkBackground,
-    onBackground = TextPrimaryDark,
+    onBackground = DarkTextPrimary,
     surface = DarkSurface,
-    onSurface = TextPrimaryDark,
+    onSurface = DarkTextPrimary,
     surfaceVariant = DarkSurfaceVariant,
-    onSurfaceVariant = TextSecondaryDark,
+    onSurfaceVariant = DarkTextSecondary,
     outline = DarkBorder,
-    error = DangerRed,
+    error = DangerRedDark,
+    onError = Color.White
+)
+
+private val UsableVaultOledColorScheme = darkColorScheme(
+    primary = LavenderPrimaryDark,
+    onPrimary = Color.Black,
+    primaryContainer = Color(0xFF381E72),
+    onPrimaryContainer = Color(0xFFE8DEF8),
+    secondary = LavenderAccent,
+    onSecondary = Color.White,
+    secondaryContainer = Color(0xFF2A1B4E),
+    onSecondaryContainer = Color(0xFFE8DEF8),
+    background = OledBackground,
+    onBackground = DarkTextPrimary,
+    surface = OledSurface,
+    onSurface = DarkTextPrimary,
+    surfaceVariant = OledSurfaceVariant,
+    onSurfaceVariant = DarkTextSecondary,
+    outline = DarkBorder,
+    error = DangerRedDark,
     onError = Color.White
 )
 
 private val UsableVaultLightColorScheme = lightColorScheme(
-    primary = Color(0xFF059669),
+    primary = LavenderPrimaryLight,
     onPrimary = Color.White,
-    primaryContainer = Color(0xFFD1FAE5),
-    onPrimaryContainer = Color(0xFF064E3B),
-    secondary = Color(0xFF0891B2),
+    primaryContainer = Color(0xFFF3E5F5),
+    onPrimaryContainer = Color(0xFF4A148C),
+    secondary = LavenderAccent,
     onSecondary = Color.White,
-    secondaryContainer = Color(0xFFCFFAFE),
-    onSecondaryContainer = Color(0xFF164E63),
-    background = Color(0xFFF8FAFC),
-    onBackground = Color(0xFF0F172A),
-    surface = Color.White,
-    onSurface = Color(0xFF0F172A),
-    surfaceVariant = Color(0xFFF1F5F9),
-    onSurfaceVariant = Color(0xFF475569),
-    outline = Color(0xFFCBD5E1),
-    error = Color(0xFFDC2626),
+    secondaryContainer = Color(0xFFEDE7F6),
+    onSecondaryContainer = Color(0xFF311B92),
+    background = LightBackground,
+    onBackground = LightTextPrimary,
+    surface = LightSurface,
+    onSurface = LightTextPrimary,
+    surfaceVariant = LightSurfaceVariant,
+    onSurfaceVariant = LightTextSecondary,
+    outline = LightBorder,
+    error = DangerRedLight,
     onError = Color.White
 )
 
 @Composable
 fun UsableVaultTheme(
     darkTheme: Boolean = isSystemInDarkTheme(),
-    dynamicColor: Boolean = false, // Set false default for consistent expressive brand styling
+    isOledMode: Boolean = false,
+    dynamicColor: Boolean = false,
     content: @Composable () -> Unit
 ) {
     val colorScheme = when {
@@ -62,8 +83,9 @@ fun UsableVaultTheme(
             val context = LocalContext.current
             if (darkTheme) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
         }
+        isOledMode -> UsableVaultOledColorScheme
         darkTheme -> UsableVaultDarkColorScheme
-        else -> UsableVaultDarkColorScheme // Force sleek dark mode by default for high security aesthetic
+        else -> UsableVaultDarkColorScheme // Force dark theme by default for secure vault aesthetic
     }
 
     MaterialTheme(

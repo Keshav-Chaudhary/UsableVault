@@ -28,10 +28,6 @@ import androidx.compose.material.icons.rounded.Info
 import androidx.compose.material.icons.rounded.Lock
 import androidx.compose.material.icons.rounded.Memory
 import androidx.compose.material.icons.rounded.Security
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -39,7 +35,6 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -54,6 +49,8 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.usablevault.app.ui.components.UsableVaultButton
+import com.usablevault.app.ui.components.UsableVaultCard
 import com.usablevault.app.ui.theme.UsableVaultTheme
 
 @Composable
@@ -98,7 +95,7 @@ fun VaultSetupScreen(
                     ) {
                         Icon(
                             imageVector = Icons.AutoMirrored.Rounded.ArrowBack,
-                            contentDescription = "Back",
+                            contentDescription = "Back navigation arrow",
                             tint = MaterialTheme.colorScheme.onSurface
                         )
                     }
@@ -119,18 +116,12 @@ fun VaultSetupScreen(
                 }
 
                 // Header Card: Local Vault Setup
-                Card(
+                UsableVaultCard(
                     modifier = Modifier
                         .fillMaxWidth()
                         .padding(vertical = 8.dp),
-                    shape = RoundedCornerShape(20.dp),
-                    colors = CardDefaults.cardColors(
-                        containerColor = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.4f)
-                    ),
-                    border = androidx.compose.foundation.BorderStroke(
-                        1.dp,
-                        MaterialTheme.colorScheme.primary.copy(alpha = 0.2f)
-                    )
+                    containerColor = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.4f),
+                    borderColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.2f)
                 ) {
                     Row(
                         modifier = Modifier.padding(16.dp),
@@ -145,7 +136,7 @@ fun VaultSetupScreen(
                         ) {
                             Icon(
                                 imageVector = Icons.Rounded.Security,
-                                contentDescription = null,
+                                contentDescription = "Security Shield Icon",
                                 tint = MaterialTheme.colorScheme.primary,
                                 modifier = Modifier.size(24.dp)
                             )
@@ -203,7 +194,7 @@ fun VaultSetupScreen(
 
                     Surface(
                         shape = RoundedCornerShape(50.dp),
-                        color = MaterialTheme.colorScheme.tertiaryContainer.copy(alpha = 0.5f)
+                        color = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.5f)
                     ) {
                         Row(
                             modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp),
@@ -211,7 +202,7 @@ fun VaultSetupScreen(
                         ) {
                             Icon(
                                 imageVector = Icons.Rounded.Lock,
-                                contentDescription = null,
+                                contentDescription = "Encrypted Lock Indicator",
                                 modifier = Modifier.size(10.dp),
                                 tint = MaterialTheme.colorScheme.tertiary
                             )
@@ -237,7 +228,7 @@ fun VaultSetupScreen(
                     leadingIcon = {
                         Icon(
                             imageVector = Icons.Rounded.Email,
-                            contentDescription = null,
+                            contentDescription = "Email Icon",
                             tint = MaterialTheme.colorScheme.primary
                         )
                     },
@@ -246,7 +237,7 @@ fun VaultSetupScreen(
                             IconButton(onClick = { email = "" }) {
                                 Icon(
                                     imageVector = Icons.Rounded.Clear,
-                                    contentDescription = "Clear text",
+                                    contentDescription = "Clear email field input text",
                                     tint = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
                             }
@@ -289,12 +280,9 @@ fun VaultSetupScreen(
                 Spacer(modifier = Modifier.height(24.dp))
 
                 // Info Card: Client-Side Key Derivation
-                Card(
+                UsableVaultCard(
                     modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(16.dp),
-                    colors = CardDefaults.cardColors(
-                        containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f)
-                    )
+                    containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f)
                 ) {
                     Row(
                         modifier = Modifier.padding(16.dp),
@@ -302,7 +290,7 @@ fun VaultSetupScreen(
                     ) {
                         Icon(
                             imageVector = Icons.Rounded.Memory,
-                            contentDescription = null,
+                            contentDescription = "Memory Hardware Icon",
                             tint = MaterialTheme.colorScheme.primary,
                             modifier = Modifier
                                 .size(20.dp)
@@ -335,35 +323,13 @@ fun VaultSetupScreen(
                     .padding(vertical = 24.dp),
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
-                // Primary Button: Continue ->
-                Button(
+                UsableVaultButton(
+                    text = "Continue",
                     onClick = { onContinue(email) },
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(56.dp),
-                    shape = RoundedCornerShape(16.dp),
-                    colors = ButtonDefaults.buttonColors(
-                        containerColor = MaterialTheme.colorScheme.primary,
-                        contentColor = MaterialTheme.colorScheme.onPrimary
-                    )
-                ) {
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.Center
-                    ) {
-                        Text(
-                            text = "Continue",
-                            fontSize = 16.sp,
-                            fontWeight = FontWeight.Bold
-                        )
-                        Spacer(modifier = Modifier.width(8.dp))
-                        Icon(
-                            imageVector = Icons.AutoMirrored.Rounded.ArrowForward,
-                            contentDescription = null,
-                            modifier = Modifier.size(20.dp)
-                        )
-                    }
-                }
+                    icon = Icons.AutoMirrored.Rounded.ArrowForward,
+                    iconContentDescription = "Arrow Forward Icon",
+                    modifier = Modifier.fillMaxWidth()
+                )
 
                 Spacer(modifier = Modifier.height(16.dp))
 
@@ -374,7 +340,7 @@ fun VaultSetupScreen(
                 ) {
                     Icon(
                         imageVector = Icons.Rounded.Info,
-                        contentDescription = null,
+                        contentDescription = "Information Icon",
                         modifier = Modifier.size(12.dp),
                         tint = MaterialTheme.colorScheme.outline
                     )

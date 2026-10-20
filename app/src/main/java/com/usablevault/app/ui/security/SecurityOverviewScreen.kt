@@ -17,7 +17,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -31,10 +30,6 @@ import androidx.compose.material.icons.rounded.Radar
 import androidx.compose.material.icons.rounded.Refresh
 import androidx.compose.material.icons.rounded.Shield
 import androidx.compose.material.icons.rounded.Warning
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -43,7 +38,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
@@ -57,13 +51,16 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.usablevault.app.ui.components.BadgeStatus
+import com.usablevault.app.ui.components.UsableVaultBadge
+import com.usablevault.app.ui.components.UsableVaultButton
+import com.usablevault.app.ui.components.UsableVaultCard
 import com.usablevault.app.ui.theme.CyanAccent
-import com.usablevault.app.ui.theme.CyanContainer
-import com.usablevault.app.ui.theme.CyanOnContainer
 import com.usablevault.app.ui.theme.DarkBackground
 import com.usablevault.app.ui.theme.DarkBorder
 import com.usablevault.app.ui.theme.DarkSurface
@@ -122,7 +119,7 @@ fun SecurityOverviewScreen(
                     IconButton(onClick = onBackClicked) {
                         Icon(
                             imageVector = Icons.AutoMirrored.Rounded.ArrowBack,
-                            contentDescription = "Back",
+                            contentDescription = "Back navigation arrow",
                             tint = TextPrimaryDark
                         )
                     }
@@ -158,11 +155,10 @@ fun SecurityOverviewScreen(
                 .padding(horizontal = 16.dp, vertical = 12.dp)
         ) {
             // Shield Header Card
-            Card(
+            UsableVaultCard(
                 modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(16.dp),
-                colors = CardDefaults.cardColors(containerColor = DarkSurface),
-                border = androidx.compose.foundation.BorderStroke(1.dp, DarkBorder)
+                containerColor = DarkSurface,
+                borderColor = DarkBorder
             ) {
                 Column(
                     modifier = Modifier
@@ -179,7 +175,7 @@ fun SecurityOverviewScreen(
                     ) {
                         Icon(
                             imageVector = Icons.Rounded.Shield,
-                            contentDescription = null,
+                            contentDescription = "Protection Shield Header Graphic",
                             tint = EmeraldPrimary,
                             modifier = Modifier.size(36.dp)
                         )
@@ -198,6 +194,7 @@ fun SecurityOverviewScreen(
 
                     Text(
                         text = "${auditReport.overallScore}% vault security score",
+                        fontFamily = FontFamily.Monospace,
                         style = MaterialTheme.typography.bodyMedium,
                         color = TextSecondaryDark
                     )
@@ -216,19 +213,12 @@ fun SecurityOverviewScreen(
 
                     Spacer(modifier = Modifier.height(16.dp))
 
-                    Surface(
-                        shape = RoundedCornerShape(20.dp),
-                        color = CyanContainer,
-                        border = androidx.compose.foundation.BorderStroke(1.dp, CyanAccent)
-                    ) {
-                        Text(
-                            text = "Security Overview",
-                            style = MaterialTheme.typography.labelSmall,
-                            fontWeight = FontWeight.Bold,
-                            color = CyanOnContainer,
-                            modifier = Modifier.padding(horizontal = 12.dp, vertical = 4.dp)
-                        )
-                    }
+                    UsableVaultBadge(
+                        text = "Security Overview",
+                        status = BadgeStatus.INFO,
+                        icon = Icons.Rounded.Shield,
+                        iconContentDescription = "Security Overview Badge Icon"
+                    )
                 }
             }
 
@@ -256,7 +246,8 @@ fun SecurityOverviewScreen(
                         count = "${auditReport.strongCount}",
                         subtitle = "Strong passwords",
                         icon = Icons.Rounded.CheckCircle,
-                        tint = SuccessGreen
+                        tint = SuccessGreen,
+                        iconContentDescription = "Strong Checkmark Icon"
                     )
                     MetricCard(
                         modifier = Modifier.weight(1f),
@@ -264,7 +255,8 @@ fun SecurityOverviewScreen(
                         count = "${auditReport.weakCount}",
                         subtitle = "Needs upgrade",
                         icon = Icons.Rounded.Warning,
-                        tint = WarningAmber
+                        tint = WarningAmber,
+                        iconContentDescription = "Weak Warning Icon"
                     )
                 }
 
@@ -278,7 +270,8 @@ fun SecurityOverviewScreen(
                         count = "${auditReport.reusedCount}",
                         subtitle = if (auditReport.reusedCount == 0) "No duplicates" else "Duplicates found",
                         icon = Icons.Rounded.CopyAll,
-                        tint = CyanAccent
+                        tint = CyanAccent,
+                        iconContentDescription = "Reused Copy Icon"
                     )
                     MetricCard(
                         modifier = Modifier.weight(1f),
@@ -286,7 +279,8 @@ fun SecurityOverviewScreen(
                         count = "—",
                         subtitle = "Not checked in this version",
                         icon = Icons.Rounded.Radar,
-                        tint = InfoBlue
+                        tint = InfoBlue,
+                        iconContentDescription = "Exposed Radar Icon"
                     )
                 }
             }
@@ -323,34 +317,15 @@ fun SecurityOverviewScreen(
             Spacer(modifier = Modifier.height(24.dp))
 
             // Re-analyze Primary Button
-            Button(
+            UsableVaultButton(
+                text = if (isReAnalyzing) "Re-analyzing vault safety..." else "Re-analyze vault safety",
                 onClick = { viewModel.reAnalyzeVault() },
+                icon = Icons.Rounded.Refresh,
+                iconContentDescription = "Refresh Icon",
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(52.dp),
-                shape = RoundedCornerShape(14.dp),
-                colors = ButtonDefaults.buttonColors(
-                    containerColor = DarkSurface,
-                    contentColor = TextPrimaryDark
-                ),
-                border = androidx.compose.foundation.BorderStroke(1.dp, EmeraldPrimary)
-            ) {
-                Icon(
-                    imageVector = Icons.Rounded.Refresh,
-                    contentDescription = null,
-                    tint = EmeraldPrimary,
-                    modifier = Modifier
-                        .size(20.dp)
-                        .then(if (isReAnalyzing) Modifier.rotate(rotationAngle) else Modifier)
-                )
-                Spacer(modifier = Modifier.width(10.dp))
-                Text(
-                    text = if (isReAnalyzing) "Re-analyzing vault safety..." else "Re-analyze vault safety",
-                    style = MaterialTheme.typography.titleSmall,
-                    fontWeight = FontWeight.Bold,
-                    color = TextPrimaryDark
-                )
-            }
+                    .then(if (isReAnalyzing) Modifier.rotate(rotationAngle) else Modifier)
+            )
 
             Spacer(modifier = Modifier.height(24.dp))
         }
@@ -364,13 +339,13 @@ private fun MetricCard(
     count: String,
     subtitle: String,
     icon: androidx.compose.ui.graphics.vector.ImageVector,
-    tint: Color
+    tint: Color,
+    iconContentDescription: String? = null
 ) {
-    Card(
+    UsableVaultCard(
         modifier = modifier,
-        shape = RoundedCornerShape(16.dp),
-        colors = CardDefaults.cardColors(containerColor = DarkSurface),
-        border = androidx.compose.foundation.BorderStroke(1.dp, DarkBorder)
+        containerColor = DarkSurface,
+        borderColor = DarkBorder
     ) {
         Column(
             modifier = Modifier
@@ -389,7 +364,7 @@ private fun MetricCard(
                 )
                 Icon(
                     imageVector = icon,
-                    contentDescription = null,
+                    contentDescription = iconContentDescription,
                     tint = tint,
                     modifier = Modifier.size(20.dp)
                 )
@@ -399,6 +374,7 @@ private fun MetricCard(
 
             Text(
                 text = count,
+                fontFamily = FontFamily.Monospace,
                 style = MaterialTheme.typography.headlineSmall,
                 fontWeight = FontWeight.Bold,
                 color = TextPrimaryDark
@@ -421,13 +397,12 @@ private fun RecommendationItem(
     subtitle: String,
     onClick: () -> Unit
 ) {
-    Card(
+    UsableVaultCard(
         modifier = Modifier
             .fillMaxWidth()
             .clickable { onClick() },
-        shape = RoundedCornerShape(14.dp),
-        colors = CardDefaults.cardColors(containerColor = DarkSurface),
-        border = androidx.compose.foundation.BorderStroke(1.dp, DarkBorder)
+        containerColor = DarkSurface,
+        borderColor = DarkBorder
     ) {
         Row(
             modifier = Modifier
@@ -452,7 +427,7 @@ private fun RecommendationItem(
 
             Icon(
                 imageVector = Icons.Rounded.ChevronRight,
-                contentDescription = null,
+                contentDescription = "Recommendation Chevron Arrow",
                 tint = EmeraldPrimary,
                 modifier = Modifier.size(24.dp)
             )

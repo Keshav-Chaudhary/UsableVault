@@ -1,7 +1,6 @@
 package com.usablevault.app.ui.vault
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -21,16 +20,13 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
+import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.ContentCopy
 import androidx.compose.material.icons.rounded.Info
 import androidx.compose.material.icons.rounded.Lightbulb
 import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material.icons.rounded.SearchOff
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.Icon
@@ -50,7 +46,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -58,9 +53,10 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.usablevault.app.domain.model.VaultCategory
 import com.usablevault.app.domain.model.VaultItem
-import com.usablevault.app.ui.theme.CyanAccent
-import com.usablevault.app.ui.theme.EmeraldPrimary
-import com.usablevault.app.ui.theme.SuccessGreen
+import com.usablevault.app.ui.components.BadgeStatus
+import com.usablevault.app.ui.components.UsableVaultBadge
+import com.usablevault.app.ui.components.UsableVaultButton
+import com.usablevault.app.ui.components.UsableVaultCard
 
 @Composable
 fun SearchScreen(
@@ -105,29 +101,12 @@ fun SearchScreen(
                     )
 
                     // VAULT LIVE Badge
-                    Box(
-                        modifier = Modifier
-                            .clip(RoundedCornerShape(12.dp))
-                            .background(EmeraldPrimary.copy(alpha = 0.15f))
-                            .border(1.dp, EmeraldPrimary.copy(alpha = 0.3f), RoundedCornerShape(12.dp))
-                            .padding(horizontal = 10.dp, vertical = 4.dp)
-                    ) {
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            Box(
-                                modifier = Modifier
-                                    .size(6.dp)
-                                    .clip(CircleShape)
-                                    .background(SuccessGreen)
-                            )
-                            Spacer(modifier = Modifier.width(6.dp))
-                            Text(
-                                text = "VAULT LIVE",
-                                fontSize = 10.sp,
-                                fontWeight = FontWeight.Bold,
-                                color = EmeraldPrimary
-                            )
-                        }
-                    }
+                    UsableVaultBadge(
+                        text = "VAULT LIVE",
+                        status = BadgeStatus.SUCCESS,
+                        icon = Icons.Rounded.CheckCircle,
+                        iconContentDescription = "Vault Live Indicator"
+                    )
                 }
 
                 Spacer(modifier = Modifier.height(16.dp))
@@ -141,7 +120,7 @@ fun SearchScreen(
                         Icon(
                             imageVector = Icons.Rounded.Search,
                             contentDescription = "Search Icon",
-                            tint = EmeraldPrimary
+                            tint = MaterialTheme.colorScheme.primary
                         )
                     },
                     trailingIcon = {
@@ -149,7 +128,7 @@ fun SearchScreen(
                             IconButton(onClick = { viewModel.setSearchQuery("") }) {
                                 Icon(
                                     imageVector = Icons.Rounded.Close,
-                                    contentDescription = "Clear Search",
+                                    contentDescription = "Clear Search Text",
                                     tint = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
                             }
@@ -158,7 +137,7 @@ fun SearchScreen(
                     modifier = Modifier.fillMaxWidth(),
                     shape = RoundedCornerShape(16.dp),
                     colors = OutlinedTextFieldDefaults.colors(
-                        focusedBorderColor = EmeraldPrimary,
+                        focusedBorderColor = MaterialTheme.colorScheme.primary,
                         unfocusedBorderColor = MaterialTheme.colorScheme.outline.copy(alpha = 0.4f),
                         focusedContainerColor = MaterialTheme.colorScheme.surface,
                         unfocusedContainerColor = MaterialTheme.colorScheme.surface
@@ -180,8 +159,8 @@ fun SearchScreen(
                             onClick = { viewModel.setCategoryFilter(category) },
                             label = { Text(text = category.displayName, fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal) },
                             colors = FilterChipDefaults.filterChipColors(
-                                selectedContainerColor = EmeraldPrimary,
-                                selectedLabelColor = Color.Black
+                                selectedContainerColor = MaterialTheme.colorScheme.primary,
+                                selectedLabelColor = MaterialTheme.colorScheme.onPrimary
                             )
                         )
                     }
@@ -191,12 +170,10 @@ fun SearchScreen(
 
                 // ProTip Card (when query is short or empty)
                 if (query.isEmpty()) {
-                    Card(
+                    UsableVaultCard(
                         modifier = Modifier.fillMaxWidth(),
-                        shape = RoundedCornerShape(16.dp),
-                        colors = CardDefaults.cardColors(
-                            containerColor = CyanAccent.copy(alpha = 0.1f)
-                        )
+                        containerColor = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.3f),
+                        borderColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.2f)
                     ) {
                         Row(
                             modifier = Modifier.padding(14.dp),
@@ -204,8 +181,8 @@ fun SearchScreen(
                         ) {
                             Icon(
                                 imageVector = Icons.Rounded.Lightbulb,
-                                contentDescription = null,
-                                tint = CyanAccent,
+                                contentDescription = "ProTip Bulb Icon",
+                                tint = MaterialTheme.colorScheme.primary,
                                 modifier = Modifier.size(20.dp)
                             )
                             Spacer(modifier = Modifier.width(10.dp))
@@ -265,14 +242,11 @@ fun SearchResultCard(
     onClick: () -> Unit,
     onCopy: () -> Unit
 ) {
-    Card(
+    UsableVaultCard(
         modifier = Modifier
             .fillMaxWidth()
             .clickable(onClick = onClick),
-        shape = RoundedCornerShape(16.dp),
-        colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.surface
-        )
+        containerColor = MaterialTheme.colorScheme.surface
     ) {
         Row(
             modifier = Modifier
@@ -301,21 +275,12 @@ fun SearchResultCard(
                         Spacer(modifier = Modifier.width(8.dp))
 
                         // Status Badge
-                        val badgeText = if (item.totpSecret != null) "2FA Active" else "Safe"
-                        val badgeColor = if (item.totpSecret != null) CyanAccent else SuccessGreen
-                        Box(
-                            modifier = Modifier
-                                .clip(RoundedCornerShape(8.dp))
-                                .background(badgeColor.copy(alpha = 0.15f))
-                                .padding(horizontal = 6.dp, vertical = 2.dp)
-                        ) {
-                            Text(
-                                text = badgeText,
-                                fontSize = 10.sp,
-                                fontWeight = FontWeight.Bold,
-                                color = badgeColor
-                            )
-                        }
+                        val is2Fa = item.totpSecret != null
+                        UsableVaultBadge(
+                            text = if (is2Fa) "2FA Active" else "Safe",
+                            status = if (is2Fa) BadgeStatus.INFO else BadgeStatus.SUCCESS,
+                            iconContentDescription = if (is2Fa) "2FA Status Icon" else "Safe Status Icon"
+                        )
                     }
 
                     if (item.username.isNotEmpty()) {
@@ -340,7 +305,7 @@ fun SearchResultCard(
 
                 Icon(
                     imageVector = Icons.AutoMirrored.Rounded.KeyboardArrowRight,
-                    contentDescription = null,
+                    contentDescription = "Open Item Details Arrow",
                     tint = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.size(20.dp)
                 )
@@ -371,7 +336,7 @@ fun NoResultsScreen(
         ) {
             Icon(
                 imageVector = Icons.Rounded.SearchOff,
-                contentDescription = null,
+                contentDescription = "No Results Found Icon",
                 tint = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.size(36.dp)
             )
@@ -398,31 +363,24 @@ fun NoResultsScreen(
 
         Spacer(modifier = Modifier.height(20.dp))
 
-        Button(
-            onClick = onClearSearch,
-            shape = RoundedCornerShape(12.dp),
-            colors = ButtonDefaults.buttonColors(
-                containerColor = EmeraldPrimary,
-                contentColor = Color.Black
-            )
-        ) {
-            Text(text = "Clear Search", fontWeight = FontWeight.Bold)
-        }
+        UsableVaultButton(
+            text = "Clear Search",
+            onClick = onClearSearch
+        )
 
         Spacer(modifier = Modifier.height(32.dp))
 
         // Quick Suggestions Card
-        Card(
+        UsableVaultCard(
             modifier = Modifier.fillMaxWidth(),
-            shape = RoundedCornerShape(20.dp),
-            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
+            containerColor = MaterialTheme.colorScheme.surface
         ) {
             Column(modifier = Modifier.padding(16.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Icon(
                         imageVector = Icons.Rounded.Info,
-                        contentDescription = null,
-                        tint = CyanAccent,
+                        contentDescription = "Quick Suggestions Info Icon",
+                        tint = MaterialTheme.colorScheme.primary,
                         modifier = Modifier.size(18.dp)
                     )
                     Spacer(modifier = Modifier.width(8.dp))
@@ -460,13 +418,13 @@ private fun SuggestionRow(
         Text(
             text = text,
             fontSize = 13.sp,
-            color = EmeraldPrimary,
+            color = MaterialTheme.colorScheme.primary,
             fontWeight = FontWeight.Medium
         )
         Icon(
             imageVector = Icons.AutoMirrored.Rounded.KeyboardArrowRight,
-            contentDescription = null,
-            tint = EmeraldPrimary,
+            contentDescription = "Select Suggestion Arrow",
+            tint = MaterialTheme.colorScheme.primary,
             modifier = Modifier.size(16.dp)
         )
     }

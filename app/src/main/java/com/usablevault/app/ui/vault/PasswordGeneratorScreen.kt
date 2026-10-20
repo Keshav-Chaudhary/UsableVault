@@ -1,9 +1,6 @@
 package com.usablevault.app.ui.vault
 
-import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -14,7 +11,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
@@ -26,12 +22,9 @@ import androidx.compose.material.icons.rounded.Refresh
 import androidx.compose.material.icons.rounded.Shield
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Slider
 import androidx.compose.material3.SliderDefaults
 import androidx.compose.material3.Surface
@@ -43,17 +36,17 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.usablevault.app.domain.model.PasswordStrength
-import com.usablevault.app.ui.theme.CyanAccent
-import com.usablevault.app.ui.theme.EmeraldPrimary
-import com.usablevault.app.ui.theme.SuccessGreen
+import com.usablevault.app.ui.components.BadgeStatus
+import com.usablevault.app.ui.components.UsableVaultBadge
+import com.usablevault.app.ui.components.UsableVaultButton
+import com.usablevault.app.ui.components.UsableVaultCard
+import com.usablevault.app.ui.components.UsableVaultOutlinedButton
 
 @Composable
 fun PasswordGeneratorScreen(
@@ -90,8 +83,8 @@ fun PasswordGeneratorScreen(
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Icon(
                         imageVector = Icons.Rounded.AutoAwesome,
-                        contentDescription = "Generator",
-                        tint = EmeraldPrimary,
+                        contentDescription = "Generator Wand Icon",
+                        tint = MaterialTheme.colorScheme.primary,
                         modifier = Modifier.size(26.dp)
                     )
                     Spacer(modifier = Modifier.width(10.dp))
@@ -106,7 +99,7 @@ fun PasswordGeneratorScreen(
                 IconButton(onClick = onClose) {
                     Icon(
                         imageVector = Icons.Rounded.Close,
-                        contentDescription = "Close",
+                        contentDescription = "Close Generator Screen",
                         tint = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
@@ -115,40 +108,19 @@ fun PasswordGeneratorScreen(
             Spacer(modifier = Modifier.height(12.dp))
 
             // Security Badge
-            Box(
-                modifier = Modifier
-                    .clip(RoundedCornerShape(20.dp))
-                    .background(EmeraldPrimary.copy(alpha = 0.15f))
-                    .border(1.dp, EmeraldPrimary.copy(alpha = 0.3f), RoundedCornerShape(20.dp))
-                    .padding(horizontal = 12.dp, vertical = 6.dp)
-            ) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Icon(
-                        imageVector = Icons.Rounded.Shield,
-                        contentDescription = null,
-                        tint = EmeraldPrimary,
-                        modifier = Modifier.size(14.dp)
-                    )
-                    Spacer(modifier = Modifier.width(6.dp))
-                    Text(
-                        text = "RANDOM PASSWORD GENERATOR",
-                        fontSize = 11.sp,
-                        fontWeight = FontWeight.Bold,
-                        color = EmeraldPrimary
-                    )
-                }
-            }
+            UsableVaultBadge(
+                text = "RANDOM PASSWORD GENERATOR",
+                status = BadgeStatus.INFO,
+                icon = Icons.Rounded.Shield,
+                iconContentDescription = "Random Generator Security Badge"
+            )
 
             Spacer(modifier = Modifier.height(20.dp))
 
             // Generated Password Display Card
-            Card(
+            UsableVaultCard(
                 modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(20.dp),
-                colors = CardDefaults.cardColors(
-                    containerColor = MaterialTheme.colorScheme.surface
-                ),
-                border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.3f))
+                containerColor = MaterialTheme.colorScheme.surface
             ) {
                 Column(
                     modifier = Modifier.padding(20.dp),
@@ -170,19 +142,10 @@ fun PasswordGeneratorScreen(
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         // Strength Rating Pill
-                        Box(
-                            modifier = Modifier
-                                .clip(RoundedCornerShape(12.dp))
-                                .background(SuccessGreen.copy(alpha = 0.2f))
-                                .padding(horizontal = 10.dp, vertical = 4.dp)
-                        ) {
-                            Text(
-                                text = strength.label.uppercase(),
-                                fontSize = 12.sp,
-                                fontWeight = FontWeight.Bold,
-                                color = SuccessGreen
-                            )
-                        }
+                        UsableVaultBadge(
+                            text = strength.label.uppercase(),
+                            status = if (strength == PasswordStrength.VERY_WEAK || strength == PasswordStrength.WEAK) BadgeStatus.WARNING else BadgeStatus.SUCCESS
+                        )
 
                         // Copy Button
                         Button(
@@ -197,7 +160,7 @@ fun PasswordGeneratorScreen(
                         ) {
                             Icon(
                                 imageVector = Icons.Rounded.ContentCopy,
-                                contentDescription = "Copy",
+                                contentDescription = "Copy Password to Clipboard",
                                 modifier = Modifier.size(16.dp)
                             )
                             Spacer(modifier = Modifier.width(6.dp))
@@ -210,12 +173,9 @@ fun PasswordGeneratorScreen(
             Spacer(modifier = Modifier.height(24.dp))
 
             // Password Length Section
-            Card(
+            UsableVaultCard(
                 modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(20.dp),
-                colors = CardDefaults.cardColors(
-                    containerColor = MaterialTheme.colorScheme.surface
-                )
+                containerColor = MaterialTheme.colorScheme.surface
             ) {
                 Column(modifier = Modifier.padding(16.dp)) {
                     Row(
@@ -232,9 +192,10 @@ fun PasswordGeneratorScreen(
 
                         Text(
                             text = "$length chars",
+                            fontFamily = FontFamily.Monospace,
                             style = MaterialTheme.typography.titleMedium,
                             fontWeight = FontWeight.Bold,
-                            color = EmeraldPrimary
+                            color = MaterialTheme.colorScheme.primary
                         )
                     }
 
@@ -246,8 +207,8 @@ fun PasswordGeneratorScreen(
                         valueRange = 8f..32f,
                         steps = 23,
                         colors = SliderDefaults.colors(
-                            thumbColor = EmeraldPrimary,
-                            activeTrackColor = EmeraldPrimary,
+                            thumbColor = MaterialTheme.colorScheme.primary,
+                            activeTrackColor = MaterialTheme.colorScheme.primary,
                             inactiveTrackColor = MaterialTheme.colorScheme.surfaceVariant
                         )
                     )
@@ -265,12 +226,9 @@ fun PasswordGeneratorScreen(
                 modifier = Modifier.padding(horizontal = 4.dp, vertical = 4.dp)
             )
 
-            Card(
+            UsableVaultCard(
                 modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(20.dp),
-                colors = CardDefaults.cardColors(
-                    containerColor = MaterialTheme.colorScheme.surface
-                )
+                containerColor = MaterialTheme.colorScheme.surface
             ) {
                 Column(modifier = Modifier.padding(vertical = 8.dp)) {
                     ParameterToggleRow(
@@ -303,12 +261,9 @@ fun PasswordGeneratorScreen(
             Spacer(modifier = Modifier.height(20.dp))
 
             // Security Note Card
-            Card(
+            UsableVaultCard(
                 modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(16.dp),
-                colors = CardDefaults.cardColors(
-                    containerColor = CyanAccent.copy(alpha = 0.1f)
-                )
+                containerColor = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.4f)
             ) {
                 Row(
                     modifier = Modifier.padding(16.dp),
@@ -316,8 +271,8 @@ fun PasswordGeneratorScreen(
                 ) {
                     Icon(
                         imageVector = Icons.Rounded.Lock,
-                        contentDescription = null,
-                        tint = CyanAccent,
+                        contentDescription = "Lock Shield Note Icon",
+                        tint = MaterialTheme.colorScheme.primary,
                         modifier = Modifier.size(20.dp)
                     )
                     Spacer(modifier = Modifier.width(12.dp))
@@ -337,23 +292,16 @@ fun PasswordGeneratorScreen(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(12.dp)
             ) {
-                OutlinedButton(
+                UsableVaultOutlinedButton(
+                    text = "Regenerate",
                     onClick = { viewModel.generatePassword() },
-                    modifier = Modifier
-                        .weight(1f)
-                        .height(52.dp),
-                    shape = RoundedCornerShape(16.dp)
-                ) {
-                    Icon(
-                        imageVector = Icons.Rounded.Refresh,
-                        contentDescription = null,
-                        modifier = Modifier.size(18.dp)
-                    )
-                    Spacer(modifier = Modifier.width(8.dp))
-                    Text(text = "Regenerate", fontWeight = FontWeight.SemiBold)
-                }
+                    icon = Icons.Rounded.Refresh,
+                    iconContentDescription = "Regenerate Password Icon",
+                    modifier = Modifier.weight(1f)
+                )
 
-                Button(
+                UsableVaultButton(
+                    text = if (onUsePassword != null) "Use Password" else "Copy Password",
                     onClick = {
                         if (onUsePassword != null) {
                             onUsePassword(password)
@@ -362,21 +310,8 @@ fun PasswordGeneratorScreen(
                         }
                         onClose()
                     },
-                    modifier = Modifier
-                        .weight(1f)
-                        .height(52.dp),
-                    shape = RoundedCornerShape(16.dp),
-                    colors = ButtonDefaults.buttonColors(
-                        containerColor = EmeraldPrimary,
-                        contentColor = Color.Black
-                    )
-                ) {
-                    Text(
-                        text = if (onUsePassword != null) "Use Password" else "Copy Password",
-                        fontWeight = FontWeight.Bold,
-                        fontSize = 15.sp
-                    )
-                }
+                    modifier = Modifier.weight(1f)
+                )
             }
         }
     }
@@ -414,8 +349,8 @@ private fun ParameterToggleRow(
             checked = checked,
             onCheckedChange = onCheckedChange,
             colors = SwitchDefaults.colors(
-                checkedThumbColor = Color.Black,
-                checkedTrackColor = EmeraldPrimary,
+                checkedThumbColor = MaterialTheme.colorScheme.onPrimary,
+                checkedTrackColor = MaterialTheme.colorScheme.primary,
                 uncheckedThumbColor = MaterialTheme.colorScheme.onSurfaceVariant,
                 uncheckedTrackColor = MaterialTheme.colorScheme.surfaceVariant
             )

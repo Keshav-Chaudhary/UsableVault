@@ -3,7 +3,6 @@ package com.usablevault.app.ui.vault
 import android.content.Intent
 import android.net.Uri
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -17,7 +16,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
@@ -25,21 +23,14 @@ import androidx.compose.material.icons.rounded.ContentCopy
 import androidx.compose.material.icons.rounded.Delete
 import androidx.compose.material.icons.rounded.Edit
 import androidx.compose.material.icons.rounded.Fingerprint
-import androidx.compose.material.icons.rounded.Language
 import androidx.compose.material.icons.rounded.Lock
 import androidx.compose.material.icons.rounded.OpenInNew
-import androidx.compose.material.icons.rounded.Person
 import androidx.compose.material.icons.rounded.Shield
 import androidx.compose.material.icons.rounded.Visibility
 import androidx.compose.material.icons.rounded.VisibilityOff
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
@@ -55,17 +46,18 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.usablevault.app.domain.model.PasswordStrength
 import com.usablevault.app.domain.model.VaultItem
-import com.usablevault.app.ui.theme.CyanAccent
-import com.usablevault.app.ui.theme.DangerRed
-import com.usablevault.app.ui.theme.EmeraldPrimary
-import com.usablevault.app.ui.theme.SuccessGreen
+import com.usablevault.app.ui.components.BadgeStatus
+import com.usablevault.app.ui.components.UsableVaultBadge
+import com.usablevault.app.ui.components.UsableVaultButton
+import com.usablevault.app.ui.components.UsableVaultCard
+import com.usablevault.app.ui.components.UsableVaultOutlinedButton
 
 @Composable
 fun CredentialDetailScreen(
@@ -112,7 +104,7 @@ fun CredentialDetailScreen(
                         IconButton(onClick = onBack) {
                             Icon(
                                 imageVector = Icons.AutoMirrored.Rounded.ArrowBack,
-                                contentDescription = "Back",
+                                contentDescription = "Back navigation arrow",
                                 tint = MaterialTheme.colorScheme.onBackground
                             )
                         }
@@ -130,14 +122,14 @@ fun CredentialDetailScreen(
                         modifier = Modifier
                             .size(36.dp)
                             .clip(CircleShape)
-                            .background(EmeraldPrimary.copy(alpha = 0.2f)),
+                            .background(MaterialTheme.colorScheme.primaryContainer),
                         contentAlignment = Alignment.Center
                     ) {
                         Text(
                             text = "AM",
                             fontSize = 12.sp,
                             fontWeight = FontWeight.Bold,
-                            color = EmeraldPrimary
+                            color = MaterialTheme.colorScheme.primary
                         )
                     }
                 }
@@ -177,13 +169,10 @@ fun CredentialDetailScreen(
                 Spacer(modifier = Modifier.height(24.dp))
 
                 // Password Strength Card
-                Card(
+                UsableVaultCard(
                     modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(20.dp),
-                    colors = CardDefaults.cardColors(
-                        containerColor = MaterialTheme.colorScheme.surface
-                    ),
-                    border = androidx.compose.foundation.BorderStroke(1.dp, EmeraldPrimary.copy(alpha = 0.3f))
+                    containerColor = MaterialTheme.colorScheme.surface,
+                    borderColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.3f)
                 ) {
                     Row(
                         modifier = Modifier.padding(18.dp),
@@ -195,13 +184,13 @@ fun CredentialDetailScreen(
                                 modifier = Modifier
                                     .size(44.dp)
                                     .clip(CircleShape)
-                                    .background(SuccessGreen.copy(alpha = 0.15f)),
+                                    .background(MaterialTheme.colorScheme.primaryContainer),
                                 contentAlignment = Alignment.Center
                             ) {
                                 Icon(
                                     imageVector = Icons.Rounded.Shield,
-                                    contentDescription = null,
-                                    tint = SuccessGreen,
+                                    contentDescription = "Shield Strength Icon",
+                                    tint = MaterialTheme.colorScheme.primary,
                                     modifier = Modifier.size(24.dp)
                                 )
                             }
@@ -215,19 +204,10 @@ fun CredentialDetailScreen(
                                         color = MaterialTheme.colorScheme.onSurfaceVariant
                                     )
                                     Spacer(modifier = Modifier.width(8.dp))
-                                    Box(
-                                        modifier = Modifier
-                                            .clip(RoundedCornerShape(8.dp))
-                                            .background(SuccessGreen.copy(alpha = 0.2f))
-                                            .padding(horizontal = 6.dp, vertical = 2.dp)
-                                    ) {
-                                        Text(
-                                            text = item.strengthRating.label,
-                                            fontSize = 10.sp,
-                                            fontWeight = FontWeight.Bold,
-                                            color = SuccessGreen
-                                        )
-                                    }
+                                    UsableVaultBadge(
+                                        text = item.strengthRating.label,
+                                        status = if (item.strengthRating == PasswordStrength.VERY_WEAK || item.strengthRating == PasswordStrength.WEAK) BadgeStatus.WARNING else BadgeStatus.SUCCESS
+                                    )
                                 }
                                 Spacer(modifier = Modifier.height(2.dp))
                                 Text(
@@ -238,13 +218,13 @@ fun CredentialDetailScreen(
                             }
                         }
 
-                        val isWeakItem = item.strengthRating == com.usablevault.app.domain.model.PasswordStrength.VERY_WEAK || item.strengthRating == com.usablevault.app.domain.model.PasswordStrength.WEAK
+                        val isWeakItem = item.strengthRating == PasswordStrength.VERY_WEAK || item.strengthRating == PasswordStrength.WEAK
                         if (isWeakItem) {
                             TextButton(onClick = onCheckWeakPassword) {
                                 Text(
                                     text = "Check",
                                     fontWeight = FontWeight.Bold,
-                                    color = EmeraldPrimary,
+                                    color = MaterialTheme.colorScheme.primary,
                                     fontSize = 13.sp
                                 )
                             }
@@ -256,10 +236,9 @@ fun CredentialDetailScreen(
 
                 // WEBSITE FIELD
                 if (item.domain.isNotEmpty()) {
-                    Card(
+                    UsableVaultCard(
                         modifier = Modifier.fillMaxWidth(),
-                        shape = RoundedCornerShape(16.dp),
-                        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
+                        containerColor = MaterialTheme.colorScheme.surface
                     ) {
                         Row(
                             modifier = Modifier
@@ -296,8 +275,8 @@ fun CredentialDetailScreen(
                             ) {
                                 Icon(
                                     imageVector = Icons.Rounded.OpenInNew,
-                                    contentDescription = "Open Web",
-                                    tint = EmeraldPrimary
+                                    contentDescription = "Open Web URL in browser",
+                                    tint = MaterialTheme.colorScheme.primary
                                 )
                             }
                         }
@@ -307,10 +286,9 @@ fun CredentialDetailScreen(
                 }
 
                 // USERNAME FIELD
-                Card(
+                UsableVaultCard(
                     modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(16.dp),
-                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
+                    containerColor = MaterialTheme.colorScheme.surface
                 ) {
                     Row(
                         modifier = Modifier
@@ -342,7 +320,7 @@ fun CredentialDetailScreen(
                         ) {
                             Icon(
                                 imageVector = Icons.Rounded.ContentCopy,
-                                contentDescription = "Copy Username",
+                                contentDescription = "Copy Username to Clipboard",
                                 tint = MaterialTheme.colorScheme.onSurfaceVariant
                             )
                         }
@@ -352,11 +330,9 @@ fun CredentialDetailScreen(
                 Spacer(modifier = Modifier.height(12.dp))
 
                 // PASSWORD FIELD
-                Card(
+                UsableVaultCard(
                     modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(20.dp),
-                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-                    border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.2f))
+                    containerColor = MaterialTheme.colorScheme.surface
                 ) {
                     Column(modifier = Modifier.padding(16.dp)) {
                         Row(
@@ -374,13 +350,14 @@ fun CredentialDetailScreen(
                             Row(verticalAlignment = Alignment.CenterVertically) {
                                 Icon(
                                     imageVector = Icons.Rounded.Lock,
-                                    contentDescription = null,
-                                    tint = EmeraldPrimary,
+                                    contentDescription = "Lock Icon",
+                                    tint = MaterialTheme.colorScheme.primary,
                                     modifier = Modifier.size(14.dp)
                                 )
                                 Spacer(modifier = Modifier.width(4.dp))
                                 Text(
                                     text = "${item.clearPassword.length} characters",
+                                    fontFamily = FontFamily.Monospace,
                                     fontSize = 12.sp,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
@@ -404,39 +381,23 @@ fun CredentialDetailScreen(
                             modifier = Modifier.fillMaxWidth(),
                             horizontalArrangement = Arrangement.spacedBy(10.dp)
                         ) {
-                            OutlinedButton(
+                            UsableVaultOutlinedButton(
+                                text = if (passwordVisible) "Hide" else "Show",
                                 onClick = { passwordVisible = !passwordVisible },
-                                modifier = Modifier.weight(1f),
-                                shape = RoundedCornerShape(12.dp)
-                            ) {
-                                Icon(
-                                    imageVector = if (passwordVisible) Icons.Rounded.VisibilityOff else Icons.Rounded.Visibility,
-                                    contentDescription = null,
-                                    modifier = Modifier.size(16.dp)
-                                )
-                                Spacer(modifier = Modifier.width(6.dp))
-                                Text(text = if (passwordVisible) "Hide" else "Show")
-                            }
+                                icon = if (passwordVisible) Icons.Rounded.VisibilityOff else Icons.Rounded.Visibility,
+                                iconContentDescription = if (passwordVisible) "Hide Password" else "Show Password",
+                                modifier = Modifier.weight(1f)
+                            )
 
-                            Button(
+                            UsableVaultButton(
+                                text = "Copy",
                                 onClick = {
                                     viewModel.copyPasswordToClipboard(context, item.title, item.clearPassword)
                                 },
-                                modifier = Modifier.weight(1f),
-                                shape = RoundedCornerShape(12.dp),
-                                colors = ButtonDefaults.buttonColors(
-                                    containerColor = EmeraldPrimary,
-                                    contentColor = Color.Black
-                                )
-                            ) {
-                                Icon(
-                                    imageVector = Icons.Rounded.ContentCopy,
-                                    contentDescription = null,
-                                    modifier = Modifier.size(16.dp)
-                                )
-                                Spacer(modifier = Modifier.width(6.dp))
-                                Text(text = "Copy", fontWeight = FontWeight.Bold)
-                            }
+                                icon = Icons.Rounded.ContentCopy,
+                                iconContentDescription = "Copy Password Icon",
+                                modifier = Modifier.weight(1f)
+                            )
                         }
                     }
                 }
@@ -444,11 +405,9 @@ fun CredentialDetailScreen(
                 // PREVIOUS PASSWORD FIELD
                 if (!item.previousPassword.isNullOrBlank()) {
                     Spacer(modifier = Modifier.height(12.dp))
-                    Card(
+                    UsableVaultCard(
                         modifier = Modifier.fillMaxWidth(),
-                        shape = RoundedCornerShape(20.dp),
-                        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-                        border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.2f))
+                        containerColor = MaterialTheme.colorScheme.surface
                     ) {
                         Column(modifier = Modifier.padding(16.dp)) {
                             Row(
@@ -466,13 +425,14 @@ fun CredentialDetailScreen(
                                 Row(verticalAlignment = Alignment.CenterVertically) {
                                     Icon(
                                         imageVector = Icons.Rounded.Lock,
-                                        contentDescription = null,
+                                        contentDescription = "Lock Icon",
                                         tint = MaterialTheme.colorScheme.onSurfaceVariant,
                                         modifier = Modifier.size(14.dp)
                                     )
                                     Spacer(modifier = Modifier.width(4.dp))
                                     Text(
                                         text = "${item.previousPassword.length} characters",
+                                        fontFamily = FontFamily.Monospace,
                                         fontSize = 12.sp,
                                         color = MaterialTheme.colorScheme.onSurfaceVariant
                                     )
@@ -495,39 +455,23 @@ fun CredentialDetailScreen(
                                 modifier = Modifier.fillMaxWidth(),
                                 horizontalArrangement = Arrangement.spacedBy(10.dp)
                             ) {
-                                OutlinedButton(
+                                UsableVaultOutlinedButton(
+                                    text = if (previousPasswordVisible) "Hide" else "Show",
                                     onClick = { previousPasswordVisible = !previousPasswordVisible },
-                                    modifier = Modifier.weight(1f),
-                                    shape = RoundedCornerShape(12.dp)
-                                ) {
-                                    Icon(
-                                        imageVector = if (previousPasswordVisible) Icons.Rounded.VisibilityOff else Icons.Rounded.Visibility,
-                                        contentDescription = null,
-                                        modifier = Modifier.size(16.dp)
-                                    )
-                                    Spacer(modifier = Modifier.width(6.dp))
-                                    Text(text = if (previousPasswordVisible) "Hide" else "Show")
-                                }
+                                    icon = if (previousPasswordVisible) Icons.Rounded.VisibilityOff else Icons.Rounded.Visibility,
+                                    iconContentDescription = if (previousPasswordVisible) "Hide Previous Password" else "Show Previous Password",
+                                    modifier = Modifier.weight(1f)
+                                )
 
-                                Button(
+                                UsableVaultButton(
+                                    text = "Copy",
                                     onClick = {
                                         viewModel.copyPasswordToClipboard(context, "${item.title} Previous Password", item.previousPassword)
                                     },
-                                    modifier = Modifier.weight(1f),
-                                    shape = RoundedCornerShape(12.dp),
-                                    colors = ButtonDefaults.buttonColors(
-                                        containerColor = EmeraldPrimary,
-                                        contentColor = Color.Black
-                                    )
-                                ) {
-                                    Icon(
-                                        imageVector = Icons.Rounded.ContentCopy,
-                                        contentDescription = null,
-                                        modifier = Modifier.size(16.dp)
-                                    )
-                                    Spacer(modifier = Modifier.width(6.dp))
-                                    Text(text = "Copy", fontWeight = FontWeight.Bold)
-                                }
+                                    icon = Icons.Rounded.ContentCopy,
+                                    iconContentDescription = "Copy Previous Password Icon",
+                                    modifier = Modifier.weight(1f)
+                                )
                             }
                         }
                     }
@@ -544,10 +488,9 @@ fun CredentialDetailScreen(
                     modifier = Modifier.padding(horizontal = 4.dp, vertical = 4.dp)
                 )
 
-                Card(
+                UsableVaultCard(
                     modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(20.dp),
-                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
+                    containerColor = MaterialTheme.colorScheme.surface
                 ) {
                     Column(modifier = Modifier.padding(16.dp)) {
                         // 2FA Method
@@ -559,8 +502,8 @@ fun CredentialDetailScreen(
                             Row(verticalAlignment = Alignment.CenterVertically) {
                                 Icon(
                                     imageVector = Icons.Rounded.Shield,
-                                    contentDescription = null,
-                                    tint = CyanAccent,
+                                    contentDescription = "2FA Shield Icon",
+                                    tint = MaterialTheme.colorScheme.secondary,
                                     modifier = Modifier.size(20.dp)
                                 )
                                 Spacer(modifier = Modifier.width(12.dp))
@@ -579,19 +522,10 @@ fun CredentialDetailScreen(
                                 }
                             }
 
-                            Box(
-                                modifier = Modifier
-                                    .clip(RoundedCornerShape(10.dp))
-                                    .background(CyanAccent.copy(alpha = 0.2f))
-                                    .padding(horizontal = 8.dp, vertical = 4.dp)
-                            ) {
-                                Text(
-                                    text = if (item.totpSecret != null) "TOTP" else "OFF",
-                                    fontSize = 10.sp,
-                                    fontWeight = FontWeight.Bold,
-                                    color = CyanAccent
-                                )
-                            }
+                            UsableVaultBadge(
+                                text = if (item.totpSecret != null) "TOTP" else "OFF",
+                                status = if (item.totpSecret != null) BadgeStatus.INFO else BadgeStatus.WARNING
+                            )
                         }
 
                         Spacer(modifier = Modifier.height(12.dp))
@@ -605,8 +539,8 @@ fun CredentialDetailScreen(
                             Row(verticalAlignment = Alignment.CenterVertically) {
                                 Icon(
                                     imageVector = Icons.Rounded.Fingerprint,
-                                    contentDescription = null,
-                                    tint = EmeraldPrimary,
+                                    contentDescription = "Passkey Fingerprint Icon",
+                                    tint = MaterialTheme.colorScheme.primary,
                                     modifier = Modifier.size(20.dp)
                                 )
                                 Spacer(modifier = Modifier.width(12.dp))
@@ -625,19 +559,10 @@ fun CredentialDetailScreen(
                                 }
                             }
 
-                            Box(
-                                modifier = Modifier
-                                    .clip(RoundedCornerShape(10.dp))
-                                    .background(EmeraldPrimary.copy(alpha = 0.2f))
-                                    .padding(horizontal = 8.dp, vertical = 4.dp)
-                            ) {
-                                Text(
-                                    text = "Passkey",
-                                    fontSize = 10.sp,
-                                    fontWeight = FontWeight.Bold,
-                                    color = EmeraldPrimary
-                                )
-                            }
+                            UsableVaultBadge(
+                                text = "Passkey",
+                                status = BadgeStatus.SUCCESS
+                            )
                         }
                     }
                 }
@@ -649,42 +574,21 @@ fun CredentialDetailScreen(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
-                    OutlinedButton(
+                    UsableVaultOutlinedButton(
+                        text = "Edit",
                         onClick = { onEdit(item) },
-                        modifier = Modifier
-                            .weight(1f)
-                            .height(50.dp),
-                        shape = RoundedCornerShape(16.dp)
-                    ) {
-                        Icon(
-                            imageVector = Icons.Rounded.Edit,
-                            contentDescription = null,
-                            modifier = Modifier.size(18.dp)
-                        )
-                        Spacer(modifier = Modifier.width(8.dp))
-                        Text(text = "Edit Credential", fontWeight = FontWeight.Bold)
-                    }
+                        icon = Icons.Rounded.Edit,
+                        iconContentDescription = "Edit Credential Icon",
+                        modifier = Modifier.weight(1f)
+                    )
 
-                    OutlinedButton(
+                    UsableVaultButton(
+                        text = "Delete",
                         onClick = { onDelete(item) },
-                        modifier = Modifier
-                            .weight(1f)
-                            .height(50.dp),
-                        shape = RoundedCornerShape(16.dp),
-                        colors = ButtonDefaults.outlinedButtonColors(
-                            contentColor = DangerRed
-                        ),
-                        border = androidx.compose.foundation.BorderStroke(1.dp, DangerRed.copy(alpha = 0.5f))
-                    ) {
-                        Icon(
-                            imageVector = Icons.Rounded.Delete,
-                            contentDescription = null,
-                            tint = DangerRed,
-                            modifier = Modifier.size(18.dp)
-                        )
-                        Spacer(modifier = Modifier.width(8.dp))
-                        Text(text = "Delete", fontWeight = FontWeight.Bold, color = DangerRed)
-                    }
+                        icon = Icons.Rounded.Delete,
+                        iconContentDescription = "Delete Credential Icon",
+                        modifier = Modifier.weight(1f)
+                    )
                 }
             }
         }

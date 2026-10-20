@@ -5,6 +5,7 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -30,14 +31,11 @@ import androidx.compose.material.icons.rounded.Visibility
 import androidx.compose.material.icons.rounded.VisibilityOff
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Surface
@@ -50,7 +48,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
@@ -59,7 +57,9 @@ import androidx.compose.ui.unit.sp
 import com.usablevault.app.domain.model.VaultCategory
 import com.usablevault.app.domain.model.VaultFolder
 import com.usablevault.app.domain.model.VaultItem
-import com.usablevault.app.ui.theme.EmeraldPrimary
+import com.usablevault.app.ui.components.UsableVaultButton
+import com.usablevault.app.ui.components.UsableVaultCard
+import com.usablevault.app.ui.components.UsableVaultOutlinedButton
 
 @Composable
 fun AddEditCredentialScreen(
@@ -105,7 +105,7 @@ fun AddEditCredentialScreen(
                 IconButton(onClick = onCancel) {
                     Icon(
                         imageVector = Icons.AutoMirrored.Rounded.ArrowBack,
-                        contentDescription = "Back",
+                        contentDescription = "Back navigation arrow",
                         tint = MaterialTheme.colorScheme.onBackground
                     )
                 }
@@ -121,16 +121,10 @@ fun AddEditCredentialScreen(
             Spacer(modifier = Modifier.height(16.dp))
 
             // Vault Entry Banner Card
-            Card(
+            UsableVaultCard(
                 modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(18.dp),
-                colors = CardDefaults.cardColors(
-                    containerColor = MaterialTheme.colorScheme.surface
-                ),
-                border = androidx.compose.foundation.BorderStroke(
-                    1.dp,
-                    EmeraldPrimary.copy(alpha = 0.3f)
-                )
+                containerColor = MaterialTheme.colorScheme.surface,
+                borderColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.3f)
             ) {
                 Row(
                     modifier = Modifier.padding(16.dp),
@@ -145,13 +139,13 @@ fun AddEditCredentialScreen(
                             modifier = Modifier
                                 .size(36.dp)
                                 .clip(RoundedCornerShape(10.dp))
-                                .background(EmeraldPrimary.copy(alpha = 0.15f)),
+                                .background(MaterialTheme.colorScheme.primaryContainer),
                             contentAlignment = Alignment.Center
                         ) {
                             Icon(
                                 imageVector = Icons.Rounded.Shield,
-                                contentDescription = null,
-                                tint = EmeraldPrimary,
+                                contentDescription = "Vault Entry Shield Icon",
+                                tint = MaterialTheme.colorScheme.primary,
                                 modifier = Modifier.size(20.dp)
                             )
                         }
@@ -174,15 +168,15 @@ fun AddEditCredentialScreen(
                     Box(
                         modifier = Modifier
                             .clip(RoundedCornerShape(12.dp))
-                            .background(EmeraldPrimary.copy(alpha = 0.2f))
-                            .border(1.dp, EmeraldPrimary.copy(alpha = 0.4f), RoundedCornerShape(12.dp))
+                            .background(MaterialTheme.colorScheme.primaryContainer)
+                            .border(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.4f), RoundedCornerShape(12.dp))
                             .padding(horizontal = 8.dp, vertical = 4.dp)
                     ) {
                         Text(
                             text = "ACTIVE",
                             fontSize = 10.sp,
                             fontWeight = FontWeight.Bold,
-                            color = EmeraldPrimary
+                            color = MaterialTheme.colorScheme.primary
                         )
                     }
                 }
@@ -205,7 +199,7 @@ fun AddEditCredentialScreen(
                 modifier = Modifier.fillMaxWidth(),
                 shape = RoundedCornerShape(14.dp),
                 colors = OutlinedTextFieldDefaults.colors(
-                    focusedBorderColor = EmeraldPrimary,
+                    focusedBorderColor = MaterialTheme.colorScheme.primary,
                     unfocusedBorderColor = MaterialTheme.colorScheme.outline.copy(alpha = 0.5f)
                 ),
                 singleLine = true
@@ -228,14 +222,14 @@ fun AddEditCredentialScreen(
                 leadingIcon = {
                     Icon(
                         imageVector = Icons.Rounded.Language,
-                        contentDescription = null,
+                        contentDescription = "Website Language Icon",
                         tint = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 },
                 modifier = Modifier.fillMaxWidth(),
                 shape = RoundedCornerShape(14.dp),
                 colors = OutlinedTextFieldDefaults.colors(
-                    focusedBorderColor = EmeraldPrimary,
+                    focusedBorderColor = MaterialTheme.colorScheme.primary,
                     unfocusedBorderColor = MaterialTheme.colorScheme.outline.copy(alpha = 0.5f)
                 ),
                 singleLine = true
@@ -258,14 +252,14 @@ fun AddEditCredentialScreen(
                 leadingIcon = {
                     Icon(
                         imageVector = Icons.Rounded.Person,
-                        contentDescription = null,
+                        contentDescription = "Username Person Icon",
                         tint = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 },
                 modifier = Modifier.fillMaxWidth(),
                 shape = RoundedCornerShape(14.dp),
                 colors = OutlinedTextFieldDefaults.colors(
-                    focusedBorderColor = EmeraldPrimary,
+                    focusedBorderColor = MaterialTheme.colorScheme.primary,
                     unfocusedBorderColor = MaterialTheme.colorScheme.outline.copy(alpha = 0.5f)
                 ),
                 singleLine = true
@@ -290,16 +284,16 @@ fun AddEditCredentialScreen(
                 Button(
                     onClick = onOpenGenerator,
                     colors = ButtonDefaults.buttonColors(
-                        containerColor = EmeraldPrimary.copy(alpha = 0.15f),
-                        contentColor = EmeraldPrimary
+                        containerColor = MaterialTheme.colorScheme.primaryContainer,
+                        contentColor = MaterialTheme.colorScheme.primary
                     ),
                     shape = RoundedCornerShape(12.dp),
-                    contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 10.dp, vertical = 4.dp),
+                    contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp),
                     modifier = Modifier.height(32.dp)
                 ) {
                     Icon(
                         imageVector = Icons.Rounded.AutoAwesome,
-                        contentDescription = null,
+                        contentDescription = "Generate Password Icon",
                         modifier = Modifier.size(14.dp)
                     )
                     Spacer(modifier = Modifier.width(4.dp))
@@ -313,10 +307,13 @@ fun AddEditCredentialScreen(
                 value = password,
                 onValueChange = { password = it },
                 placeholder = { Text("Enter or generate password") },
+                textStyle = MaterialTheme.typography.bodyLarge.copy(
+                    fontFamily = if (passwordVisible) FontFamily.Monospace else FontFamily.Default
+                ),
                 leadingIcon = {
                     Icon(
                         imageVector = Icons.Rounded.Lock,
-                        contentDescription = null,
+                        contentDescription = "Password Lock Icon",
                         tint = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 },
@@ -324,7 +321,7 @@ fun AddEditCredentialScreen(
                     IconButton(onClick = { passwordVisible = !passwordVisible }) {
                         Icon(
                             imageVector = if (passwordVisible) Icons.Rounded.VisibilityOff else Icons.Rounded.Visibility,
-                            contentDescription = "Toggle Visibility",
+                            contentDescription = if (passwordVisible) "Hide Password" else "Show Password",
                             tint = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                     }
@@ -333,7 +330,7 @@ fun AddEditCredentialScreen(
                 modifier = Modifier.fillMaxWidth(),
                 shape = RoundedCornerShape(14.dp),
                 colors = OutlinedTextFieldDefaults.colors(
-                    focusedBorderColor = EmeraldPrimary,
+                    focusedBorderColor = MaterialTheme.colorScheme.primary,
                     unfocusedBorderColor = MaterialTheme.colorScheme.outline.copy(alpha = 0.5f)
                 ),
                 singleLine = true
@@ -364,15 +361,15 @@ fun AddEditCredentialScreen(
                             {
                                 Icon(
                                     imageVector = Icons.Rounded.Folder,
-                                    contentDescription = null,
+                                    contentDescription = "Selected Folder Icon",
                                     modifier = Modifier.size(16.dp)
                                 )
                             }
                         } else null,
                         colors = FilterChipDefaults.filterChipColors(
-                            selectedContainerColor = EmeraldPrimary,
-                            selectedLabelColor = Color.Black,
-                            selectedLeadingIconColor = Color.Black
+                            selectedContainerColor = MaterialTheme.colorScheme.primary,
+                            selectedLabelColor = MaterialTheme.colorScheme.onPrimary,
+                            selectedLeadingIconColor = MaterialTheme.colorScheme.onPrimary
                         )
                     )
                 }
@@ -381,7 +378,8 @@ fun AddEditCredentialScreen(
             Spacer(modifier = Modifier.height(32.dp))
 
             // ACTION BUTTONS
-            Button(
+            UsableVaultButton(
+                text = if (itemToEdit == null) "Save Password" else "Update Credential",
                 onClick = {
                     onSave(
                         itemToEdit?.id,
@@ -394,43 +392,18 @@ fun AddEditCredentialScreen(
                         notes
                     )
                 },
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(52.dp),
-                shape = RoundedCornerShape(16.dp),
-                colors = ButtonDefaults.buttonColors(
-                    containerColor = EmeraldPrimary,
-                    contentColor = Color.Black
-                )
-            ) {
-                Icon(
-                    imageVector = Icons.Rounded.Lock,
-                    contentDescription = null,
-                    modifier = Modifier.size(18.dp)
-                )
-                Spacer(modifier = Modifier.width(8.dp))
-                Text(
-                    text = if (itemToEdit == null) "Save Password" else "Update Credential",
-                    fontWeight = FontWeight.Bold,
-                    fontSize = 16.sp
-                )
-            }
+                icon = Icons.Rounded.Lock,
+                iconContentDescription = "Save Lock Icon",
+                modifier = Modifier.fillMaxWidth()
+            )
 
             Spacer(modifier = Modifier.height(12.dp))
 
-            OutlinedButton(
+            UsableVaultOutlinedButton(
+                text = "Cancel",
                 onClick = onCancel,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(52.dp),
-                shape = RoundedCornerShape(16.dp)
-            ) {
-                Text(
-                    text = "Cancel",
-                    fontWeight = FontWeight.SemiBold,
-                    fontSize = 15.sp
-                )
-            }
+                modifier = Modifier.fillMaxWidth()
+            )
         }
     }
 }
