@@ -13,6 +13,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
 object ClipboardHelper {
+    var defaultClearDelayMs: Long = 30_000L
     private var autoClearJob: Job? = null
     private val scope = CoroutineScope(Dispatchers.Main)
 
@@ -20,7 +21,7 @@ object ClipboardHelper {
         context: Context,
         label: String,
         text: String,
-        clearDelayMs: Long = 30_000L,
+        clearDelayMs: Long = defaultClearDelayMs,
         isSensitive: Boolean = true,
         onCleared: (() -> Unit)? = null
     ) {

@@ -20,7 +20,7 @@ import kotlinx.coroutines.launch
 import java.security.SecureRandom
 import java.util.UUID
 
-class VaultViewModel(
+class VaultViewModel @JvmOverloads constructor(
     private val repository: VaultRepository = VaultRepositoryImpl.instance
 ) : ViewModel() {
 
@@ -61,6 +61,7 @@ class VaultViewModel(
                     item.title.lowercase().contains(q) ||
                     item.domain.lowercase().contains(q) ||
                     item.username.lowercase().contains(q) ||
+                    item.hostOrIp.lowercase().contains(q) ||
                     item.notes.lowercase().contains(q)
 
             matchesCategory && matchesFolder && matchesQuery
@@ -164,6 +165,18 @@ class VaultViewModel(
         _snackbarMessage.value = "Username copied to clipboard."
     }
 
+    fun copyIpToClipboard(context: Context, ip: String) {
+        if (ip.isEmpty()) return
+        ClipboardHelper.copyToClipboard(
+            context = context,
+            label = "IP Address",
+            text = ip,
+            clearDelayMs = 60_000L,
+            isSensitive = false
+        )
+        _snackbarMessage.value = "IP address copied to clipboard."
+    }
+
     fun clearSnackbar() {
         _snackbarMessage.value = null
     }
@@ -256,14 +269,19 @@ class VaultViewModel(
         domain: String,
         username: String,
         clearPassword: String,
-        category: VaultCategory,
-        folder: VaultFolder,
-        notes: String
+        category: VaultCategory = VaultCategory.LOGINS,
+        folder: VaultFolder = VaultFolder.PERSONAL,
+        notes: String = "",
+        credentialType: com.usablevault.app.domain.model.VaultCredentialType = com.usablevault.app.domain.model.VaultCredentialType.LOGIN,
+        hostOrIp: String = "",
+        port: Int? = null,
+        protocol: String? = null
     ) {
         val existingItem = id?.let { repository.getItemById(it) }
+        val defaultTitle = if (credentialType == com.usablevault.app.domain.model.VaultCredentialType.SERVER_VM) "New Server / VM" else "New Login"
         val itemToSave = if (existingItem != null) {
             existingItem.copy(
-                title = title.ifBlank { domain.ifBlank { "New Login" } },
+                title = title.ifBlank { domain.ifBlank { hostOrIp.ifBlank { defaultTitle } } },
                 domain = domain,
                 username = username,
                 clearPassword = clearPassword,
@@ -271,12 +289,16 @@ class VaultViewModel(
                 folder = folder,
                 notes = notes,
                 lastRotated = System.currentTimeMillis(),
-                strengthRating = PasswordStrength.evaluate(clearPassword)
+                strengthRating = PasswordStrength.evaluate(clearPassword),
+                credentialType = credentialType,
+                hostOrIp = hostOrIp,
+                port = port,
+                protocol = protocol
             )
         } else {
             VaultItem(
                 id = UUID.randomUUID().toString(),
-                title = title.ifBlank { domain.ifBlank { "New Login" } },
+                title = title.ifBlank { domain.ifBlank { hostOrIp.ifBlank { defaultTitle } } },
                 domain = domain,
                 username = username,
                 clearPassword = clearPassword,
@@ -284,7 +306,11 @@ class VaultViewModel(
                 folder = folder,
                 notes = notes,
                 lastRotated = System.currentTimeMillis(),
-                strengthRating = PasswordStrength.evaluate(clearPassword)
+                strengthRating = PasswordStrength.evaluate(clearPassword),
+                credentialType = credentialType,
+                hostOrIp = hostOrIp,
+                port = port,
+                protocol = protocol
             )
         }
 

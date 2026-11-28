@@ -13,6 +13,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.usablevault.app.domain.model.VaultItem
 import com.usablevault.app.ui.security.SecurityAuditScreen
 import com.usablevault.app.ui.security.SecurityOverviewScreen
 import com.usablevault.app.ui.security.SecuritySubScreen
@@ -28,6 +29,7 @@ fun VaultMainContainer(
 ) {
     var selectedTab by remember { mutableStateOf(VaultTab.VAULT) }
     var generatorForField by remember { mutableStateOf<((String) -> Unit)?>(null) }
+    var sshItem by remember { mutableStateOf<VaultItem?>(null) }
 
     val selectedItem by viewModel.selectedItem.collectAsState()
     val showAddEdit by viewModel.showAddEdit.collectAsState()
@@ -44,6 +46,14 @@ fun VaultMainContainer(
         modifier = Modifier.fillMaxSize()
     ) {
         when {
+            // 0. SSH Terminal Screen
+            sshItem != null -> {
+                SshTerminalScreen(
+                    item = sshItem!!,
+                    onBack = { sshItem = null }
+                )
+            }
+
             // 1. Password Generator Overlay Screen
             showPasswordGenerator -> {
                 PasswordGeneratorScreen(
@@ -60,8 +70,21 @@ fun VaultMainContainer(
             showAddEdit -> {
                 AddEditCredentialScreen(
                     itemToEdit = editingItem,
-                    onSave = { id, title, domain, username, clearPassword, category, folder, notes ->
-                        viewModel.saveCredential(id, title, domain, username, clearPassword, category, folder, notes)
+                    onSave = { id, title, domain, username, clearPassword, category, folder, notes, credentialType, hostOrIp, port, protocol ->
+                        viewModel.saveCredential(
+                            id = id,
+                            title = title,
+                            domain = domain,
+                            username = username,
+                            clearPassword = clearPassword,
+                            category = category,
+                            folder = folder,
+                            notes = notes,
+                            credentialType = credentialType,
+                            hostOrIp = hostOrIp,
+                            port = port,
+                            protocol = protocol
+                        )
                     },
                     onOpenGenerator = {
                         generatorForField = null
@@ -83,7 +106,8 @@ fun VaultMainContainer(
                         viewModel.selectItem(null)
                         selectedTab = VaultTab.SECURITY
                         securityViewModel.navigateToSubScreen(SecuritySubScreen.WEAK_PASSWORDS_DETAIL)
-                    }
+                    },
+                    onConnectSsh = { item -> sshItem = item }
                 )
             }
 
@@ -169,12 +193,14 @@ fun VaultMainContainer(
                             viewModel = securityViewModel,
                             selectedTab = selectedTab,
                             onTabSelected = {
+                                securityViewModel.navigateToSettingsMain()
                                 securityViewModel.navigateToAuditHome()
                                 selectedTab = it
                             },
                             onNavigateToSearch = {
                                 selectedTab = VaultTab.SEARCH
-                            }
+                            },
+                            onLockVault = onLockVault
                         )
                     }
                 }

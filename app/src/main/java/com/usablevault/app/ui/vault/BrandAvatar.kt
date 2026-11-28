@@ -5,6 +5,10 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Computer
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -32,24 +36,42 @@ fun BrandAvatar(
     modifier: Modifier = Modifier,
     size: Dp = 44.dp,
     fontSize: Int = 16,
-    isRoundedSquare: Boolean = false
+    isRoundedSquare: Boolean = false,
+    isServerVm: Boolean = false
 ) {
-    val (initials, bg) = getBrandDetails(title)
     val shape = if (isRoundedSquare) RoundedCornerShape(12.dp) else CircleShape
 
-    Box(
-        modifier = modifier
-            .size(size)
-            .clip(shape)
-            .background(bg),
-        contentAlignment = Alignment.Center
-    ) {
-        Text(
-            text = initials,
-            color = Color.White,
-            fontWeight = FontWeight.Bold,
-            fontSize = fontSize.sp
-        )
+    if (isServerVm) {
+        Box(
+            modifier = modifier
+                .size(size)
+                .clip(shape)
+                .background(MaterialTheme.colorScheme.primaryContainer),
+            contentAlignment = Alignment.Center
+        ) {
+            Icon(
+                imageVector = Icons.Rounded.Computer,
+                contentDescription = "Server VM Icon",
+                tint = MaterialTheme.colorScheme.primary,
+                modifier = Modifier.size((size.value * 0.55f).dp)
+            )
+        }
+    } else {
+        val (initials, bg) = getBrandDetails(title)
+        Box(
+            modifier = modifier
+                .size(size)
+                .clip(shape)
+                .background(bg),
+            contentAlignment = Alignment.Center
+        ) {
+            Text(
+                text = initials,
+                color = Color.White,
+                fontWeight = FontWeight.Bold,
+                fontSize = fontSize.sp
+            )
+        }
     }
 }
 

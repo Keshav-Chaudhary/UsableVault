@@ -1,14 +1,26 @@
 package com.usablevault.app.data
 
+import android.content.Context
+import com.usablevault.app.data.local.db.VaultDao
+import com.usablevault.app.data.local.db.VaultDatabase
+import com.usablevault.app.data.local.db.VaultDatabaseSession
+import com.usablevault.app.data.local.db.toDomain
+import com.usablevault.app.data.local.db.toEntity
 import com.usablevault.app.domain.model.PasswordStrength
 import com.usablevault.app.domain.model.SecurityAuditReport
 import com.usablevault.app.domain.model.VaultCategory
 import com.usablevault.app.domain.model.VaultFolder
 import com.usablevault.app.domain.model.VaultItem
 import com.usablevault.app.security.CryptoManager
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.launch
+import java.io.File
 import java.util.UUID
 
 interface VaultRepository {
@@ -32,6 +44,11 @@ class VaultRepositoryImpl : VaultRepository {
         val instance: VaultRepositoryImpl by lazy { VaultRepositoryImpl() }
     }
 
+    private val repositoryScope = CoroutineScope(Dispatchers.IO + SupervisorJob())
+    private var dbSession: VaultDatabaseSession? = null
+    val vaultDao: VaultDao? get() = dbSession?.vaultDao
+    private var dbJob: Job? = null
+
     private val _items = MutableStateFlow<List<VaultItem>>(emptyList())
     override val items: StateFlow<List<VaultItem>> = _items.asStateFlow()
 
@@ -42,10 +59,134 @@ class VaultRepositoryImpl : VaultRepository {
     override val auditReport: StateFlow<SecurityAuditReport> = _auditReport.asStateFlow()
 
     init {
-        seedSampleData()
+        _items.value = emptyList()
+        _auditReport.value = SecurityAuditReport.calculate(emptyList())
     }
 
-    private fun seedSampleData() {
+    fun initializeDatabase(context: Context, dekBytes: ByteArray) {
+        dbJob?.cancel()
+        dbSession?.close()
+        dbSession = null
+
+        val appContext = try { context.applicationContext ?: context } catch (_: Throwable) { context }
+
+        try {
+            val session = VaultDatabase.openSession(appContext, "usable_vault.db", dekBytes)
+            dbSession = session
+
+            dbJob = repositoryScope.launch(Dispatchers.IO) {
+                session.vaultDao.getAllItemsFlow().collect { entities ->
+                    val masterKey = try { CryptoManager.getOrCreateMasterKey() } catch (e: Exception) { null }
+                    val domainItems = entities.map { entity ->
+                        val domain = entity.toDomain()
+                        val clear = if (masterKey != null && entity.encryptedPassword.isNotEmpty()) {
+                            try { CryptoManager.decrypt(entity.encryptedPassword, masterKey) } catch (e: Exception) { "" }
+                        } else ""
+                        domain.copy(clearPassword = clear)
+                    }
+                    _items.value = domainItems
+                    _auditReport.value = SecurityAuditReport.calculate(domainItems)
+                }
+            }
+        } catch (_: Exception) {
+            // Handle unit test or mock environments where SQLCipher or Context fails
+        }
+    }
+
+    private fun updateItemsAndAudit(newList: List<VaultItem>) {
+        _items.value = newList
+        _auditReport.value = SecurityAuditReport.calculate(newList)
+    }
+
+    override fun unlockVault(masterPassword: String): Boolean {
+        _isUnlocked.value = true
+        return true
+    }
+
+    override fun lockVault() {
+        _isUnlocked.value = false
+        dbJob?.cancel()
+        dbJob = null
+        dbSession?.close()
+        dbSession = null
+        _items.value = emptyList()
+        _auditReport.value = SecurityAuditReport()
+    }
+
+    fun eraseVault(context: Context) {
+        lockVault()
+
+        val appContext = try { context.applicationContext ?: context } catch (_: Throwable) { context }
+        try {
+            appContext.deleteDatabase("usable_vault.db")
+
+            val dbFile = appContext.getDatabasePath("usable_vault.db")
+            if (dbFile != null) {
+                if (dbFile.exists()) dbFile.delete()
+                val walFile = File(dbFile.path + "-wal")
+                if (walFile.exists()) walFile.delete()
+                val shmFile = File(dbFile.path + "-shm")
+                if (shmFile.exists()) shmFile.delete()
+            }
+
+            appContext.getSharedPreferences("usable_vault_auth_prefs", Context.MODE_PRIVATE)
+                .edit().clear().apply()
+        } catch (_: Throwable) {
+        }
+    }
+
+    override fun getItemById(id: String): VaultItem? {
+        return _items.value.find { it.id == id }
+    }
+
+    override fun addItem(item: VaultItem) {
+        val masterKey = try { CryptoManager.getOrCreateMasterKey() } catch (e: Exception) { null }
+        val encryptedPass = if (masterKey != null && item.clearPassword.isNotEmpty()) {
+            try { CryptoManager.encrypt(item.clearPassword, masterKey) } catch (e: Exception) { "" }
+        } else item.encryptedPassword
+
+        val newItem = item.copy(
+            id = if (item.id.isBlank()) UUID.randomUUID().toString() else item.id,
+            encryptedPassword = encryptedPass,
+            strengthRating = PasswordStrength.evaluate(item.clearPassword)
+        )
+
+        val session = dbSession
+        if (session != null) {
+            repositoryScope.launch(Dispatchers.IO) {
+                session.vaultDao.insertItem(newItem.toEntity())
+            }
+        } else {
+            val updated = _items.value + newItem
+            updateItemsAndAudit(updated)
+        }
+    }
+
+    override fun updateItem(item: VaultItem) {
+        val masterKey = try { CryptoManager.getOrCreateMasterKey() } catch (e: Exception) { null }
+        val encryptedPass = if (masterKey != null && item.clearPassword.isNotEmpty()) {
+            try { CryptoManager.encrypt(item.clearPassword, masterKey) } catch (e: Exception) { "" }
+        } else item.encryptedPassword
+
+        val updatedItem = item.copy(
+            encryptedPassword = encryptedPass,
+            strengthRating = PasswordStrength.evaluate(item.clearPassword)
+        )
+
+        val session = dbSession
+        if (session != null) {
+            repositoryScope.launch(Dispatchers.IO) {
+                session.vaultDao.updateItem(updatedItem.toEntity())
+            }
+        } else {
+            val updated = _items.value.map {
+                if (it.id == updatedItem.id) updatedItem else it
+            }
+            updateItemsAndAudit(updated)
+        }
+    }
+
+    fun seedSampleData() {
         val masterKey = try {
             CryptoManager.getOrCreateMasterKey()
         } catch (e: Exception) {
@@ -92,169 +233,17 @@ class VaultRepositoryImpl : VaultRepository {
                 isFavorite = true,
                 totpSecret = "HXDMVJECGJ2E2MZR",
                 notes = "Work repositories & personal open source projects."
-            ),
-            VaultItem(
-                id = "3",
-                title = "Instagram",
-                domain = "instagram.com",
-                username = "alex_photos",
-                encryptedPassword = enc("password123"),
-                clearPassword = "password123",
-                category = VaultCategory.LOGINS,
-                folder = VaultFolder.SOCIAL,
-                strengthRating = PasswordStrength.evaluate("password123"),
-                lastRotated = System.currentTimeMillis() - (180L * 86400 * 1000),
-                isFavorite = false,
-                isReused = true,
-                notes = "Personal photography account."
-            ),
-            VaultItem(
-                id = "4",
-                title = "Netflix",
-                domain = "netflix.com",
-                username = "user.alex@gmail.com",
-                encryptedPassword = enc("password123"),
-                clearPassword = "password123",
-                category = VaultCategory.LOGINS,
-                folder = VaultFolder.PERSONAL,
-                strengthRating = PasswordStrength.evaluate("password123"),
-                lastRotated = System.currentTimeMillis() - (200L * 86400 * 1000),
-                isFavorite = false,
-                isReused = true,
-                notes = "Shared family streaming account."
-            ),
-            VaultItem(
-                id = "5",
-                title = "Amazon",
-                domain = "amazon.com",
-                username = "alex.shopping@gmail.com",
-                encryptedPassword = enc("qwerty2020"),
-                clearPassword = "qwerty2020",
-                category = VaultCategory.LOGINS,
-                folder = VaultFolder.PERSONAL,
-                strengthRating = PasswordStrength.evaluate("qwerty2020"),
-                lastRotated = System.currentTimeMillis() - (365L * 86400 * 1000),
-                isFavorite = false,
-                isExposedInBreach = true,
-                notes = "Prime membership account."
-            ),
-            VaultItem(
-                id = "6",
-                title = "Spotify",
-                domain = "spotify.com",
-                username = "alex_tunes",
-                encryptedPassword = enc("Music4Ever#2025"),
-                clearPassword = "Music4Ever#2025",
-                category = VaultCategory.LOGINS,
-                folder = VaultFolder.PERSONAL,
-                strengthRating = PasswordStrength.evaluate("Music4Ever#2025"),
-                lastRotated = System.currentTimeMillis() - (60L * 86400 * 1000),
-                isFavorite = false,
-                notes = "Music streaming premium family plan."
-            ),
-            VaultItem(
-                id = "7",
-                title = "Reddit",
-                domain = "reddit.com",
-                username = "u/android_enthusiast",
-                encryptedPassword = enc("redD1t_Password!"),
-                clearPassword = "redD1t_Password!",
-                category = VaultCategory.LOGINS,
-                folder = VaultFolder.SOCIAL,
-                strengthRating = PasswordStrength.evaluate("redD1t_Password!"),
-                lastRotated = System.currentTimeMillis() - (90L * 86400 * 1000),
-                isFavorite = false
-            ),
-            VaultItem(
-                id = "8",
-                title = "Chase Bank",
-                domain = "chase.com",
-                username = "Alex Morgan",
-                encryptedPassword = enc("ChaseSecure2026!"),
-                clearPassword = "ChaseSecure2026!",
-                category = VaultCategory.LOGINS,
-                folder = VaultFolder.PERSONAL,
-                isFavorite = true,
-                notes = "Primary bank account."
-            ),
-            VaultItem(
-                id = "9",
-                title = "Company Okta",
-                domain = "okta.mycompany.com",
-                username = "alex.m@company.com",
-                encryptedPassword = enc("OktaPasskey2026!"),
-                clearPassword = "OktaPasskey2026!",
-                category = VaultCategory.LOGINS,
-                folder = VaultFolder.WORK,
-                isFavorite = true,
-                notes = "Enterprise SSO portal."
-            ),
-            VaultItem(
-                id = "10",
-                title = "Ethereum Wallet",
-                domain = "ethereum.org",
-                username = "alex_eth",
-                encryptedPassword = enc("EthereumSeed2026!"),
-                clearPassword = "EthereumSeed2026!",
-                category = VaultCategory.LOGINS,
-                folder = VaultFolder.PERSONAL,
-                isFavorite = false,
-                notes = "Primary crypto wallet login."
             )
         )
 
-        updateItemsAndAudit(sampleList)
-    }
-
-    private fun updateItemsAndAudit(newList: List<VaultItem>) {
-        _items.value = newList
-        _auditReport.value = SecurityAuditReport.calculate(newList)
-    }
-
-    override fun unlockVault(masterPassword: String): Boolean {
-        _isUnlocked.value = true
-        return true
-    }
-
-    override fun lockVault() {
-        _isUnlocked.value = false
-    }
-
-    override fun getItemById(id: String): VaultItem? {
-        return _items.value.find { it.id == id }
-    }
-
-    override fun addItem(item: VaultItem) {
-        val masterKey = try { CryptoManager.getOrCreateMasterKey() } catch (e: Exception) { null }
-        val encryptedPass = if (masterKey != null && item.clearPassword.isNotEmpty()) {
-            try { CryptoManager.encrypt(item.clearPassword, masterKey) } catch (e: Exception) { "" }
-        } else item.encryptedPassword
-
-        val newItem = item.copy(
-            id = if (item.id.isBlank()) UUID.randomUUID().toString() else item.id,
-            encryptedPassword = encryptedPass,
-            strengthRating = PasswordStrength.evaluate(item.clearPassword)
-        )
-
-        val updated = _items.value + newItem
-        updateItemsAndAudit(updated)
-    }
-
-    override fun updateItem(item: VaultItem) {
-        val masterKey = try { CryptoManager.getOrCreateMasterKey() } catch (e: Exception) { null }
-        val encryptedPass = if (masterKey != null && item.clearPassword.isNotEmpty()) {
-            try { CryptoManager.encrypt(item.clearPassword, masterKey) } catch (e: Exception) { "" }
-        } else item.encryptedPassword
-
-        val updatedItem = item.copy(
-            encryptedPassword = encryptedPass,
-            strengthRating = PasswordStrength.evaluate(item.clearPassword)
-        )
-
-        val updated = _items.value.map {
-            if (it.id == updatedItem.id) updatedItem else it
+        val session = dbSession
+        if (session != null) {
+            repositoryScope.launch(Dispatchers.IO) {
+                session.vaultDao.insertAll(sampleList.map { it.toEntity() })
+            }
+        } else {
+            updateItemsAndAudit(sampleList)
         }
-        updateItemsAndAudit(updated)
     }
 
     fun resetToInitialState() {
@@ -262,15 +251,31 @@ class VaultRepositoryImpl : VaultRepository {
     }
 
     override fun deleteItem(id: String) {
-        val updated = _items.value.filterNot { it.id == id }
-        updateItemsAndAudit(updated)
+        val session = dbSession
+        if (session != null) {
+            repositoryScope.launch(Dispatchers.IO) {
+                session.vaultDao.deleteById(id)
+            }
+        } else {
+            val updated = _items.value.filterNot { it.id == id }
+            updateItemsAndAudit(updated)
+        }
     }
 
     override fun toggleFavorite(id: String) {
-        val updated = _items.value.map {
-            if (it.id == id) it.copy(isFavorite = !it.isFavorite) else it
+        val item = getItemById(id) ?: return
+        val updatedItem = item.copy(isFavorite = !item.isFavorite)
+        val session = dbSession
+        if (session != null) {
+            repositoryScope.launch(Dispatchers.IO) {
+                session.vaultDao.updateItem(updatedItem.toEntity())
+            }
+        } else {
+            val updated = _items.value.map {
+                if (it.id == id) updatedItem else it
+            }
+            updateItemsAndAudit(updated)
         }
-        updateItemsAndAudit(updated)
     }
 
     override fun searchAndFilter(query: String, category: VaultCategory, folder: VaultFolder?): List<VaultItem> {
@@ -287,6 +292,7 @@ class VaultRepositoryImpl : VaultRepository {
                     item.title.lowercase().contains(q) ||
                     item.domain.lowercase().contains(q) ||
                     item.username.lowercase().contains(q) ||
+                    item.hostOrIp.lowercase().contains(q) ||
                     item.notes.lowercase().contains(q)
 
             matchesCategory && matchesFolder && matchesQuery

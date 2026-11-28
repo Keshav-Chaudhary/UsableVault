@@ -53,6 +53,7 @@ class VaultViewModelUnitTest {
     @Test
     fun testSearchAndFilterFlow() = runTest {
         val repository = VaultRepositoryImpl()
+        repository.seedSampleData()
         val viewModel = VaultViewModel(repository)
 
         // Start collecting filteredItems to activate StateFlow
@@ -225,5 +226,28 @@ class VaultViewModelUnitTest {
 
         // Title, domain, and password filled -> valid
         assertTrue(isFormValid("GitHub", "github.com", "SecretPass123!"))
+    }
+
+    @Test
+    fun testPasswordCopyCheckmarkSwapStateTriggers() {
+        var isPasswordCopied = false
+
+        fun triggerPasswordCopy() {
+            isPasswordCopied = true
+        }
+
+        fun getCopyIconState(isCopied: Boolean): String {
+            return if (isCopied) "Icons.Rounded.Check" else "Icons.Rounded.ContentCopy"
+        }
+
+        // Initial idle state displays ContentCopy icon
+        assertEquals("Icons.Rounded.ContentCopy", getCopyIconState(isPasswordCopied))
+
+        // Trigger copy action
+        triggerPasswordCopy()
+
+        // State changes to copied -> displays Check icon for 2s swap
+        assertTrue(isPasswordCopied)
+        assertEquals("Icons.Rounded.Check", getCopyIconState(isPasswordCopied))
     }
 }

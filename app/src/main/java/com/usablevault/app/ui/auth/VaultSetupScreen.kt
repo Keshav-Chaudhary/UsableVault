@@ -290,7 +290,7 @@ fun VaultSetupScreen(
                     ) {
                         Icon(
                             imageVector = Icons.Rounded.Memory,
-                            contentDescription = "Memory Hardware Icon",
+                            contentDescription = "Security Icon",
                             tint = MaterialTheme.colorScheme.primary,
                             modifier = Modifier
                                 .size(20.dp)

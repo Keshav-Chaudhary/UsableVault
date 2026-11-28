@@ -58,6 +58,7 @@ class DomainAndSecurityUnitTest {
     @Test
     fun testVaultRepositoryOperations() {
         val repository = VaultRepositoryImpl()
+        repository.seedSampleData()
         val initialItems = repository.items.value
         assertTrue(initialItems.isNotEmpty())
 
@@ -92,5 +93,17 @@ class DomainAndSecurityUnitTest {
             val deleted = repository.getItemById(added.id)
             assertTrue(deleted == null)
         }
+    }
+
+    @Test
+    fun testVioletAuroraAppearanceModeResolution() {
+        val modeFromDisplayName = com.usablevault.app.ui.security.AppearanceMode.fromDisplayName("Violet Aurora")
+        assertEquals(com.usablevault.app.ui.security.AppearanceMode.VIOLET_AURORA, modeFromDisplayName)
+
+        val modeFromName = com.usablevault.app.ui.security.AppearanceMode.fromDisplayName("VIOLET_AURORA")
+        assertEquals(com.usablevault.app.ui.security.AppearanceMode.VIOLET_AURORA, modeFromName)
+
+        val modeFromPartial = com.usablevault.app.ui.security.AppearanceMode.fromDisplayName("Violet Theme")
+        assertEquals(com.usablevault.app.ui.security.AppearanceMode.VIOLET_AURORA, modeFromPartial)
     }
 }

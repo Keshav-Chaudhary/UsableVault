@@ -17,20 +17,74 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.security.SecureRandom
 
+enum class AppearanceMode(val displayName: String) {
+    SYSTEM("System Default"),
+    LIGHT("Light"),
+    DARK("Dark"),
+    OLED_MIDNIGHT("OLED Dark & Contrast - Midnight"),
+    VIOLET_AURORA("Violet Aurora");
+
+    companion object {
+        fun fromDisplayName(name: String): AppearanceMode {
+            return entries.firstOrNull {
+                it.displayName.equals(name, ignoreCase = true) ||
+                it.name.equals(name, ignoreCase = true) ||
+                (name.contains("OLED", ignoreCase = true) && it == OLED_MIDNIGHT) ||
+                (name.contains("Violet", ignoreCase = true) && it == VIOLET_AURORA)
+            } ?: OLED_MIDNIGHT
+        }
+    }
+}
+
 enum class SecuritySubScreen {
     AUDIT_HOME,
     WEAK_PASSWORDS_DETAIL,
     SECURITY_OVERVIEW
 }
 
-class SecurityViewModel(
-    private val repository: VaultRepository = VaultRepositoryImpl.instance
+enum class SettingsSubScreen {
+    MAIN,
+    PRIVACY_POLICY,
+    ABOUT
+}
+
+class SecurityViewModel @JvmOverloads constructor(
+    private val repository: VaultRepository = VaultRepositoryImpl.instance,
+    private var prefs: android.content.SharedPreferences? = null
 ) : ViewModel() {
+
+    private val _appearanceMode = MutableStateFlow(AppearanceMode.OLED_MIDNIGHT)
+    val appearanceMode: StateFlow<AppearanceMode> = _appearanceMode.asStateFlow()
+
+    private val _reduceMotion = MutableStateFlow(false)
+    val reduceMotion: StateFlow<Boolean> = _reduceMotion.asStateFlow()
+
+    init {
+        prefs?.getString("key_appearance_mode", null)?.let { savedMode ->
+            _appearanceMode.value = AppearanceMode.fromDisplayName(savedMode)
+        }
+        if (prefs?.contains("key_reduce_motion") == true) {
+            _reduceMotion.value = prefs!!.getBoolean("key_reduce_motion", false)
+        }
+    }
+
+    fun attachPreferences(preferences: android.content.SharedPreferences) {
+        this.prefs = preferences
+        preferences.getString("key_appearance_mode", null)?.let { savedMode ->
+            _appearanceMode.value = AppearanceMode.fromDisplayName(savedMode)
+        }
+        if (preferences.contains("key_reduce_motion")) {
+            _reduceMotion.value = preferences.getBoolean("key_reduce_motion", false)
+        }
+    }
 
     val auditReport: StateFlow<SecurityAuditReport> = repository.auditReport
 
     private val _currentSubScreen = MutableStateFlow(SecuritySubScreen.AUDIT_HOME)
     val currentSubScreen: StateFlow<SecuritySubScreen> = _currentSubScreen.asStateFlow()
+
+    private val _currentSettingsSubScreen = MutableStateFlow(SettingsSubScreen.MAIN)
+    val currentSettingsSubScreen: StateFlow<SettingsSubScreen> = _currentSettingsSubScreen.asStateFlow()
 
     private val _autoLockTimeout = MutableStateFlow(AutoLockTimeout.FIVE_MINUTES)
     val autoLockTimeout: StateFlow<AutoLockTimeout> = _autoLockTimeout.asStateFlow()
@@ -44,8 +98,11 @@ class SecurityViewModel(
     private val _notificationsEnabled = MutableStateFlow(true)
     val notificationsEnabled: StateFlow<Boolean> = _notificationsEnabled.asStateFlow()
 
-    private val _appearanceMode = MutableStateFlow("OLED Dark & Contrast - Midnight")
-    val appearanceMode: StateFlow<String> = _appearanceMode.asStateFlow()
+    private val _textScale = MutableStateFlow(1.0f)
+    val textScale: StateFlow<Float> = _textScale.asStateFlow()
+
+    private val _clipboardTimeoutSeconds = MutableStateFlow(30)
+    val clipboardTimeoutSeconds: StateFlow<Int> = _clipboardTimeoutSeconds.asStateFlow()
 
     private val _isReAnalyzing = MutableStateFlow(false)
     val isReAnalyzing: StateFlow<Boolean> = _isReAnalyzing.asStateFlow()
@@ -70,6 +127,36 @@ class SecurityViewModel(
         _currentSubScreen.value = SecuritySubScreen.AUDIT_HOME
     }
 
+    fun navigateToSettingsSubScreen(subScreen: SettingsSubScreen) {
+        _currentSettingsSubScreen.value = subScreen
+    }
+
+    fun navigateToSettingsMain() {
+        _currentSettingsSubScreen.value = SettingsSubScreen.MAIN
+    }
+
+    fun setTextScale(scale: Float) {
+        _textScale.value = scale
+        val label = when (scale) {
+            1.15f -> "Medium (1.15x)"
+            1.3f -> "Large (1.3x)"
+            else -> "Normal (1.0x)"
+        }
+        _snackbarMessage.value = "Text scale set to $label."
+    }
+
+    fun setReduceMotion(enabled: Boolean) {
+        _reduceMotion.value = enabled
+        prefs?.edit()?.putBoolean("key_reduce_motion", enabled)?.apply()
+        _snackbarMessage.value = if (enabled) "Reduce motion enabled." else "Reduce motion disabled."
+    }
+
+    fun setClipboardTimeout(seconds: Int) {
+        _clipboardTimeoutSeconds.value = seconds
+        com.usablevault.app.security.ClipboardHelper.defaultClearDelayMs = seconds * 1000L
+        _snackbarMessage.value = "Clipboard auto-clear timeout set to ${seconds}s."
+    }
+
     fun setAutoLockTimeout(timeout: AutoLockTimeout) {
         _autoLockTimeout.value = timeout
         _snackbarMessage.value = "Auto-lock timeout updated to ${timeout.displayName}."
@@ -90,8 +177,14 @@ class SecurityViewModel(
         _snackbarMessage.value = if (enabled) "Security notification pings enabled." else "Notifications muted."
     }
 
-    fun setAppearanceMode(mode: String) {
+    fun setAppearanceMode(mode: AppearanceMode) {
         _appearanceMode.value = mode
+        prefs?.edit()?.putString("key_appearance_mode", mode.name)?.apply()
+    }
+
+    fun setAppearanceMode(modeName: String) {
+        val mode = AppearanceMode.fromDisplayName(modeName)
+        setAppearanceMode(mode)
     }
 
     fun reAnalyzeVault() {

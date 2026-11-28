@@ -1,15 +1,20 @@
 package com.usablevault.app.ui.vault
 
+import android.content.res.Configuration
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
@@ -44,6 +49,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.usablevault.app.domain.model.PasswordStrength
@@ -52,6 +59,7 @@ import com.usablevault.app.ui.components.UsableVaultBadge
 import com.usablevault.app.ui.components.UsableVaultButton
 import com.usablevault.app.ui.components.UsableVaultCard
 import com.usablevault.app.ui.components.UsableVaultOutlinedButton
+import com.usablevault.app.ui.theme.UsableVaultTheme
 
 @Composable
 fun PasswordGeneratorScreen(
@@ -82,12 +90,18 @@ fun PasswordGeneratorScreen(
         modifier = Modifier.fillMaxSize(),
         color = MaterialTheme.colorScheme.background
     ) {
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(20.dp)
-                .verticalScroll(rememberScrollState())
+        Box(
+            modifier = Modifier.fillMaxSize(),
+            contentAlignment = Alignment.TopCenter
         ) {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .widthIn(max = 600.dp)
+                    .padding(20.dp)
+                    .verticalScroll(rememberScrollState())
+                    .imePadding()
+            ) {
             // Header
             Row(
                 modifier = Modifier.fillMaxWidth(),
@@ -331,6 +345,7 @@ fun PasswordGeneratorScreen(
         }
     }
 }
+}
 
 @Composable
 private fun ParameterToggleRow(
@@ -342,6 +357,7 @@ private fun ParameterToggleRow(
     Row(
         modifier = Modifier
             .fillMaxWidth()
+            .defaultMinSize(minHeight = 48.dp)
             .padding(horizontal = 16.dp, vertical = 10.dp),
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically
@@ -369,6 +385,19 @@ private fun ParameterToggleRow(
                 uncheckedThumbColor = MaterialTheme.colorScheme.onSurfaceVariant,
                 uncheckedTrackColor = MaterialTheme.colorScheme.surfaceVariant
             )
+        )
+    }
+}
+
+@Preview(name = "Phone", showBackground = true)
+@Preview(name = "Small Phone 320dp", widthDp = 320, heightDp = 640, showBackground = true)
+@Preview(name = "Dark Mode", uiMode = Configuration.UI_MODE_NIGHT_YES, showBackground = true)
+@Composable
+fun PasswordGeneratorScreenPreview() {
+    UsableVaultTheme {
+        PasswordGeneratorScreen(
+            viewModel = remember { VaultViewModel() },
+            onClose = {}
         )
     }
 }

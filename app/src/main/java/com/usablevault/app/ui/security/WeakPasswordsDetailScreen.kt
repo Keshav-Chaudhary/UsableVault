@@ -1,5 +1,6 @@
 package com.usablevault.app.ui.security
 
+import android.content.res.Configuration
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -10,9 +11,11 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -65,16 +68,9 @@ import com.usablevault.app.ui.components.UsableVaultBadge
 import com.usablevault.app.ui.components.UsableVaultButton
 import com.usablevault.app.ui.components.UsableVaultCard
 import com.usablevault.app.ui.components.UsableVaultOutlinedButton
-import com.usablevault.app.ui.theme.DangerRed
-import com.usablevault.app.ui.theme.DarkBackground
-import com.usablevault.app.ui.theme.DarkBorder
-import com.usablevault.app.ui.theme.DarkSurface
-import com.usablevault.app.ui.theme.EmeraldPrimary
-import com.usablevault.app.ui.theme.TextMutedDark
-import com.usablevault.app.ui.theme.TextPrimaryDark
-import com.usablevault.app.ui.theme.TextSecondaryDark
+import com.usablevault.app.ui.theme.DangerRedDark
 import com.usablevault.app.ui.theme.UsableVaultTheme
-import com.usablevault.app.ui.theme.WarningAmber
+import com.usablevault.app.ui.theme.WarningAmberDark
 import com.usablevault.app.ui.vault.BrandAvatar
 import kotlinx.coroutines.delay
 
@@ -135,7 +131,7 @@ fun WeakPasswordsDetailScreen(
                         style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.Bold,
                         letterSpacing = 1.sp,
-                        color = TextPrimaryDark
+                        color = MaterialTheme.colorScheme.onBackground
                     )
                 },
                 navigationIcon = {
@@ -143,28 +139,34 @@ fun WeakPasswordsDetailScreen(
                         Icon(
                             imageVector = Icons.AutoMirrored.Rounded.ArrowBack,
                             contentDescription = "Back navigation arrow",
-                            tint = TextPrimaryDark
+                            tint = MaterialTheme.colorScheme.onBackground
                         )
                     }
                 },
-                colors = TopAppBarDefaults.topAppBarColors(containerColor = DarkBackground)
+                colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.background)
             )
         },
         snackbarHost = { SnackbarHost(hostState = snackbarHostState) },
-        containerColor = DarkBackground
+        containerColor = MaterialTheme.colorScheme.background
     ) { innerPadding ->
-        Column(
+        Box(
             modifier = Modifier
-                .padding(innerPadding)
                 .fillMaxSize()
-                .verticalScroll(rememberScrollState())
-                .padding(horizontal = 16.dp, vertical = 12.dp)
+                .padding(innerPadding),
+            contentAlignment = Alignment.TopCenter
         ) {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .widthIn(max = 600.dp)
+                    .verticalScroll(rememberScrollState())
+                    .padding(horizontal = 16.dp, vertical = 12.dp)
+            ) {
             // Header Diagnostic Warning Card
             UsableVaultCard(
                 modifier = Modifier.fillMaxWidth(),
-                containerColor = DarkSurface,
-                borderColor = WarningAmber
+                containerColor = MaterialTheme.colorScheme.surface,
+                borderColor = WarningAmberDark
             ) {
                 Column(
                     modifier = Modifier
@@ -176,13 +178,13 @@ fun WeakPasswordsDetailScreen(
                             modifier = Modifier
                                 .size(40.dp)
                                 .clip(CircleShape)
-                                .background(Color(0xFF78350F)),
+                                .background(WarningAmberDark.copy(alpha = 0.2f)),
                             contentAlignment = Alignment.Center
                         ) {
                             Icon(
                                 imageVector = Icons.Rounded.Warning,
                                 contentDescription = "Warning Diagnostic Icon",
-                                tint = WarningAmber,
+                                tint = WarningAmberDark,
                                 modifier = Modifier.size(24.dp)
                             )
                         }
@@ -192,17 +194,19 @@ fun WeakPasswordsDetailScreen(
                                 text = "Weak Passwords",
                                 style = MaterialTheme.typography.titleMedium,
                                 fontWeight = FontWeight.Bold,
-                                color = TextPrimaryDark
+                                color = MaterialTheme.colorScheme.onSurface
                             )
                             Text(
                                 text = "$weakCount passwords that are too easy to guess requiring immediate attention",
                                 style = MaterialTheme.typography.bodySmall,
-                                color = TextSecondaryDark
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
                         }
                     }
 
                     Spacer(modifier = Modifier.height(14.dp))
+
+                    val score = auditReport.overallScore
 
                     Row(
                         modifier = Modifier.fillMaxWidth(),
@@ -217,24 +221,24 @@ fun WeakPasswordsDetailScreen(
                         )
 
                         Text(
-                            text = "${100 - (weakCount * 5)}% System Integrity",
+                            text = "$score% Vault Health Rating",
                             fontFamily = FontFamily.Monospace,
                             style = MaterialTheme.typography.labelSmall,
                             fontWeight = FontWeight.Bold,
-                            color = EmeraldPrimary
+                            color = MaterialTheme.colorScheme.primary
                         )
                     }
 
                     Spacer(modifier = Modifier.height(8.dp))
 
                     LinearProgressIndicator(
-                        progress = { (100 - (weakCount * 5)) / 100f },
+                        progress = { score / 100f },
                         modifier = Modifier
                             .fillMaxWidth()
                             .height(6.dp)
                             .clip(RoundedCornerShape(3.dp)),
-                        color = EmeraldPrimary,
-                        trackColor = DarkBackground,
+                        color = MaterialTheme.colorScheme.primary,
+                        trackColor = MaterialTheme.colorScheme.surfaceVariant,
                     )
                 }
             }
@@ -246,7 +250,7 @@ fun WeakPasswordsDetailScreen(
                 style = MaterialTheme.typography.labelSmall,
                 fontWeight = FontWeight.Bold,
                 letterSpacing = 1.sp,
-                color = TextMutedDark
+                color = MaterialTheme.colorScheme.onSurfaceVariant
             )
 
             Spacer(modifier = Modifier.height(10.dp))
@@ -263,6 +267,7 @@ fun WeakPasswordsDetailScreen(
             Spacer(modifier = Modifier.height(24.dp))
         }
     }
+}
 }
 
 @Composable
@@ -286,14 +291,18 @@ fun CandidatePasswordSheet(
 
     Dialog(onDismissRequest = onDismiss) {
         UsableVaultCard(
-            modifier = Modifier.fillMaxWidth(),
-            containerColor = DarkSurface,
-            borderColor = DarkBorder,
+            modifier = Modifier
+                .fillMaxWidth()
+                .widthIn(max = 600.dp),
+            containerColor = MaterialTheme.colorScheme.surface,
+            borderColor = MaterialTheme.colorScheme.outline,
             elevation = 8.dp
         ) {
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
+                    .verticalScroll(rememberScrollState())
+                    .imePadding()
                     .padding(24.dp)
             ) {
                 // Header Title
@@ -306,14 +315,14 @@ fun CandidatePasswordSheet(
                         text = "Upgrading ${item.title} credential",
                         style = MaterialTheme.typography.titleLarge,
                         fontWeight = FontWeight.Bold,
-                        color = TextPrimaryDark,
+                        color = MaterialTheme.colorScheme.onSurface,
                         modifier = Modifier.weight(1f)
                     )
                     IconButton(onClick = onDismiss) {
                         Icon(
                             imageVector = Icons.Rounded.Close,
                             contentDescription = "Close Candidate Password Sheet",
-                            tint = TextSecondaryDark
+                            tint = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                     }
                 }
@@ -323,8 +332,8 @@ fun CandidatePasswordSheet(
                 // Password Display Card
                 UsableVaultCard(
                     modifier = Modifier.fillMaxWidth(),
-                    containerColor = DarkBackground,
-                    borderColor = DarkBorder
+                    containerColor = MaterialTheme.colorScheme.background,
+                    borderColor = MaterialTheme.colorScheme.outline
                 ) {
                     Column(
                         modifier = Modifier
@@ -335,7 +344,7 @@ fun CandidatePasswordSheet(
                             text = "CANDIDATE PASSWORD",
                             style = MaterialTheme.typography.labelSmall,
                             fontWeight = FontWeight.Bold,
-                            color = TextMutedDark,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
                             letterSpacing = 1.sp
                         )
                         Spacer(modifier = Modifier.height(8.dp))
@@ -350,7 +359,7 @@ fun CandidatePasswordSheet(
                                     fontFamily = FontFamily.Monospace,
                                     fontWeight = FontWeight.SemiBold
                                 ),
-                                color = TextPrimaryDark,
+                                color = MaterialTheme.colorScheme.onSurface,
                                 modifier = Modifier.weight(1f)
                             )
                             Row {
@@ -358,7 +367,7 @@ fun CandidatePasswordSheet(
                                     Icon(
                                         imageVector = if (isPasswordVisible) Icons.Rounded.VisibilityOff else Icons.Rounded.Visibility,
                                         contentDescription = if (isPasswordVisible) "Hide Candidate Password" else "Show Candidate Password",
-                                        tint = TextSecondaryDark
+                                        tint = MaterialTheme.colorScheme.onSurfaceVariant
                                     )
                                 }
                                 IconButton(onClick = {
@@ -368,7 +377,7 @@ fun CandidatePasswordSheet(
                                     Icon(
                                         imageVector = Icons.Rounded.ContentCopy,
                                         contentDescription = "Copy Candidate Password",
-                                        tint = if (showCopiedFeedback) EmeraldPrimary else TextSecondaryDark
+                                        tint = if (showCopiedFeedback) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant
                                     )
                                 }
                             }
@@ -377,7 +386,7 @@ fun CandidatePasswordSheet(
                             Text(
                                 text = "Copied to clipboard!",
                                 style = MaterialTheme.typography.labelSmall,
-                                color = EmeraldPrimary,
+                                color = MaterialTheme.colorScheme.primary,
                                 fontWeight = FontWeight.Bold
                             )
                         }
@@ -389,8 +398,8 @@ fun CandidatePasswordSheet(
                 // Warning Card
                 UsableVaultCard(
                     modifier = Modifier.fillMaxWidth(),
-                    containerColor = Color(0xFF3B1E08),
-                    borderColor = WarningAmber
+                    containerColor = WarningAmberDark.copy(alpha = 0.15f),
+                    borderColor = WarningAmberDark
                 ) {
                     Row(
                         modifier = Modifier
@@ -401,7 +410,7 @@ fun CandidatePasswordSheet(
                         Icon(
                             imageVector = Icons.Rounded.Warning,
                             contentDescription = "Warning Update Note Icon",
-                            tint = WarningAmber,
+                            tint = WarningAmberDark,
                             modifier = Modifier.size(24.dp)
                         )
                         Spacer(modifier = Modifier.width(12.dp))
@@ -409,7 +418,7 @@ fun CandidatePasswordSheet(
                             text = "First, update your password on the website or app.",
                             style = MaterialTheme.typography.bodyMedium,
                             fontWeight = FontWeight.Medium,
-                            color = WarningAmber
+                            color = WarningAmberDark
                         )
                     }
                 }
@@ -456,8 +465,8 @@ private fun WeakItemCard(
 ) {
     UsableVaultCard(
         modifier = Modifier.fillMaxWidth(),
-        containerColor = DarkSurface,
-        borderColor = DarkBorder
+        containerColor = MaterialTheme.colorScheme.surface,
+        borderColor = MaterialTheme.colorScheme.outline
     ) {
         Column(
             modifier = Modifier
@@ -481,12 +490,12 @@ private fun WeakItemCard(
                             text = item.title,
                             style = MaterialTheme.typography.titleMedium,
                             fontWeight = FontWeight.Bold,
-                            color = TextPrimaryDark
+                            color = MaterialTheme.colorScheme.onSurface
                         )
                         Text(
                             text = item.username.ifBlank { item.domain },
                             style = MaterialTheme.typography.bodySmall,
-                            color = TextSecondaryDark
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                     }
                 }
@@ -506,15 +515,15 @@ private fun WeakItemCard(
                 modifier = Modifier
                     .fillMaxWidth()
                     .clip(RoundedCornerShape(12.dp))
-                    .background(DarkBackground)
-                    .border(1.dp, DarkBorder, RoundedCornerShape(12.dp))
+                    .background(MaterialTheme.colorScheme.surfaceVariant)
+                    .border(1.dp, MaterialTheme.colorScheme.outline, RoundedCornerShape(12.dp))
                     .padding(12.dp)
             ) {
-                DiagnosticItem(label = "PROBLEM", value = "Too easy to guess", color = DangerRed)
+                DiagnosticItem(label = "PROBLEM", value = "Too easy to guess", color = DangerRedDark)
                 Spacer(modifier = Modifier.height(6.dp))
-                DiagnosticItem(label = "WHY", value = "This password is too short or predictable, making it easy to guess.", color = TextSecondaryDark)
+                DiagnosticItem(label = "WHY", value = "This password is too short or predictable, making it easy to guess.", color = MaterialTheme.colorScheme.onSurfaceVariant)
                 Spacer(modifier = Modifier.height(6.dp))
-                DiagnosticItem(label = "ACTION", value = "Create new password", color = EmeraldPrimary)
+                DiagnosticItem(label = "ACTION", value = "Create new password", color = MaterialTheme.colorScheme.primary)
             }
 
             Spacer(modifier = Modifier.height(14.dp))
@@ -561,12 +570,14 @@ private fun DiagnosticItem(
         Text(
             text = value,
             style = MaterialTheme.typography.bodySmall,
-            color = TextPrimaryDark
+            color = MaterialTheme.colorScheme.onSurface
         )
     }
 }
 
-@Preview(showBackground = true)
+@Preview(name = "Phone", showBackground = true)
+@Preview(name = "Small Phone 320dp", widthDp = 320, heightDp = 640, showBackground = true)
+@Preview(name = "Dark Mode", uiMode = Configuration.UI_MODE_NIGHT_YES, showBackground = true)
 @Composable
 fun WeakPasswordsDetailScreenPreview() {
     UsableVaultTheme {

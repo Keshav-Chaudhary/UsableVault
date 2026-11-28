@@ -170,6 +170,7 @@ fun WelcomeScreen(
                         onClick = if (isSetupComplete) onSignIn else onGetStarted,
                         icon = Icons.AutoMirrored.Rounded.ArrowForward,
                         iconContentDescription = "Arrow Forward Icon",
+                        gradient = Brush.horizontalGradient(listOf(Color(0xFF1D4ED8), Color(0xFF7C3AED))),
                         modifier = Modifier.fillMaxWidth()
                     )
 

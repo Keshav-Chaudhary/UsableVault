@@ -1,5 +1,6 @@
 package com.usablevault.app.ui.security
 
+import android.content.res.Configuration
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.infiniteRepeatable
@@ -17,6 +18,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -60,20 +62,9 @@ import com.usablevault.app.ui.components.BadgeStatus
 import com.usablevault.app.ui.components.UsableVaultBadge
 import com.usablevault.app.ui.components.UsableVaultButton
 import com.usablevault.app.ui.components.UsableVaultCard
-import com.usablevault.app.ui.theme.CyanAccent
-import com.usablevault.app.ui.theme.DarkBackground
-import com.usablevault.app.ui.theme.DarkBorder
-import com.usablevault.app.ui.theme.DarkSurface
-import com.usablevault.app.ui.theme.EmeraldContainer
-import com.usablevault.app.ui.theme.EmeraldOnContainer
-import com.usablevault.app.ui.theme.EmeraldPrimary
-import com.usablevault.app.ui.theme.InfoBlue
-import com.usablevault.app.ui.theme.SuccessGreen
-import com.usablevault.app.ui.theme.TextMutedDark
-import com.usablevault.app.ui.theme.TextPrimaryDark
-import com.usablevault.app.ui.theme.TextSecondaryDark
+import com.usablevault.app.ui.theme.SuccessGreenDark
 import com.usablevault.app.ui.theme.UsableVaultTheme
-import com.usablevault.app.ui.theme.WarningAmber
+import com.usablevault.app.ui.theme.WarningAmberDark
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -112,7 +103,7 @@ fun SecurityOverviewScreen(
                         text = "Security Overview",
                         style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.Bold,
-                        color = TextPrimaryDark
+                        color = MaterialTheme.colorScheme.onBackground
                     )
                 },
                 navigationIcon = {
@@ -120,7 +111,7 @@ fun SecurityOverviewScreen(
                         Icon(
                             imageVector = Icons.AutoMirrored.Rounded.ArrowBack,
                             contentDescription = "Back navigation arrow",
-                            tint = TextPrimaryDark
+                            tint = MaterialTheme.colorScheme.onBackground
                         )
                     }
                 },
@@ -130,35 +121,41 @@ fun SecurityOverviewScreen(
                             .padding(end = 12.dp)
                             .size(36.dp)
                             .clip(CircleShape)
-                            .background(EmeraldContainer),
+                            .background(MaterialTheme.colorScheme.primaryContainer),
                         contentAlignment = Alignment.Center
                     ) {
                         Text(
                             text = "AD",
                             style = MaterialTheme.typography.labelMedium,
                             fontWeight = FontWeight.Bold,
-                            color = EmeraldOnContainer
+                            color = MaterialTheme.colorScheme.onPrimaryContainer
                         )
                     }
                 },
-                colors = TopAppBarDefaults.topAppBarColors(containerColor = DarkBackground)
+                colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.background)
             )
         },
         snackbarHost = { SnackbarHost(hostState = snackbarHostState) },
-        containerColor = DarkBackground
+        containerColor = MaterialTheme.colorScheme.background
     ) { innerPadding ->
-        Column(
+        Box(
             modifier = Modifier
-                .padding(innerPadding)
                 .fillMaxSize()
-                .verticalScroll(rememberScrollState())
-                .padding(horizontal = 16.dp, vertical = 12.dp)
+                .padding(innerPadding),
+            contentAlignment = Alignment.TopCenter
         ) {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .widthIn(max = 600.dp)
+                    .verticalScroll(rememberScrollState())
+                    .padding(horizontal = 16.dp, vertical = 12.dp)
+            ) {
             // Shield Header Card
             UsableVaultCard(
                 modifier = Modifier.fillMaxWidth(),
-                containerColor = DarkSurface,
-                borderColor = DarkBorder
+                containerColor = MaterialTheme.colorScheme.surface,
+                borderColor = MaterialTheme.colorScheme.outline
             ) {
                 Column(
                     modifier = Modifier
@@ -170,13 +167,13 @@ fun SecurityOverviewScreen(
                         modifier = Modifier
                             .size(64.dp)
                             .clip(CircleShape)
-                            .background(EmeraldContainer),
+                            .background(MaterialTheme.colorScheme.primaryContainer),
                         contentAlignment = Alignment.Center
                     ) {
                         Icon(
                             imageVector = Icons.Rounded.Shield,
                             contentDescription = "Protection Shield Header Graphic",
-                            tint = EmeraldPrimary,
+                            tint = MaterialTheme.colorScheme.primary,
                             modifier = Modifier.size(36.dp)
                         )
                     }
@@ -187,7 +184,7 @@ fun SecurityOverviewScreen(
                         text = if (auditReport.overallScore >= 80) "Good - PROTECTED" else "Attention Required",
                         style = MaterialTheme.typography.titleLarge,
                         fontWeight = FontWeight.Bold,
-                        color = if (auditReport.overallScore >= 80) SuccessGreen else WarningAmber
+                        color = if (auditReport.overallScore >= 80) SuccessGreenDark else WarningAmberDark
                     )
 
                     Spacer(modifier = Modifier.height(6.dp))
@@ -196,7 +193,7 @@ fun SecurityOverviewScreen(
                         text = "${auditReport.overallScore}% vault security score",
                         fontFamily = FontFamily.Monospace,
                         style = MaterialTheme.typography.bodyMedium,
-                        color = TextSecondaryDark
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
 
                     Spacer(modifier = Modifier.height(12.dp))
@@ -207,8 +204,8 @@ fun SecurityOverviewScreen(
                             .fillMaxWidth(0.8f)
                             .height(8.dp)
                             .clip(RoundedCornerShape(4.dp)),
-                        color = EmeraldPrimary,
-                        trackColor = DarkBackground,
+                        color = MaterialTheme.colorScheme.primary,
+                        trackColor = MaterialTheme.colorScheme.surfaceVariant,
                     )
 
                     Spacer(modifier = Modifier.height(16.dp))
@@ -229,7 +226,7 @@ fun SecurityOverviewScreen(
                 style = MaterialTheme.typography.labelSmall,
                 fontWeight = FontWeight.Bold,
                 letterSpacing = 1.sp,
-                color = TextMutedDark
+                color = MaterialTheme.colorScheme.onSurfaceVariant
             )
 
             Spacer(modifier = Modifier.height(10.dp))
@@ -246,7 +243,7 @@ fun SecurityOverviewScreen(
                         count = "${auditReport.strongCount}",
                         subtitle = "Strong passwords",
                         icon = Icons.Rounded.CheckCircle,
-                        tint = SuccessGreen,
+                        tint = SuccessGreenDark,
                         iconContentDescription = "Strong Checkmark Icon"
                     )
                     MetricCard(
@@ -255,7 +252,7 @@ fun SecurityOverviewScreen(
                         count = "${auditReport.weakCount}",
                         subtitle = "Needs upgrade",
                         icon = Icons.Rounded.Warning,
-                        tint = WarningAmber,
+                        tint = WarningAmberDark,
                         iconContentDescription = "Weak Warning Icon"
                     )
                 }
@@ -270,7 +267,7 @@ fun SecurityOverviewScreen(
                         count = "${auditReport.reusedCount}",
                         subtitle = if (auditReport.reusedCount == 0) "No duplicates" else "Duplicates found",
                         icon = Icons.Rounded.CopyAll,
-                        tint = CyanAccent,
+                        tint = MaterialTheme.colorScheme.secondary,
                         iconContentDescription = "Reused Copy Icon"
                     )
                     MetricCard(
@@ -279,7 +276,7 @@ fun SecurityOverviewScreen(
                         count = "—",
                         subtitle = "Not checked in this version",
                         icon = Icons.Rounded.Radar,
-                        tint = InfoBlue,
+                        tint = MaterialTheme.colorScheme.primary,
                         iconContentDescription = "Exposed Radar Icon"
                     )
                 }
@@ -293,7 +290,7 @@ fun SecurityOverviewScreen(
                 style = MaterialTheme.typography.labelSmall,
                 fontWeight = FontWeight.Bold,
                 letterSpacing = 1.sp,
-                color = TextMutedDark
+                color = MaterialTheme.colorScheme.onSurfaceVariant
             )
 
             Spacer(modifier = Modifier.height(10.dp))
@@ -331,6 +328,7 @@ fun SecurityOverviewScreen(
         }
     }
 }
+}
 
 @Composable
 private fun MetricCard(
@@ -344,8 +342,8 @@ private fun MetricCard(
 ) {
     UsableVaultCard(
         modifier = modifier,
-        containerColor = DarkSurface,
-        borderColor = DarkBorder
+        containerColor = MaterialTheme.colorScheme.surface,
+        borderColor = MaterialTheme.colorScheme.outline
     ) {
         Column(
             modifier = Modifier
@@ -360,7 +358,7 @@ private fun MetricCard(
                 Text(
                     text = title,
                     style = MaterialTheme.typography.labelMedium,
-                    color = TextSecondaryDark
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
                 Icon(
                     imageVector = icon,
@@ -377,7 +375,7 @@ private fun MetricCard(
                 fontFamily = FontFamily.Monospace,
                 style = MaterialTheme.typography.headlineSmall,
                 fontWeight = FontWeight.Bold,
-                color = TextPrimaryDark
+                color = MaterialTheme.colorScheme.onSurface
             )
 
             Spacer(modifier = Modifier.height(2.dp))
@@ -385,7 +383,7 @@ private fun MetricCard(
             Text(
                 text = subtitle,
                 style = MaterialTheme.typography.bodySmall,
-                color = TextMutedDark
+                color = MaterialTheme.colorScheme.onSurfaceVariant
             )
         }
     }
@@ -401,8 +399,8 @@ private fun RecommendationItem(
         modifier = Modifier
             .fillMaxWidth()
             .clickable { onClick() },
-        containerColor = DarkSurface,
-        borderColor = DarkBorder
+        containerColor = MaterialTheme.colorScheme.surface,
+        borderColor = MaterialTheme.colorScheme.outline
     ) {
         Row(
             modifier = Modifier
@@ -416,26 +414,28 @@ private fun RecommendationItem(
                     text = title,
                     style = MaterialTheme.typography.titleSmall,
                     fontWeight = FontWeight.Bold,
-                    color = TextPrimaryDark
+                    color = MaterialTheme.colorScheme.onSurface
                 )
                 Text(
                     text = subtitle,
                     style = MaterialTheme.typography.bodySmall,
-                    color = TextSecondaryDark
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
 
             Icon(
                 imageVector = Icons.Rounded.ChevronRight,
                 contentDescription = "Recommendation Chevron Arrow",
-                tint = EmeraldPrimary,
+                tint = MaterialTheme.colorScheme.primary,
                 modifier = Modifier.size(24.dp)
             )
         }
     }
 }
 
-@Preview(showBackground = true)
+@Preview(name = "Phone", showBackground = true)
+@Preview(name = "Small Phone 320dp", widthDp = 320, heightDp = 640, showBackground = true)
+@Preview(name = "Dark Mode", uiMode = Configuration.UI_MODE_NIGHT_YES, showBackground = true)
 @Composable
 fun SecurityOverviewScreenPreview() {
     UsableVaultTheme {

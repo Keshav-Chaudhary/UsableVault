@@ -4,6 +4,8 @@ import android.content.Context
 import androidx.room.Database
 import androidx.room.Room
 import androidx.room.RoomDatabase
+import androidx.room.migration.Migration
+import androidx.sqlite.db.SupportSQLiteDatabase
 import net.zetetic.database.sqlcipher.SupportOpenHelperFactory
 import java.io.File
 
@@ -15,12 +17,35 @@ enum class FileInspectionResult {
     READ_ERROR
 }
 
-@Database(entities = [VaultItemEntity::class], version = 1, exportSchema = false)
+@Database(entities = [VaultItemEntity::class, SshHostKeyEntity::class], version = 2, exportSchema = false)
 abstract class VaultDatabase : RoomDatabase() {
 
     abstract fun vaultDao(): VaultDao
 
     companion object {
+        val MIGRATION_1_2 = object : Migration(1, 2) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL(
+                    """
+                    CREATE TABLE IF NOT EXISTS `ssh_host_keys` (
+                        `id` TEXT NOT NULL,
+                        `vm_id` TEXT NOT NULL,
+                        `host` TEXT NOT NULL,
+                        `fingerprint_sha256` TEXT NOT NULL,
+                        `key_type` TEXT NOT NULL,
+                        `trusted_at` INTEGER NOT NULL,
+                        PRIMARY KEY(`id`)
+                    )
+                    """.trimIndent()
+                )
+                db.execSQL(
+                    """
+                    CREATE UNIQUE INDEX IF NOT EXISTS `index_ssh_host_keys_vm_id_host` ON `ssh_host_keys` (`vm_id`, `host`)
+                    """.trimIndent()
+                )
+            }
+        }
+
         fun initializeNativeLibrary() {
             try {
                 System.loadLibrary("sqlcipher")
@@ -40,6 +65,7 @@ abstract class VaultDatabase : RoomDatabase() {
             val factory = SupportOpenHelperFactory(workingKey)
             val builder = Room.databaseBuilder(context, VaultDatabase::class.java, dbName)
                 .openHelperFactory(factory)
+                .addMigrations(MIGRATION_1_2)
                 .allowMainThreadQueries()
             configureBuilder?.invoke(builder)
             val db = builder.build()

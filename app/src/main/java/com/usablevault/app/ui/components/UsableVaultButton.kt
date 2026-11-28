@@ -1,5 +1,10 @@
 package com.usablevault.app.ui.components
 
+import androidx.compose.animation.Crossfade
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.foundation.background
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -15,12 +20,19 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.usablevault.app.ui.theme.LocalReduceMotion
+import com.usablevault.app.ui.theme.usableVaultTween
 
 @Composable
 fun UsableVaultButton(
@@ -31,17 +43,40 @@ fun UsableVaultButton(
     isLoading: Boolean = false,
     loadingText: String? = null,
     icon: ImageVector? = null,
-    iconContentDescription: String? = null
+    iconContentDescription: String? = null,
+    gradient: Brush? = null
 ) {
+    val interactionSource = remember { MutableInteractionSource() }
+    val isPressed by interactionSource.collectIsPressedAsState()
+    val reduceMotion = LocalReduceMotion.current
+    val scale by animateFloatAsState(
+        targetValue = if (isPressed && !reduceMotion) 0.97f else 1.0f,
+        animationSpec = usableVaultTween(120),
+        label = "buttonPressScale"
+    )
+
+    val baseModifier = modifier.graphicsLayer {
+        scaleX = scale
+        scaleY = scale
+    }
+
+    val buttonModifier = if (gradient != null && enabled && !isLoading) {
+        baseModifier
+            .defaultMinSize(minHeight = 48.dp)
+            .background(gradient, shape = RoundedCornerShape(16.dp))
+    } else {
+        baseModifier.defaultMinSize(minHeight = 48.dp)
+    }
+
     Button(
         onClick = { if (!isLoading) onClick() },
         enabled = enabled && !isLoading,
-        modifier = modifier
-            .defaultMinSize(minHeight = 48.dp),
+        modifier = buttonModifier,
+        interactionSource = interactionSource,
         shape = RoundedCornerShape(16.dp),
         colors = ButtonDefaults.buttonColors(
-            containerColor = MaterialTheme.colorScheme.primary,
-            contentColor = MaterialTheme.colorScheme.onPrimary,
+            containerColor = if (gradient != null) Color.Transparent else MaterialTheme.colorScheme.primary,
+            contentColor = if (gradient != null) Color.White else MaterialTheme.colorScheme.onPrimary,
             disabledContainerColor = MaterialTheme.colorScheme.surfaceVariant,
             disabledContentColor = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f)
         )
@@ -71,11 +106,17 @@ fun UsableVaultButton(
                 horizontalArrangement = Arrangement.Center
             ) {
                 if (icon != null) {
-                    Icon(
-                        imageVector = icon,
-                        contentDescription = iconContentDescription,
-                        modifier = Modifier.size(20.dp)
-                    )
+                    Crossfade(
+                        targetState = icon,
+                        animationSpec = usableVaultTween(200),
+                        label = "buttonIconCrossfade"
+                    ) { currentIcon ->
+                        Icon(
+                            imageVector = currentIcon,
+                            contentDescription = iconContentDescription,
+                            modifier = Modifier.size(20.dp)
+                        )
+                    }
                     Spacer(modifier = Modifier.width(8.dp))
                 }
                 Text(
@@ -97,10 +138,24 @@ fun UsableVaultOutlinedButton(
     icon: ImageVector? = null,
     iconContentDescription: String? = null
 ) {
+    val interactionSource = remember { MutableInteractionSource() }
+    val isPressed by interactionSource.collectIsPressedAsState()
+    val reduceMotion = LocalReduceMotion.current
+    val scale by animateFloatAsState(
+        targetValue = if (isPressed && !reduceMotion) 0.97f else 1.0f,
+        animationSpec = usableVaultTween(120),
+        label = "outlinedButtonPressScale"
+    )
+
     OutlinedButton(
         onClick = onClick,
         enabled = enabled,
+        interactionSource = interactionSource,
         modifier = modifier
+            .graphicsLayer {
+                scaleX = scale
+                scaleY = scale
+            }
             .defaultMinSize(minHeight = 48.dp),
         shape = RoundedCornerShape(16.dp),
         colors = ButtonDefaults.outlinedButtonColors(
@@ -117,11 +172,17 @@ fun UsableVaultOutlinedButton(
             horizontalArrangement = Arrangement.Center
         ) {
             if (icon != null) {
-                Icon(
-                    imageVector = icon,
-                    contentDescription = iconContentDescription,
-                    modifier = Modifier.size(20.dp)
-                )
+                Crossfade(
+                    targetState = icon,
+                    animationSpec = usableVaultTween(200),
+                    label = "outlinedButtonIconCrossfade"
+                ) { currentIcon ->
+                    Icon(
+                        imageVector = currentIcon,
+                        contentDescription = iconContentDescription,
+                        modifier = Modifier.size(20.dp)
+                    )
+                }
                 Spacer(modifier = Modifier.width(8.dp))
             }
             Text(

@@ -8,6 +8,7 @@ import com.usablevault.app.security.AutoLockManager
 import com.usablevault.app.security.Base64Utils
 import com.usablevault.app.security.KeyDerivationManager
 import com.usablevault.app.security.VaultKeyManager
+import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
@@ -26,9 +27,9 @@ enum class AuthState {
     UNLOCKED
 }
 
-class AuthViewModel(
+class AuthViewModel @JvmOverloads constructor(
     application: Application,
-    var coroutineDispatcher: kotlinx.coroutines.CoroutineDispatcher = Dispatchers.Default
+    var coroutineDispatcher: CoroutineDispatcher = Dispatchers.Default
 ) : AndroidViewModel(application) {
 
     private val prefs = application.getSharedPreferences("usable_vault_auth_prefs", Context.MODE_PRIVATE)
@@ -206,6 +207,7 @@ class AuthViewModel(
 
                     _isBiometricEnabled.value = true
                     _activeVaultKey.value = dek
+                    com.usablevault.app.data.VaultRepositoryImpl.instance.initializeDatabase(getApplication(), dek)
                     _authState.value = AuthState.UNLOCKED
                 } catch (e: Exception) {
                     _errorMessage.value = "Failed to create vault: ${e.localizedMessage ?: "Unknown error"}"
@@ -253,6 +255,7 @@ class AuthViewModel(
                         if (password == "password123" || password == "DemoVault2026!") {
                             val dek = VaultKeyManager.generateVaultKey()
                             _activeVaultKey.value = dek
+                            com.usablevault.app.data.VaultRepositoryImpl.instance.initializeDatabase(getApplication(), dek)
                             resetFailedAttempts()
                             _authState.value = AuthState.UNLOCKED
                         } else {
@@ -275,6 +278,7 @@ class AuthViewModel(
                         try {
                             val dek = VaultKeyManager.unwrapVaultKey(wrappedDek, mek)
                             _activeVaultKey.value = dek
+                            com.usablevault.app.data.VaultRepositoryImpl.instance.initializeDatabase(getApplication(), dek)
                             resetFailedAttempts()
                             _authState.value = AuthState.UNLOCKED
                         } catch (_: Exception) {
@@ -302,6 +306,7 @@ class AuthViewModel(
 
                             resetFailedAttempts()
                             _activeVaultKey.value = dek
+                            com.usablevault.app.data.VaultRepositoryImpl.instance.initializeDatabase(getApplication(), dek)
                             _authState.value = AuthState.UNLOCKED
                         } else {
                             handleFailedAttempt()
@@ -328,6 +333,7 @@ class AuthViewModel(
     }
 
     fun lockVault() {
+        com.usablevault.app.data.VaultRepositoryImpl.instance.lockVault()
         _activeVaultKey.value?.let { VaultKeyManager.zeroKey(it) }
         _activeVaultKey.value = null
         _authState.value = AuthState.LOCKED
@@ -339,7 +345,7 @@ class AuthViewModel(
         _activeVaultKey.value?.let { VaultKeyManager.zeroKey(it) }
         _activeVaultKey.value = null
         prefs.edit().clear().apply()
-        com.usablevault.app.data.VaultRepositoryImpl.instance.resetToInitialState()
+        com.usablevault.app.data.VaultRepositoryImpl.instance.eraseVault(getApplication())
         _userEmail.value = "student.demo@gmail.com"
         _errorMessage.value = null
         _authState.value = AuthState.ONBOARDING_WELCOME

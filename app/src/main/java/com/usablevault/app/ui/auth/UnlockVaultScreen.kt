@@ -1,6 +1,10 @@
 package com.usablevault.app.ui.auth
 
+import android.content.res.Configuration
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -9,10 +13,12 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.systemBarsPadding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -79,19 +85,45 @@ fun UnlockVaultScreen(
     var isPasswordVisible by remember { mutableStateOf(false) }
     var showResetDialog by remember { mutableStateOf(false) }
 
+    val reduceMotion = com.usablevault.app.ui.theme.LocalReduceMotion.current
+    val shakeOffset = remember { Animatable(0f) }
+    val isWrongPasswordError = errorMessage?.contains("Incorrect", ignoreCase = true) == true ||
+            errorMessage?.contains("wrong", ignoreCase = true) == true
+
+    androidx.compose.runtime.LaunchedEffect(errorMessage) {
+        if (isWrongPasswordError && !reduceMotion) {
+            shakeOffset.snapTo(0f)
+            shakeOffset.animateTo(-16f, tween(50))
+            shakeOffset.animateTo(16f, tween(50))
+            shakeOffset.animateTo(-12f, tween(50))
+            shakeOffset.animateTo(12f, tween(50))
+            shakeOffset.animateTo(-6f, tween(50))
+            shakeOffset.animateTo(6f, tween(50))
+            shakeOffset.animateTo(0f, tween(50))
+        } else {
+            shakeOffset.snapTo(0f)
+        }
+    }
+
     Surface(
         modifier = modifier.fillMaxSize(),
         color = MaterialTheme.colorScheme.background
     ) {
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .systemBarsPadding()
-                .padding(24.dp)
-                .verticalScroll(rememberScrollState()),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.SpaceBetween
+        Box(
+            modifier = Modifier.fillMaxSize(),
+            contentAlignment = Alignment.TopCenter
         ) {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .widthIn(max = 600.dp)
+                    .systemBarsPadding()
+                    .padding(24.dp)
+                    .verticalScroll(rememberScrollState())
+                    .imePadding(),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.SpaceBetween
+            ) {
             Column(
                 horizontalAlignment = Alignment.CenterHorizontally,
                 modifier = Modifier.fillMaxWidth()
@@ -197,7 +229,11 @@ fun UnlockVaultScreen(
                 OutlinedTextField(
                     value = password,
                     onValueChange = { password = it },
-                    modifier = Modifier.fillMaxWidth(),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .graphicsLayer {
+                            translationX = shakeOffset.value
+                        },
                     shape = RoundedCornerShape(16.dp),
                     textStyle = MaterialTheme.typography.bodyLarge.copy(
                         fontFamily = if (isPasswordVisible) FontFamily.Monospace else FontFamily.Default
@@ -342,6 +378,7 @@ fun UnlockVaultScreen(
                 }
             }
         }
+    }
 
         if (showResetDialog) {
             ResetVaultDialog(
@@ -431,7 +468,9 @@ fun ResetVaultDialog(
     )
 }
 
-@Preview(showBackground = true)
+@Preview(name = "Phone", showBackground = true)
+@Preview(name = "Small Phone 320dp", widthDp = 320, heightDp = 640, showBackground = true)
+@Preview(name = "Dark Mode", uiMode = Configuration.UI_MODE_NIGHT_YES, showBackground = true)
 @Composable
 fun UnlockVaultScreenPreview() {
     UsableVaultTheme {

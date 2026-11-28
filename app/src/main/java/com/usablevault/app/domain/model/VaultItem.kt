@@ -20,5 +20,9 @@ data class VaultItem(
     val totpSecret: String? = null,
     val previousPassword: String? = null,
     val isExposedInBreach: Boolean = false,
-    val isReused: Boolean = false
+    val isReused: Boolean = false,
+    val credentialType: VaultCredentialType = VaultCredentialType.LOGIN,
+    val hostOrIp: String = "",
+    val port: Int? = null,
+    val protocol: String? = null
 )

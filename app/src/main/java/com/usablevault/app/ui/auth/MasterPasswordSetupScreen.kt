@@ -1,18 +1,23 @@
 package com.usablevault.app.ui.auth
 
+import android.content.res.Configuration
 import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.systemBarsPadding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -92,6 +97,12 @@ fun MasterPasswordSetupScreen(
         PasswordStrength.STRONG -> 0.85f
         PasswordStrength.VERY_STRONG -> 1.0f
     }
+    val targetProgress = if (password.isEmpty()) 0.05f else strengthProgress
+    val animatedStrengthProgress by animateFloatAsState(
+        targetValue = targetProgress,
+        animationSpec = com.usablevault.app.ui.theme.usableVaultTween(250),
+        label = "StrengthProgress"
+    )
 
     val strengthColor = when (strength) {
         PasswordStrength.VERY_WEAK -> DangerRedDark
@@ -107,14 +118,20 @@ fun MasterPasswordSetupScreen(
         modifier = modifier.fillMaxSize(),
         color = MaterialTheme.colorScheme.background
     ) {
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .systemBarsPadding()
-                .padding(horizontal = 24.dp)
-                .verticalScroll(rememberScrollState()),
-            verticalArrangement = Arrangement.SpaceBetween
+        Box(
+            modifier = Modifier.fillMaxSize(),
+            contentAlignment = Alignment.TopCenter
         ) {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .widthIn(max = 600.dp)
+                    .systemBarsPadding()
+                    .padding(horizontal = 24.dp)
+                    .verticalScroll(rememberScrollState())
+                    .imePadding(),
+                verticalArrangement = Arrangement.SpaceBetween
+            ) {
             Column {
                 // Top Navigation Bar
                 Row(
@@ -340,7 +357,7 @@ fun MasterPasswordSetupScreen(
 
                         // Strength Progress Bar
                         LinearProgressIndicator(
-                            progress = { if (password.isEmpty()) 0.05f else strengthProgress },
+                            progress = { animatedStrengthProgress },
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .height(8.dp)
@@ -460,6 +477,7 @@ fun MasterPasswordSetupScreen(
         }
     }
 }
+}
 
 @Composable
 private fun ChecklistItem(
@@ -485,7 +503,9 @@ private fun ChecklistItem(
     }
 }
 
-@Preview(showBackground = true)
+@Preview(name = "Phone", showBackground = true)
+@Preview(name = "Small Phone 320dp", widthDp = 320, heightDp = 640, showBackground = true)
+@Preview(name = "Dark Mode", uiMode = Configuration.UI_MODE_NIGHT_YES, showBackground = true)
 @Composable
 fun MasterPasswordSetupScreenPreview() {
     UsableVaultTheme {

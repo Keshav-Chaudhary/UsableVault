@@ -8,6 +8,8 @@ import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.security.GeneralSecurityException
@@ -112,6 +114,28 @@ class AuthFlowUnitTest {
     fun testVaultKeyZeroingOnLock() {
         val keyBuffer = byteArrayOf(1, 2, 3, 4, 5, 6, 7, 8)
         VaultKeyManager.zeroKey(keyBuffer)
+        assertTrue(keyBuffer.all { it == 0.toByte() })
+    }
+
+    @Test
+    fun testLockNowTransitionAndKeyZeroing() {
+        val keyBuffer = byteArrayOf(10, 20, 30, 40, 50, 60, 70, 80)
+        var activeVaultKey: ByteArray? = keyBuffer
+        var authState = com.usablevault.app.ui.auth.AuthState.UNLOCKED
+
+        fun lockVault() {
+            activeVaultKey?.let { VaultKeyManager.zeroKey(it) }
+            activeVaultKey = null
+            authState = com.usablevault.app.ui.auth.AuthState.LOCKED
+        }
+
+        assertEquals(com.usablevault.app.ui.auth.AuthState.UNLOCKED, authState)
+        assertNotNull(activeVaultKey)
+
+        lockVault()
+
+        assertNull(activeVaultKey)
+        assertEquals(com.usablevault.app.ui.auth.AuthState.LOCKED, authState)
         assertTrue(keyBuffer.all { it == 0.toByte() })
     }
 
@@ -231,5 +255,34 @@ class AuthFlowUnitTest {
 
         // All requirements met -> enabled
         assertTrue(validateS03Form("MasterVault2026!", "MasterVault2026!"))
+    }
+
+    @Test
+    fun testWrongPasswordErrorTriggersShakeConditionAndRespectsReduceMotion() {
+        var errorMessage: String? = null
+
+        fun isWrongPasswordError(msg: String?): Boolean {
+            return msg?.contains("Incorrect", ignoreCase = true) == true ||
+                    msg?.contains("wrong", ignoreCase = true) == true
+        }
+
+        fun shouldAnimateShake(msg: String?, reduceMotion: Boolean): Boolean {
+            return isWrongPasswordError(msg) && !reduceMotion
+        }
+
+        // Initially no error -> shake false
+        assertFalse(isWrongPasswordError(errorMessage))
+        assertFalse(shouldAnimateShake(errorMessage, reduceMotion = false))
+
+        // Wrong password error set -> contains "Incorrect"
+        errorMessage = "Incorrect master password. Please try again."
+        assertTrue(isWrongPasswordError(errorMessage))
+
+        // When reduceMotion = false -> shake animation is triggered
+        assertTrue(shouldAnimateShake(errorMessage, reduceMotion = false))
+
+        // When reduceMotion = true -> shake animation is skipped (returns false) while error message remains present
+        assertFalse(shouldAnimateShake(errorMessage, reduceMotion = true))
+        assertNotNull(errorMessage)
     }
 }

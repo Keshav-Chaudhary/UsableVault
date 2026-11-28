@@ -1,18 +1,23 @@
 package com.usablevault.app.ui.vault
 
+import android.content.res.Configuration
+import androidx.compose.animation.Crossfade
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
@@ -51,19 +56,23 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.usablevault.app.domain.model.VaultItem
 import com.usablevault.app.ui.components.BadgeStatus
 import com.usablevault.app.ui.components.UsableVaultBadge
 import com.usablevault.app.ui.components.UsableVaultCard
+import com.usablevault.app.ui.theme.UsableVaultTheme
 
 enum class VaultTab {
     VAULT, SEARCH, SECURITY, SETTINGS
@@ -99,20 +108,24 @@ fun VaultHomeScreen(
             )
         },
         floatingActionButton = {
+            val ctaGradient = Brush.horizontalGradient(listOf(Color(0xFF1D4ED8), Color(0xFF7C3AED)))
             Button(
                 onClick = onAddPasswordClicked,
                 shape = RoundedCornerShape(28.dp),
                 colors = ButtonDefaults.buttonColors(
-                    containerColor = MaterialTheme.colorScheme.primary,
-                    contentColor = MaterialTheme.colorScheme.onPrimary
+                    containerColor = Color.Transparent,
+                    contentColor = Color.White
                 ),
                 elevation = ButtonDefaults.buttonElevation(defaultElevation = 6.dp),
-                modifier = Modifier.height(50.dp)
+                modifier = Modifier
+                    .height(50.dp)
+                    .defaultMinSize(minHeight = 48.dp)
+                    .background(ctaGradient, shape = RoundedCornerShape(28.dp))
             ) {
                 Icon(
                     imageVector = Icons.Rounded.Add,
                     contentDescription = "Add Password FAB",
-                    tint = MaterialTheme.colorScheme.onPrimary,
+                    tint = Color.White,
                     modifier = Modifier.size(20.dp)
                 )
                 Spacer(modifier = Modifier.width(8.dp))
@@ -120,7 +133,9 @@ fun VaultHomeScreen(
                     text = "Add Password",
                     fontWeight = FontWeight.Bold,
                     fontSize = 15.sp,
-                    color = MaterialTheme.colorScheme.onPrimary
+                    color = Color.White,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
                 )
             }
         }
@@ -131,11 +146,16 @@ fun VaultHomeScreen(
                 .padding(innerPadding),
             color = MaterialTheme.colorScheme.background
         ) {
-            Column(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(horizontal = 20.dp, vertical = 12.dp)
+            Box(
+                modifier = Modifier.fillMaxSize(),
+                contentAlignment = Alignment.TopCenter
             ) {
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .widthIn(max = 600.dp)
+                        .padding(horizontal = 20.dp, vertical = 12.dp)
+                ) {
                 // Top Bar
                 Row(
                     modifier = Modifier.fillMaxWidth(),
@@ -352,6 +372,7 @@ fun VaultHomeScreen(
                 // Credential Items List
                 LazyColumn(
                     verticalArrangement = Arrangement.spacedBy(10.dp),
+                    contentPadding = PaddingValues(bottom = 88.dp),
                     modifier = Modifier.fillMaxSize()
                 ) {
                     items(items, key = { it.id }) { item ->
@@ -367,6 +388,7 @@ fun VaultHomeScreen(
             }
         }
     }
+}
 }
 
 @Composable
@@ -387,6 +409,7 @@ fun CredentialListItem(
     UsableVaultCard(
         modifier = Modifier
             .fillMaxWidth()
+            .defaultMinSize(minHeight = 48.dp)
             .clickable(onClick = onClick),
         containerColor = MaterialTheme.colorScheme.surface
     ) {
@@ -397,28 +420,55 @@ fun CredentialListItem(
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically
         ) {
+            val isServerVm = item.credentialType == com.usablevault.app.domain.model.VaultCredentialType.SERVER_VM ||
+                    (item.category == com.usablevault.app.domain.model.VaultCategory.WORK && item.domain.contains(Regex("""\d{1,3}\.\d{1,3}\.\d{1,3}\.\d{1,3}|:|\.""")))
+
             Row(
                 verticalAlignment = Alignment.CenterVertically,
                 modifier = Modifier.weight(1f)
             ) {
-                BrandAvatar(title = item.title, size = 44.dp, fontSize = 16)
+                BrandAvatar(title = item.title, size = 44.dp, fontSize = 16, isServerVm = isServerVm)
 
                 Spacer(modifier = Modifier.width(14.dp))
 
                 Column {
-                    Text(
-                        text = item.title,
-                        style = MaterialTheme.typography.bodyLarge,
-                        fontWeight = FontWeight.Bold,
-                        color = MaterialTheme.colorScheme.onSurface
-                    )
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Text(
+                            text = item.title,
+                            style = MaterialTheme.typography.bodyLarge,
+                            fontWeight = FontWeight.Bold,
+                            color = MaterialTheme.colorScheme.onSurface,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                            softWrap = true,
+                            modifier = Modifier.weight(1f, fill = false)
+                        )
+                        if (isServerVm) {
+                            Spacer(modifier = Modifier.width(8.dp))
+                            UsableVaultBadge(
+                                text = "SERVER / VM",
+                                status = BadgeStatus.INFO
+                            )
+                        }
+                    }
 
                     Spacer(modifier = Modifier.height(2.dp))
 
+                    val subtitle = if (isServerVm) {
+                        val ip = item.hostOrIp.ifEmpty { item.domain }
+                        if (item.username.isNotEmpty() && ip.isNotEmpty()) "${item.username} • $ip"
+                        else item.username.ifBlank { ip }
+                    } else {
+                        item.username.ifBlank { item.domain }
+                    }
+
                     Text(
-                        text = item.username.ifBlank { item.domain },
+                        text = subtitle,
                         style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        softWrap = true
                     )
                 }
             }
@@ -429,12 +479,18 @@ fun CredentialListItem(
                         onCopyPassword()
                         isCopied = true
                     }) {
-                        Icon(
-                            imageVector = if (isCopied) Icons.Rounded.Check else Icons.Rounded.ContentCopy,
-                            contentDescription = if (isCopied) "Password Copied" else "Copy Password",
-                            tint = if (isCopied) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
-                            modifier = Modifier.size(20.dp)
-                        )
+                        Crossfade(
+                            targetState = isCopied,
+                            animationSpec = com.usablevault.app.ui.theme.usableVaultTween(200),
+                            label = "copyIconCrossfade"
+                        ) { copied ->
+                            Icon(
+                                imageVector = if (copied) Icons.Rounded.Check else Icons.Rounded.ContentCopy,
+                                contentDescription = if (copied) "Password Copied" else "Copy Password",
+                                tint = if (copied) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
+                                modifier = Modifier.size(20.dp)
+                            )
+                        }
                     }
                 }
 
@@ -532,6 +588,22 @@ fun VaultBottomNavigation(
                 unselectedIconColor = MaterialTheme.colorScheme.primary,
                 unselectedTextColor = MaterialTheme.colorScheme.onSurfaceVariant
             )
+        )
+    }
+}
+
+@Preview(name = "Phone", showBackground = true)
+@Preview(name = "Small Phone 320dp", widthDp = 320, heightDp = 640, showBackground = true)
+@Preview(name = "Dark Mode", uiMode = Configuration.UI_MODE_NIGHT_YES, showBackground = true)
+@Composable
+fun VaultHomeScreenPreview() {
+    UsableVaultTheme {
+        VaultHomeScreen(
+            viewModel = remember { VaultViewModel() },
+            onTabSelected = {},
+            onSelectItem = {},
+            onAddPasswordClicked = {},
+            onLockClicked = {}
         )
     }
 }

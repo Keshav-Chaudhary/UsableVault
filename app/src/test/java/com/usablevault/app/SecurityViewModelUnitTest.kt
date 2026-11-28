@@ -47,7 +47,8 @@ class SecurityViewModelUnitTest {
         assertTrue(viewModel.biometricEnabled.value)
         assertTrue(viewModel.breachCheckEnabled.value)
         assertTrue(viewModel.notificationsEnabled.value)
-        assertEquals("OLED Dark & Contrast - Midnight", viewModel.appearanceMode.value)
+        assertEquals(com.usablevault.app.ui.security.AppearanceMode.OLED_MIDNIGHT, viewModel.appearanceMode.value)
+        assertEquals("OLED Dark & Contrast - Midnight", viewModel.appearanceMode.value.displayName)
         assertNotNull(viewModel.auditReport.value)
         assertNull(viewModel.candidateItem.value)
     }
@@ -85,7 +86,87 @@ class SecurityViewModelUnitTest {
         assertFalse(viewModel.notificationsEnabled.value)
 
         viewModel.setAppearanceMode("OLED High Contrast")
-        assertEquals("OLED High Contrast", viewModel.appearanceMode.value)
+        assertEquals(com.usablevault.app.ui.security.AppearanceMode.OLED_MIDNIGHT, viewModel.appearanceMode.value)
+    }
+
+    @Test
+    fun testSettingsSubScreenNavigation() {
+        val repository = VaultRepositoryImpl()
+        val viewModel = SecurityViewModel(repository)
+
+        assertEquals(com.usablevault.app.ui.security.SettingsSubScreen.MAIN, viewModel.currentSettingsSubScreen.value)
+
+        viewModel.navigateToSettingsSubScreen(com.usablevault.app.ui.security.SettingsSubScreen.PRIVACY_POLICY)
+        assertEquals(com.usablevault.app.ui.security.SettingsSubScreen.PRIVACY_POLICY, viewModel.currentSettingsSubScreen.value)
+
+        viewModel.navigateToSettingsSubScreen(com.usablevault.app.ui.security.SettingsSubScreen.ABOUT)
+        assertEquals(com.usablevault.app.ui.security.SettingsSubScreen.ABOUT, viewModel.currentSettingsSubScreen.value)
+
+        viewModel.navigateToSettingsMain()
+        assertEquals(com.usablevault.app.ui.security.SettingsSubScreen.MAIN, viewModel.currentSettingsSubScreen.value)
+    }
+
+    @Test
+    fun testAppearanceSettingsUpdates() {
+        val repository = VaultRepositoryImpl()
+        val viewModel = SecurityViewModel(repository)
+
+        assertEquals(1.0f, viewModel.textScale.value)
+        assertFalse(viewModel.reduceMotion.value)
+
+        viewModel.setTextScale(1.15f)
+        assertEquals(1.15f, viewModel.textScale.value)
+
+        viewModel.setReduceMotion(true)
+        assertTrue(viewModel.reduceMotion.value)
+
+        viewModel.setAppearanceMode("Light")
+        assertEquals(com.usablevault.app.ui.security.AppearanceMode.LIGHT, viewModel.appearanceMode.value)
+    }
+
+    @Test
+    fun testVioletAuroraAppearanceModeSelectionStatePropagationAndPersistence() {
+        val repository = VaultRepositoryImpl()
+        val fakePrefs = FakeSharedPreferences()
+        val viewModel = SecurityViewModel(repository, fakePrefs)
+
+        // Initial default state
+        assertEquals(com.usablevault.app.ui.security.AppearanceMode.OLED_MIDNIGHT, viewModel.appearanceMode.value)
+
+        // Select VIOLET_AURORA enum directly
+        viewModel.setAppearanceMode(com.usablevault.app.ui.security.AppearanceMode.VIOLET_AURORA)
+
+        // Verify StateFlow propagation
+        assertEquals(com.usablevault.app.ui.security.AppearanceMode.VIOLET_AURORA, viewModel.appearanceMode.value)
+        assertEquals("Violet Aurora", viewModel.appearanceMode.value.displayName)
+
+        // Verify persistence in SharedPreferences
+        assertEquals("VIOLET_AURORA", fakePrefs.getString("key_appearance_mode", null))
+
+        // Verify new ViewModel instance loads persisted VIOLET_AURORA
+        val restoredViewModel = SecurityViewModel(repository, fakePrefs)
+        assertEquals(com.usablevault.app.ui.security.AppearanceMode.VIOLET_AURORA, restoredViewModel.appearanceMode.value)
+
+        // Verify setting by display name string "Violet Aurora"
+        val freshViewModel = SecurityViewModel(repository)
+        freshViewModel.setAppearanceMode("Violet Aurora")
+        assertEquals(com.usablevault.app.ui.security.AppearanceMode.VIOLET_AURORA, freshViewModel.appearanceMode.value)
+    }
+
+    @Test
+    fun testClipboardTimeoutSelection() {
+        val repository = VaultRepositoryImpl()
+        val viewModel = SecurityViewModel(repository)
+
+        assertEquals(30, viewModel.clipboardTimeoutSeconds.value)
+
+        viewModel.setClipboardTimeout(15)
+        assertEquals(15, viewModel.clipboardTimeoutSeconds.value)
+        assertEquals(15_000L, com.usablevault.app.security.ClipboardHelper.defaultClearDelayMs)
+
+        viewModel.setClipboardTimeout(60)
+        assertEquals(60, viewModel.clipboardTimeoutSeconds.value)
+        assertEquals(60_000L, com.usablevault.app.security.ClipboardHelper.defaultClearDelayMs)
     }
 
     @Test
@@ -287,5 +368,31 @@ class SecurityViewModelUnitTest {
         val repoItem = repository.getItemById("test_weak_1")
         assertNotNull(repoItem)
         assertEquals("123", repoItem!!.clearPassword)
+    }
+
+    @Test
+    fun testReduceMotionStatePropagationAndPersistence() {
+        val repository = VaultRepositoryImpl()
+        val fakePrefs = FakeSharedPreferences()
+        val viewModel = SecurityViewModel(repository, fakePrefs)
+
+        // Initial default state must be false
+        assertFalse(viewModel.reduceMotion.value)
+
+        // Set reduceMotion to true
+        viewModel.setReduceMotion(true)
+        assertTrue(viewModel.reduceMotion.value)
+
+        // Verify persistence in SharedPreferences
+        assertTrue(fakePrefs.getBoolean("key_reduce_motion", false))
+
+        // Re-instantiate ViewModel and verify state restoration
+        val restoredViewModel = SecurityViewModel(repository, fakePrefs)
+        assertTrue(restoredViewModel.reduceMotion.value)
+
+        // Set reduceMotion back to false
+        restoredViewModel.setReduceMotion(false)
+        assertFalse(restoredViewModel.reduceMotion.value)
+        assertFalse(fakePrefs.getBoolean("key_reduce_motion", true))
     }
 }

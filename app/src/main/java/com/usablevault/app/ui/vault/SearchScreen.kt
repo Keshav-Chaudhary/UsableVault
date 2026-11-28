@@ -1,18 +1,22 @@
 package com.usablevault.app.ui.vault
 
+import android.content.res.Configuration
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
@@ -52,14 +56,18 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.usablevault.app.domain.model.VaultCategory
+import com.usablevault.app.domain.model.VaultCredentialType
 import com.usablevault.app.domain.model.VaultItem
 import com.usablevault.app.ui.components.BadgeStatus
 import com.usablevault.app.ui.components.UsableVaultBadge
 import com.usablevault.app.ui.components.UsableVaultButton
 import com.usablevault.app.ui.components.UsableVaultCard
+import com.usablevault.app.ui.theme.UsableVaultTheme
 
 @Composable
 fun SearchScreen(
@@ -85,147 +93,154 @@ fun SearchScreen(
             modifier = Modifier.fillMaxSize(),
             color = MaterialTheme.colorScheme.background
         ) {
-            Column(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(horizontal = 20.dp, vertical = 16.dp)
+            Box(
+                modifier = Modifier.fillMaxSize(),
+                contentAlignment = Alignment.TopCenter
             ) {
-                // Header Row
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .widthIn(max = 600.dp)
+                        .padding(horizontal = 20.dp, vertical = 16.dp)
                 ) {
-                    Text(
-                        text = "Vault Search",
-                        style = MaterialTheme.typography.titleLarge,
-                        fontWeight = FontWeight.Bold,
-                        color = MaterialTheme.colorScheme.onBackground
-                    )
-
-                    // VAULT LIVE Badge
-                    UsableVaultBadge(
-                        text = "VAULT LIVE",
-                        status = BadgeStatus.SUCCESS,
-                        icon = Icons.Rounded.CheckCircle,
-                        iconContentDescription = "Vault Live Indicator"
-                    )
-                }
-
-                Spacer(modifier = Modifier.height(16.dp))
-
-                // Search Input Field
-                OutlinedTextField(
-                    value = query,
-                    onValueChange = { viewModel.setSearchQuery(it) },
-                    placeholder = { Text("Search your vault...") },
-                    leadingIcon = {
-                        Icon(
-                            imageVector = Icons.Rounded.Search,
-                            contentDescription = "Search Icon",
-                            tint = MaterialTheme.colorScheme.primary
+                    // Header Row
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Text(
+                            text = "Vault Search",
+                            style = MaterialTheme.typography.titleLarge,
+                            fontWeight = FontWeight.Bold,
+                            color = MaterialTheme.colorScheme.onBackground
                         )
-                    },
-                    trailingIcon = {
-                        if (query.isNotEmpty()) {
-                            IconButton(onClick = { viewModel.setSearchQuery("") }) {
-                                Icon(
-                                    imageVector = Icons.Rounded.Close,
-                                    contentDescription = "Clear Search Text",
-                                    tint = MaterialTheme.colorScheme.onSurfaceVariant
-                                )
-                            }
-                        }
-                    },
-                    modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(16.dp),
-                    colors = OutlinedTextFieldDefaults.colors(
-                        focusedBorderColor = MaterialTheme.colorScheme.primary,
-                        unfocusedBorderColor = MaterialTheme.colorScheme.outline.copy(alpha = 0.4f),
-                        focusedContainerColor = MaterialTheme.colorScheme.surface,
-                        unfocusedContainerColor = MaterialTheme.colorScheme.surface
-                    ),
-                    singleLine = true
-                )
 
-                Spacer(modifier = Modifier.height(16.dp))
-
-                // Category Filter Pills
-                LazyRow(
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    modifier = Modifier.fillMaxWidth()
-                ) {
-                    items(VaultCategory.entries) { category ->
-                        val isSelected = activeCategory == category
-                        FilterChip(
-                            selected = isSelected,
-                            onClick = { viewModel.setCategoryFilter(category) },
-                            label = { Text(text = category.displayName, fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal) },
-                            colors = FilterChipDefaults.filterChipColors(
-                                selectedContainerColor = MaterialTheme.colorScheme.primary,
-                                selectedLabelColor = MaterialTheme.colorScheme.onPrimary
-                            )
+                        // VAULT LIVE Badge
+                        UsableVaultBadge(
+                            text = "VAULT LIVE",
+                            status = BadgeStatus.SUCCESS,
+                            icon = Icons.Rounded.CheckCircle,
+                            iconContentDescription = "Vault Live Indicator"
                         )
                     }
-                }
 
-                Spacer(modifier = Modifier.height(16.dp))
+                    Spacer(modifier = Modifier.height(16.dp))
 
-                // ProTip Card (when query is short or empty)
-                if (query.isEmpty()) {
-                    UsableVaultCard(
-                        modifier = Modifier.fillMaxWidth(),
-                        containerColor = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.3f),
-                        borderColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.2f)
-                    ) {
-                        Row(
-                            modifier = Modifier.padding(14.dp),
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
+                    // Search Input Field
+                    OutlinedTextField(
+                        value = query,
+                        onValueChange = { viewModel.setSearchQuery(it) },
+                        placeholder = { Text("Search your vault...") },
+                        leadingIcon = {
                             Icon(
-                                imageVector = Icons.Rounded.Lightbulb,
-                                contentDescription = "ProTip Bulb Icon",
-                                tint = MaterialTheme.colorScheme.primary,
-                                modifier = Modifier.size(20.dp)
+                                imageVector = Icons.Rounded.Search,
+                                contentDescription = "Search Icon",
+                                tint = MaterialTheme.colorScheme.primary
                             )
-                            Spacer(modifier = Modifier.width(10.dp))
-                            Text(
-                                text = "Tap any credential to review details or copy password.",
-                                fontSize = 12.sp,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                lineHeight = 16.sp
+                        },
+                        trailingIcon = {
+                            if (query.isNotEmpty()) {
+                                IconButton(onClick = { viewModel.setSearchQuery("") }) {
+                                    Icon(
+                                        imageVector = Icons.Rounded.Close,
+                                        contentDescription = "Clear Search Text",
+                                        tint = MaterialTheme.colorScheme.onSurfaceVariant
+                                    )
+                                }
+                            }
+                        },
+                        modifier = Modifier.fillMaxWidth(),
+                        shape = RoundedCornerShape(16.dp),
+                        colors = OutlinedTextFieldDefaults.colors(
+                            focusedBorderColor = MaterialTheme.colorScheme.primary,
+                            unfocusedBorderColor = MaterialTheme.colorScheme.outline.copy(alpha = 0.4f),
+                            focusedContainerColor = MaterialTheme.colorScheme.surface,
+                            unfocusedContainerColor = MaterialTheme.colorScheme.surface
+                        ),
+                        singleLine = true
+                    )
+
+                    Spacer(modifier = Modifier.height(16.dp))
+
+                    // Category Filter Pills
+                    LazyRow(
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        items(VaultCategory.entries) { category ->
+                            val isSelected = activeCategory == category
+                            FilterChip(
+                                selected = isSelected,
+                                onClick = { viewModel.setCategoryFilter(category) },
+                                label = { Text(text = category.displayName, fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal) },
+                                colors = FilterChipDefaults.filterChipColors(
+                                    selectedContainerColor = MaterialTheme.colorScheme.primary,
+                                    selectedLabelColor = MaterialTheme.colorScheme.onPrimary
+                                )
                             )
                         }
                     }
 
                     Spacer(modifier = Modifier.height(16.dp))
-                }
 
-                // Search Results or Empty View
-                if (filteredItems.isEmpty()) {
-                    NoResultsScreen(
-                        query = query,
-                        onClearSearch = {
-                            viewModel.setSearchQuery("")
-                            viewModel.setCategoryFilter(VaultCategory.ALL)
-                        },
-                        onSelectSuggestion = { suggestion ->
-                            viewModel.setSearchQuery(suggestion)
+                    // ProTip Card (when query is short or empty)
+                    if (query.isEmpty()) {
+                        UsableVaultCard(
+                            modifier = Modifier.fillMaxWidth(),
+                            containerColor = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.3f),
+                            borderColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.2f)
+                        ) {
+                            Row(
+                                modifier = Modifier.padding(14.dp),
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Rounded.Lightbulb,
+                                    contentDescription = "ProTip Bulb Icon",
+                                    tint = MaterialTheme.colorScheme.primary,
+                                    modifier = Modifier.size(20.dp)
+                                )
+                                Spacer(modifier = Modifier.width(10.dp))
+                                Text(
+                                    text = "Tap any credential to review details or copy password.",
+                                    fontSize = 12.sp,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    lineHeight = 16.sp
+                                )
+                            }
                         }
-                    )
-                } else {
-                    LazyColumn(
-                        verticalArrangement = Arrangement.spacedBy(10.dp),
-                        modifier = Modifier.fillMaxSize()
-                    ) {
-                        items(filteredItems, key = { it.id }) { item ->
-                            SearchResultCard(
-                                item = item,
-                                onClick = { onSelectItem(item) },
-                                onCopy = {
-                                    viewModel.copyPasswordToClipboard(context, item.title, item.clearPassword)
-                                }
-                            )
+
+                        Spacer(modifier = Modifier.height(16.dp))
+                    }
+
+                    // Search Results or Empty View
+                    if (filteredItems.isEmpty()) {
+                        NoResultsScreen(
+                            query = query,
+                            onClearSearch = {
+                                viewModel.setSearchQuery("")
+                                viewModel.setCategoryFilter(VaultCategory.ALL)
+                            },
+                            onSelectSuggestion = { suggestion ->
+                                viewModel.setSearchQuery(suggestion)
+                            }
+                        )
+                    } else {
+                        LazyColumn(
+                            verticalArrangement = Arrangement.spacedBy(10.dp),
+                            contentPadding = PaddingValues(bottom = 88.dp),
+                            modifier = Modifier.fillMaxSize()
+                        ) {
+                            items(filteredItems, key = { it.id }) { item ->
+                                SearchResultCard(
+                                    item = item,
+                                    onClick = { onSelectItem(item) },
+                                    onCopy = {
+                                        viewModel.copyPasswordToClipboard(context, item.title, item.clearPassword)
+                                    }
+                                )
+                            }
                         }
                     }
                 }
@@ -257,6 +272,7 @@ fun SearchResultCard(
     UsableVaultCard(
         modifier = Modifier
             .fillMaxWidth()
+            .defaultMinSize(minHeight = 48.dp)
             .clickable(onClick = onClick),
         containerColor = MaterialTheme.colorScheme.surface
     ) {
@@ -267,11 +283,14 @@ fun SearchResultCard(
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically
         ) {
+            val isServerVm = item.credentialType == VaultCredentialType.SERVER_VM ||
+                    (item.category == VaultCategory.WORK && item.domain.contains(Regex("""\d{1,3}\.\d{1,3}\.\d{1,3}\.\d{1,3}|:|\.""")))
+
             Row(
                 verticalAlignment = Alignment.CenterVertically,
                 modifier = Modifier.weight(1f)
             ) {
-                BrandAvatar(title = item.title, size = 42.dp, fontSize = 15)
+                BrandAvatar(title = item.title, size = 42.dp, fontSize = 15, isServerVm = isServerVm)
 
                 Spacer(modifier = Modifier.width(12.dp))
 
@@ -281,25 +300,46 @@ fun SearchResultCard(
                             text = item.title,
                             style = MaterialTheme.typography.bodyLarge,
                             fontWeight = FontWeight.Bold,
-                            color = MaterialTheme.colorScheme.onSurface
+                            color = MaterialTheme.colorScheme.onSurface,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                            softWrap = true,
+                            modifier = Modifier.weight(1f, fill = false)
                         )
 
                         Spacer(modifier = Modifier.width(8.dp))
 
-                        // Status Badge
-                        val is2Fa = item.totpSecret != null
-                        UsableVaultBadge(
-                            text = if (is2Fa) "2FA Active" else "Safe",
-                            status = if (is2Fa) BadgeStatus.INFO else BadgeStatus.SUCCESS,
-                            iconContentDescription = if (is2Fa) "2FA Status Icon" else "Safe Status Icon"
-                        )
+                        if (isServerVm) {
+                            UsableVaultBadge(
+                                text = "SERVER / VM",
+                                status = BadgeStatus.INFO
+                            )
+                        } else {
+                            val is2Fa = item.totpSecret != null
+                            UsableVaultBadge(
+                                text = if (is2Fa) "2FA Active" else "Safe",
+                                status = if (is2Fa) BadgeStatus.INFO else BadgeStatus.SUCCESS,
+                                iconContentDescription = if (is2Fa) "2FA Status Icon" else "Safe Status Icon"
+                            )
+                        }
                     }
 
-                    if (item.username.isNotEmpty()) {
+                    val subtitle = if (isServerVm) {
+                        val ip = item.hostOrIp.ifEmpty { item.domain }
+                        if (item.username.isNotEmpty() && ip.isNotEmpty()) "${item.username} • $ip"
+                        else item.username.ifBlank { ip }
+                    } else {
+                        item.username.ifBlank { item.domain }
+                    }
+
+                    if (subtitle.isNotEmpty()) {
                         Text(
-                            text = item.username,
+                            text = subtitle,
                             style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                            softWrap = true
                         )
                     }
                 }
@@ -425,6 +465,7 @@ private fun SuggestionRow(
     Row(
         modifier = Modifier
             .fillMaxWidth()
+            .defaultMinSize(minHeight = 48.dp)
             .clickable(onClick = onClick)
             .padding(vertical = 8.dp),
         horizontalArrangement = Arrangement.SpaceBetween,
@@ -441,6 +482,19 @@ private fun SuggestionRow(
             contentDescription = "Select Suggestion Arrow",
             tint = MaterialTheme.colorScheme.primary,
             modifier = Modifier.size(16.dp)
+        )
+    }
+}
+
+@Preview(name = "Phone", showBackground = true)
+@Preview(name = "Small Phone 320dp", widthDp = 320, heightDp = 640, showBackground = true)
+@Preview(name = "Dark Mode", uiMode = Configuration.UI_MODE_NIGHT_YES, showBackground = true)
+@Composable
+fun SearchScreenPreview() {
+    UsableVaultTheme {
+        SearchScreen(
+            viewModel = remember { VaultViewModel() },
+            onSelectItem = {}
         )
     }
 }

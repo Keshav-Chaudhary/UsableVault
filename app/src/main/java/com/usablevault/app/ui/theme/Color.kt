@@ -29,6 +29,16 @@ val OledBackground = Color(0xFF000000)
 val OledSurface = Color(0xFF000000)
 val OledSurfaceVariant = Color(0xFF121212)
 
+// Violet Aurora Palette Tokens
+val VioletBackground = Color(0xFF0D0B1A)
+val VioletSurface = Color(0xFF151228)
+val VioletCardSurface = Color(0xFF1B1830)
+val VioletBorder = Color(0xFF322A54)
+val VioletPrimary = Color(0xFF9B6DFF)
+val VioletSecondary = Color(0xFF3B5BFF)
+val VioletOnSurface = Color(0xFFF3F0FF)
+val VioletOnSurfaceVariant = Color(0xFFA594F9)
+
 // Semantic Status Colors
 val SuccessGreenLight = Color(0xFF2E7D32)
 val SuccessGreenDark = Color(0xFF00E676)
