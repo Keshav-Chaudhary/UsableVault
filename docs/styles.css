@@ -725,17 +725,43 @@ select, .search-box input {
 .issue-link:hover { border-color: var(--accent); }
 
 /* Team */
-.team-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+.milestone-strip {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 12px;
+  margin-bottom: 24px;
+}
+.milestone-chip {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 12px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.milestone-chip strong {
+  font-family: "JetBrains Mono", monospace;
+  font-size: 0.78rem;
+  color: var(--accent);
+}
+.milestone-chip span {
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: var(--fg);
+}
+
+.team-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; }
 .team-card {
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: var(--radius);
-  padding: 18px;
+  padding: 20px;
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   gap: 14px;
 }
-.team-card.lead { border-color: var(--accent-line); box-shadow: var(--shadow-sm); }
+.team-card.lead { border-color: var(--accent-line); box-shadow: var(--shadow-sm); grid-column: 1 / -1; }
 .avatar {
   width: 46px;
   height: 46px;
@@ -747,9 +773,11 @@ select, .search-box input {
   place-items: center;
   flex-shrink: 0;
 }
-.team-card h3 { font-size: 0.98rem; }
-.team-card .role { font-size: 0.82rem; color: var(--fg-subtle); }
-.team-card .email { font-size: 0.8rem; color: var(--accent); text-decoration: none; }
+.team-info { min-width: 0; }
+.team-card h3 { font-size: 1rem; margin-bottom: 4px; }
+.team-card .role { font-size: 0.84rem; color: var(--fg-muted); line-height: 1.45; margin-bottom: 4px; }
+.team-card .role strong { color: var(--accent); }
+.team-card .email { font-size: 0.8rem; color: var(--accent); text-decoration: none; display: inline-block; margin-top: 2px; }
 
 /* Footer */
 .footer { padding: 28px 0; border-top: 1px solid var(--border); }
@@ -882,7 +910,8 @@ select, .search-box input {
   .steps-grid { grid-template-columns: 1fr; }
   .feature-grid { grid-template-columns: repeat(2, 1fr); }
   .kpi-grid { grid-template-columns: repeat(3, 1fr); }
-  .team-grid { grid-template-columns: repeat(2, 1fr); }
+  .milestone-strip { grid-template-columns: repeat(2, 1fr); }
+  .team-grid { grid-template-columns: 1fr; }
   .nav-links { display: none; }
   .mobile-menu-btn { display: inline-flex; }
 }
@@ -937,7 +966,7 @@ select, .search-box input {
   }
   .phone-frame { max-width: 200px; padding: 9px; border-radius: 20px; }
 
-  .feature-grid, .team-grid { grid-template-columns: 1fr; }
+  .feature-grid, .team-grid, .milestone-strip { grid-template-columns: 1fr; }
   .team-card .email { overflow-wrap: anywhere; }
   .issue-title { overflow-wrap: anywhere; }
 

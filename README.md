@@ -190,16 +190,27 @@ Active security hardening and usability improvements are tracked publicly in the
 
 ---
 
-## Team & Contributors
+## Team & Phase-Wise Contributions
 
-Developed as part of the **USS** course project by **Group 14 — Team Balwan X Bozobros**.
+Developed as part of the **Usable Security & Systems (USS)** course project by **Group 14 — Team Balwan X Bozobros**.
 
-> **Development Attribution**: The core application architecture, cryptography, UI, and SSH integration were primarily designed and developed by [**Keshav Chaudhary**](https://github.com/Keshav-Chaudhary). Video creation, QA testing, and debugging were carried out collaboratively by the remaining group members.
+> **Development Attribution**: The complete Android application (architecture, Jetpack Compose UI, SQLCipher + PBKDF2/AES-GCM cryptography, and JSch SSH terminal) was solely developed by [**Keshav Chaudhary**](https://github.com/Keshav-Chaudhary) in Phase 2, building on the collaborative Phase 1 usability study and Figma V1 prototype.
 
-| Member | Email | Role |
+### Phase 1 — Usability Studies & Preliminary Design (Oct 4, 2026 · Poster Oct 7, 2026)
+
+| Member | Email | Phase 1 Role & Deliverables |
 | :--- | :--- | :--- |
-| **Keshav Chaudhary** | `keshav23283@iiitd.ac.in` | Lead Developer & Core Architecture |
-| **Harsh** | `harsh24233@iiitd.ac.in` | Video Creation, Testing & Debugging |
-| **Krishna Saini** | `krishna24311@iiitd.ac.in` | Video Creation, Testing & Debugging |
-| **Jerovin Floyd** | `jerovin23261@iiitd.ac.in` | Video Creation, Testing & Debugging |
-| **Vishvanth Iyappan** | `vishvanth23602@iiitd.ac.in` | Video Creation, Testing & Debugging |
+| **Harsh** | `harsh24233@iiitd.ac.in` | **Member 1**: Study Goals, Target User Criteria, 50+ Participant Plan & Preliminary Requirements |
+| **Keshav Chaudhary** | `keshav23283@iiitd.ac.in` | **Member 2**: Medium-Fidelity Interactive Figma V1 Prototype (12 screens), Screen Flow & Design Rationale |
+| **Krishna Saini** | `krishna24311@iiitd.ac.in` | **Member 3**: 4 Core Task Scenarios (T1–T4), Study Protocol, Pilot Protocol & Critical Incident Sheet |
+| **Vishvanth Iyappan** | `vishvanth23602@iiitd.ac.in` | **Member 4**: Pre-Study/Post-Task Questionnaires, Neutral Interview Guide & Data Collection Form |
+| **Jerovin Floyd** | `jerovin23261@iiitd.ac.in` | **Member 5**: Consent Form, Study Info Sheet, Participant Management (`P01+`), Master Data Sheet, Overleaf Report & Preliminary Threat Model |
+
+### Phase 2 — Implementation, Bug Triage & Final Presentation (Code Nov 17, 2026 · Presentation Nov 29, 2026)
+
+| Member | Email | Phase 2 Role & Deliverables |
+| :--- | :--- | :--- |
+| **Keshav Chaudhary** | `keshav23283@iiitd.ac.in` | **Lead & Sole App Developer**: Complete Android APK development, cryptography, SSH terminal, unit/instrumented tests, and GitHub Pages portal |
+| **Krishna Saini** | `krishna24311@iiitd.ac.in` | **Presentation Lead**: Final recorded video presentation (Usability Studies, Design Themes, Security Requirements & Vulnerability Analysis) |
+| **Jerovin Floyd** | `jerovin23261@iiitd.ac.in` | **QA & Bug Validation**: Validating and invalidating submitted security & usability bug reports (126 reports → 103 valid, 23 invalid) |
+| **Harsh** & **Vishvanth Iyappan** | `harsh24233@iiitd.ac.in` / `vishvanth23602@iiitd.ac.in` | **Testing, Video & Documentation Support** |
