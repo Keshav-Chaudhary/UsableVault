@@ -400,6 +400,7 @@ h1 {
 .peek-phone {
   position: absolute;
   width: 185px;
+  aspect-ratio: 9 / 19.5;
   padding: 8px;
   border-radius: 24px;
   background: #090b10;
@@ -407,13 +408,16 @@ h1 {
   box-shadow: 0 20px 40px rgba(0, 0, 0, 0.45);
   opacity: 0.42;
   z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
   transition: opacity 0.25s, transform 0.25s;
   pointer-events: none;
 }
 
 .peek-phone img {
   width: 100%;
-  height: auto;
+  height: 100%;
   display: block;
   border-radius: 16px;
   object-fit: contain;
@@ -433,18 +437,21 @@ h1 {
 .deck-phone {
   position: relative;
   z-index: 2;
-  width: 100%;
-  max-width: 270px;
+  width: 270px;
+  aspect-ratio: 9 / 19.5;
   padding: 10px;
   border-radius: 30px;
   background: linear-gradient(145deg, #1b2130, #090b10);
   border: 1px solid var(--border-strong);
   box-shadow: 0 28px 60px rgba(0, 0, 0, 0.55), 0 0 0 1px rgba(255, 255, 255, 0.04) inset;
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 
 .deck-phone img {
   width: 100%;
-  height: auto;
+  height: 100%;
   display: block;
   border-radius: 20px;
   object-fit: contain;
@@ -892,7 +899,7 @@ select, .search-box input {
 
   .hero-deck { width: 100%; overflow: hidden; }
   .hero-stage { max-width: 310px; padding: 8px 0 12px; }
-  .deck-phone { max-width: 205px; border-radius: 24px; padding: 8px; }
+  .deck-phone { width: 205px; border-radius: 24px; padding: 8px; }
   .peek-phone { width: 135px; padding: 6px; border-radius: 20px; }
   .peek-left { left: 4px; }
   .peek-right { right: 4px; }
