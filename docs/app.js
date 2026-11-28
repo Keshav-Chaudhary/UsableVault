@@ -328,6 +328,19 @@ function initLightbox() {
     if (e.key === "ArrowLeft") showAt(currentIndex - 1);
     if (e.key === "ArrowRight") showAt(currentIndex + 1);
   });
+
+  // Touch swipe support for mobile lightbox
+  let touchStartX = 0;
+  lightbox.addEventListener("touchstart", e => {
+    touchStartX = e.changedTouches[0].screenX;
+  }, { passive: true });
+  lightbox.addEventListener("touchend", e => {
+    const dx = e.changedTouches[0].screenX - touchStartX;
+    if (Math.abs(dx) > 45) {
+      if (dx < 0) showAt(currentIndex + 1);
+      else showAt(currentIndex - 1);
+    }
+  }, { passive: true });
 }
 
 function initHeroDeck() {
