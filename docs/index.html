@@ -11,8 +11,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Outfit:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=202611282115" />
-  <link rel="stylesheet" href="animations.css?v=202611282115" />
+  <link rel="stylesheet" href="styles.css?v=202611282117" />
+  <link rel="stylesheet" href="animations.css?v=202611282117" />
 </head>
 <body>
   <div id="scroll-progress" class="scroll-progress" aria-hidden="true"></div>
@@ -139,17 +139,24 @@
             </div>
           </div>
 
-          <details class="tech-details">
-            <summary>Technical Specifications (For Developers)</summary>
-            <dl class="spec-list">
-              <div><dt>Release Tag</dt><dd id="spec-version" class="mono">v1.0.0-ssh-beta</dd></div>
-              <div><dt>Package ID</dt><dd class="mono">com.usablevault.app</dd></div>
-              <div><dt>Android SDK</dt><dd>API 26 (Android 8.0) – API 37</dd></div>
-              <div><dt>Database</dt><dd>Room + SQLCipher 4.6.0 (AES-256)</dd></div>
-              <div><dt>Key Derivation</dt><dd>PBKDF2-HMAC-SHA256 (600,000 rounds)</dd></div>
-              <div><dt>SSH Transport</dt><dd>JSch 0.2.23</dd></div>
-            </dl>
-          </details>
+          <div class="accordion-item tech-details">
+            <button type="button" class="accordion-trigger tech-trigger" aria-expanded="false">
+              <span>Technical Specifications (For Developers)</span>
+              <svg class="chevron-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
+            </button>
+            <div class="accordion-panel">
+              <div class="accordion-inner">
+                <dl class="spec-list">
+                  <div><dt>Release Tag</dt><dd id="spec-version" class="mono">v1.0.0-ssh-beta</dd></div>
+                  <div><dt>Package ID</dt><dd class="mono">com.usablevault.app</dd></div>
+                  <div><dt>Android SDK</dt><dd>API 26 (Android 8.0) – API 37</dd></div>
+                  <div><dt>Database</dt><dd>Room + SQLCipher 4.6.0 (AES-256)</dd></div>
+                  <div><dt>Key Derivation</dt><dd>PBKDF2-HMAC-SHA256 (600,000 rounds)</dd></div>
+                  <div><dt>SSH Transport</dt><dd>JSch 0.2.23</dd></div>
+                </dl>
+              </div>
+            </div>
+          </div>
         </div>
       </div>
     </section>
@@ -372,8 +379,69 @@
       </div>
     </section>
 
+    <!-- Common Questions (Smooth Expandable Accordion) -->
+    <section id="faq" class="section section-alt">
+      <div class="container">
+        <div class="section-head">
+          <span class="section-kicker">COMMON QUESTIONS</span>
+          <h2>Everything you might want to know</h2>
+          <p>Tap any question below to expand the answer.</p>
+        </div>
+
+        <div class="faq-list">
+          <div class="accordion-item faq-card">
+            <button type="button" class="accordion-trigger faq-trigger" aria-expanded="false">
+              <span>Is my password data really stored only on my phone?</span>
+              <svg class="chevron-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
+            </button>
+            <div class="accordion-panel">
+              <div class="accordion-inner">
+                <p class="faq-answer">Yes. UsableVault has no cloud servers, no user accounts, and no analytics. Your passwords are encrypted and saved inside your phone's local storage. Internet permission is only used when you manually open an SSH connection to your own server.</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="accordion-item faq-card">
+            <button type="button" class="accordion-trigger faq-trigger" aria-expanded="false">
+              <span>Why does Android warn me when installing an APK file?</span>
+              <svg class="chevron-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
+            </button>
+            <div class="accordion-panel">
+              <div class="accordion-inner">
+                <p class="faq-answer">Android always shows an "Unknown apps" prompt for apps downloaded directly from a website instead of the Google Play Store. You can safely allow installation from your browser or file manager, and turn that setting back off right after installing.</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="accordion-item faq-card">
+            <button type="button" class="accordion-trigger faq-trigger" aria-expanded="false">
+              <span>What happens if I forget my Master Password?</span>
+              <svg class="chevron-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
+            </button>
+            <div class="accordion-panel">
+              <div class="accordion-inner">
+                <p class="faq-answer">Because UsableVault never sends your Master Password to any server, nobody can reset it for you. Make sure to write down your Master Password somewhere safe offline when you first set up your vault.</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="accordion-item faq-card">
+            <button type="button" class="accordion-trigger faq-trigger" aria-expanded="false">
+              <span>Which APK should I download — SSH Beta or Signed Release?</span>
+              <svg class="chevron-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
+            </button>
+            <div class="accordion-panel">
+              <div class="accordion-inner">
+                <p class="faq-answer">Most users should tap the main <strong>Download App for Android (SSH Beta)</strong> button—it is the latest build with all current features. The Signed Release Build is provided as an alternative build from the same release.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
     <!-- Team & Attribution -->
-    <section id="team" class="section section-alt">
+    <section id="team" class="section">
       <div class="container">
         <div class="section-head">
           <span class="section-kicker">GROUP 14 • TEAM BALWAN X BOZOBROS</span>
@@ -458,6 +526,6 @@
     </div>
   </div>
 
-  <script src="app.js?v=202611282115"></script>
+  <script src="app.js?v=202611282117"></script>
 </body>
 </html>

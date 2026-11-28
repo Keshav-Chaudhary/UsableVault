@@ -558,3 +558,133 @@
     filter: none !important;
   }
 }
+
+
+/* ── 12. Smooth Expandable / Collapsible Accordions & Dropdowns ─────────── */
+.tech-details {
+  width: 100%;
+  max-width: 380px;
+  padding-top: 6px;
+}
+
+.accordion-trigger {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  background: transparent;
+  border: none;
+  color: inherit;
+  font-family: inherit;
+  cursor: pointer;
+  text-align: left;
+  transition: color 0.2s ease;
+}
+
+.tech-trigger {
+  justify-content: center;
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: var(--fg-subtle);
+  padding: 6px 10px;
+  border-radius: 10px;
+}
+
+.tech-trigger:hover,
+.accordion-item.is-open .tech-trigger {
+  color: var(--accent);
+}
+
+.chevron-icon {
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+  transition: transform 0.36s cubic-bezier(0.34, 1.56, 0.64, 1), color 0.2s ease;
+}
+
+.accordion-item.is-open .chevron-icon {
+  transform: rotate(180deg);
+  color: var(--accent);
+}
+
+.accordion-panel {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  transition:
+    grid-template-rows 0.38s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.28s ease;
+}
+
+.accordion-item.is-open .accordion-panel {
+  grid-template-rows: 1fr;
+  opacity: 1;
+}
+
+.accordion-inner {
+  overflow: hidden;
+}
+
+/* FAQ Cards */
+.faq-list {
+  display: grid;
+  gap: 12px;
+  max-width: 820px;
+}
+
+.faq-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  overflow: hidden;
+  transition:
+    border-color 0.25s ease,
+    box-shadow 0.25s ease,
+    transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.faq-card:hover {
+  border-color: var(--border-strong);
+  transform: translateY(-2px);
+}
+
+.faq-card.is-open {
+  border-color: var(--accent-line);
+  box-shadow: var(--shadow-md);
+}
+
+.faq-trigger {
+  padding: 18px 22px;
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--fg);
+}
+
+.faq-answer {
+  padding: 0 22px 18px;
+  font-size: 0.94rem;
+  color: var(--fg-muted);
+  line-height: 1.65;
+}
+
+/* Smooth Select & Search Focus Transitions */
+select,
+.search-box input {
+  transition:
+    border-color 0.22s ease,
+    box-shadow 0.22s ease,
+    background-color 0.2s ease;
+}
+
+select:hover,
+.search-box input:hover {
+  border-color: var(--border-strong);
+}
+
+select:focus,
+.search-box input:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-subtle);
+  outline: none;
+}

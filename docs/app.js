@@ -355,6 +355,17 @@ function initHeroDeck() {
   start();
 }
 
+function initAccordions() {
+  document.querySelectorAll(".accordion-item").forEach(item => {
+    const trigger = item.querySelector(".accordion-trigger");
+    if (!trigger) return;
+    trigger.addEventListener("click", () => {
+      const isOpen = item.classList.toggle("is-open");
+      trigger.setAttribute("aria-expanded", String(isOpen));
+    });
+  });
+}
+
 function initScrollEffects() {
   const progress = document.getElementById("scroll-progress");
   const topbar = document.querySelector(".topbar");
@@ -379,6 +390,7 @@ function initScrollEffects() {
     ".step-card",
     ".feature-card",
     ".kpi-card",
+    ".faq-card",
     ".team-card",
     ".tracker-header",
     ".filter-bar"
@@ -415,6 +427,7 @@ function initScrollEffects() {
 
 document.addEventListener("DOMContentLoaded", () => {
   initAccessibility();
+  initAccordions();
   initScrollEffects();
   initHeroDeck();
   initFilters();
