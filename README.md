@@ -187,3 +187,19 @@ Active security hardening and usability improvements are tracked publicly in the
 
 - **Security & Hardening**: Tracked under [`security`](https://github.com/Keshav-Chaudhary/UsableVault/labels/security) (e.g., release build hardening, pre-auth SSH host-key verification, Keystore binding, `FLAG_SECURE`).
 - **Usability & Accessibility**: Tracked under [`usability`](https://github.com/Keshav-Chaudhary/UsableVault/labels/usability) (e.g., preference persistence, onboarding validation, TalkBack descriptions, Notes support).
+
+---
+
+## Team & Contributors
+
+Developed as part of the **USS** course project by **Group 14 — Team Balwan X Bozobros**.
+
+> **Development Attribution**: The core application architecture, cryptography, UI, and SSH integration were primarily designed and developed by [**Keshav Chaudhary**](https://github.com/Keshav-Chaudhary). Video creation, QA testing, and debugging were carried out collaboratively by the remaining group members.
+
+| Member | Email | Role |
+| :--- | :--- | :--- |
+| **Keshav Chaudhary** | `keshav23283@iiitd.ac.in` | Lead Developer & Core Architecture |
+| **Harsh** | `harsh24233@iiitd.ac.in` | Video Creation, Testing & Debugging |
+| **Krishna Saini** | `krishna24311@iiitd.ac.in` | Video Creation, Testing & Debugging |
+| **Jerovin Floyd** | `jerovin23261@iiitd.ac.in` | Video Creation, Testing & Debugging |
+| **Vishvanth Iyappan** | `vishvanth23602@iiitd.ac.in` | Video Creation, Testing & Debugging |
