@@ -366,24 +366,102 @@ h1 {
 .trust-dot.accent { background: var(--accent); }
 .trust-dot.neutral { background: var(--neutral); }
 
-/* Hero Interactive Device Deck */
-.deck-card {
-  background: var(--surface);
-  border: 1px solid var(--border-strong);
+/* Hero Floating Google-Style Device Showcase */
+.hero-deck {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.hero-stage {
+  position: relative;
+  width: 100%;
+  max-width: 440px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 12px 0 18px;
+}
+
+.stage-glow {
+  position: absolute;
+  width: 300px;
+  height: 300px;
+  border-radius: 50%;
+  background: radial-gradient(circle, var(--accent-line), transparent 70%);
+  filter: blur(36px);
+  z-index: 0;
+  pointer-events: none;
+}
+
+.peek-phone {
+  position: absolute;
+  width: 185px;
+  padding: 8px;
   border-radius: 24px;
-  padding: 20px;
-  box-shadow: var(--shadow-md);
+  background: #090b10;
+  border: 1px solid var(--border);
+  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.45);
+  opacity: 0.42;
+  z-index: 1;
+  transition: opacity 0.25s, transform 0.25s;
+  pointer-events: none;
+}
+
+.peek-phone img {
+  width: 100%;
+  height: auto;
+  display: block;
+  border-radius: 16px;
+  object-fit: contain;
+}
+
+.peek-left {
+  left: 6px;
+  transform: translateY(16px) rotate(-6deg) scale(0.92);
+}
+
+.peek-right {
+  right: 6px;
+  transform: translateY(16px) rotate(6deg) scale(0.92);
+}
+
+.deck-phone {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  max-width: 265px;
+  padding: 10px;
+  border-radius: 30px;
+  background: linear-gradient(145deg, #1b2130, #090b10);
+  border: 1px solid var(--border-strong);
+  box-shadow: 0 28px 60px rgba(0, 0, 0, 0.55), 0 0 0 1px rgba(255, 255, 255, 0.04) inset;
+}
+
+.deck-phone img {
+  width: 100%;
+  height: auto;
+  display: block;
+  border-radius: 20px;
+  object-fit: contain;
+}
+
+.deck-caption {
+  text-align: center;
+  font-size: 0.86rem;
+  color: var(--fg-muted);
+  margin: 4px 0 12px;
 }
 
 .deck-tabs {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  display: inline-flex;
   gap: 6px;
-  background: var(--bg-subtle);
+  background: var(--surface);
   padding: 5px;
-  border-radius: 12px;
+  border-radius: 999px;
   border: 1px solid var(--border);
-  margin-bottom: 16px;
+  margin-bottom: 14px;
+  box-shadow: var(--shadow-sm);
 }
 
 .deck-tab {
@@ -393,57 +471,40 @@ h1 {
   font-family: inherit;
   font-size: 0.8rem;
   font-weight: 600;
-  padding: 8px 6px;
-  border-radius: 8px;
+  padding: 7px 14px;
+  border-radius: 999px;
   cursor: pointer;
   transition: background 0.15s, color 0.15s;
 }
 .deck-tab.active {
-  background: var(--surface-2);
+  background: var(--accent-subtle);
   color: var(--accent);
-  box-shadow: var(--shadow-sm);
 }
 
-.deck-phone-wrap {
-  display: flex;
-  justify-content: center;
-  padding: 8px 0;
-}
-
-.deck-phone {
+.tech-details {
   width: 100%;
-  max-width: 245px;
-  padding: 10px;
-  border-radius: 26px;
-  background: #090b10;
-  border: 1px solid var(--border-strong);
-  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.5);
-}
-
-.deck-phone img {
-  width: 100%;
-  height: auto;
-  display: block;
-  border-radius: 16px;
-  object-fit: contain;
-}
-
-.deck-caption {
+  max-width: 360px;
   text-align: center;
-  font-size: 0.84rem;
-  color: var(--fg-muted);
-  margin: 10px 0 14px;
+  padding-top: 6px;
 }
-
-.tech-details { border-top: 1px solid var(--border); padding-top: 12px; }
 .tech-details summary {
   cursor: pointer;
-  font-size: 0.84rem;
+  font-size: 0.82rem;
   font-weight: 600;
-  color: var(--accent);
+  color: var(--fg-subtle);
 }
-.spec-list { display: grid; gap: 8px; margin-top: 12px; }
-.spec-list > div { display: flex; justify-content: space-between; gap: 12px; font-size: 0.82rem; }
+.tech-details summary:hover { color: var(--accent); }
+.spec-list {
+  display: grid;
+  gap: 8px;
+  margin-top: 12px;
+  padding: 14px 16px;
+  border-radius: 14px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  text-align: left;
+}
+.spec-list > div { display: flex; justify-content: space-between; gap: 12px; font-size: 0.8rem; }
 .spec-list dt { color: var(--fg-subtle); }
 .spec-list dd { font-weight: 600; text-align: right; }
 

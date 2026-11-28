@@ -115,36 +115,45 @@
           </div>
         </div>
 
-        <!-- Right Column: Interactive Hero Device Deck -->
+        <!-- Right Column: Floating Google-Style Device Showcase (No Boxy Card) -->
         <div class="hero-deck">
-          <div class="deck-card">
-            <div class="deck-tabs" role="tablist" aria-label="Preview app screens">
-              <button type="button" class="deck-tab active" data-shot="screenshots/5th.png" data-caption="Vault Home — All credentials in one encrypted place">Vault</button>
-              <button type="button" class="deck-tab" data-shot="screenshots/9th.png" data-caption="Password Maker — Strong random passwords in one tap">Generator</button>
-              <button type="button" class="deck-tab" data-shot="screenshots/7th.png" data-caption="Security Audit — Spot weak or repeated passwords">Audit</button>
-              <button type="button" class="deck-tab" data-shot="screenshots/8th.png" data-caption="Add Login or Server SSH Access by folder">Add Item</button>
+          <div class="hero-stage">
+            <div class="stage-glow" aria-hidden="true"></div>
+
+            <!-- Subtle background peek phones for depth -->
+            <div class="peek-phone peek-left" aria-hidden="true">
+              <img src="screenshots/9th.png" alt="" />
+            </div>
+            <div class="peek-phone peek-right" aria-hidden="true">
+              <img src="screenshots/7th.png" alt="" />
             </div>
 
-            <div class="deck-phone-wrap">
-              <div class="deck-phone">
-                <img id="deck-img" src="screenshots/5th.png" alt="UsableVault Android App Preview" />
-              </div>
+            <!-- Primary Center Floating Phone -->
+            <div class="deck-phone">
+              <img id="deck-img" src="screenshots/5th.png" alt="UsableVault Android App Preview" />
             </div>
-
-            <p id="deck-caption" class="deck-caption">Vault Home — All credentials in one encrypted place</p>
-
-            <details class="tech-details">
-              <summary>Technical Specifications (For Developers)</summary>
-              <dl class="spec-list">
-                <div><dt>Release Tag</dt><dd id="spec-version" class="mono">v1.0.0-ssh-beta</dd></div>
-                <div><dt>Package ID</dt><dd class="mono">com.usablevault.app</dd></div>
-                <div><dt>Android SDK</dt><dd>API 26 (Android 8.0) – API 37</dd></div>
-                <div><dt>Database</dt><dd>Room + SQLCipher 4.6.0 (AES-256)</dd></div>
-                <div><dt>Key Derivation</dt><dd>PBKDF2-HMAC-SHA256 (600,000 rounds)</dd></div>
-                <div><dt>SSH Transport</dt><dd>JSch 0.2.23</dd></div>
-              </dl>
-            </details>
           </div>
+
+          <p id="deck-caption" class="deck-caption">Vault Home — All credentials in one encrypted place</p>
+
+          <div class="deck-tabs" role="tablist" aria-label="Preview app screens">
+            <button type="button" class="deck-tab active" data-shot="screenshots/5th.png" data-caption="Vault Home — All credentials in one encrypted place">Vault</button>
+            <button type="button" class="deck-tab" data-shot="screenshots/9th.png" data-caption="Password Maker — Strong random passwords in one tap">Generator</button>
+            <button type="button" class="deck-tab" data-shot="screenshots/7th.png" data-caption="Security Audit — Spot weak or repeated passwords">Audit</button>
+            <button type="button" class="deck-tab" data-shot="screenshots/8th.png" data-caption="Add Login or Server SSH Access by folder">Add Item</button>
+          </div>
+
+          <details class="tech-details">
+            <summary>Technical Specifications (For Developers)</summary>
+            <dl class="spec-list">
+              <div><dt>Release Tag</dt><dd id="spec-version" class="mono">v1.0.0-ssh-beta</dd></div>
+              <div><dt>Package ID</dt><dd class="mono">com.usablevault.app</dd></div>
+              <div><dt>Android SDK</dt><dd>API 26 (Android 8.0) – API 37</dd></div>
+              <div><dt>Database</dt><dd>Room + SQLCipher 4.6.0 (AES-256)</dd></div>
+              <div><dt>Key Derivation</dt><dd>PBKDF2-HMAC-SHA256 (600,000 rounds)</dd></div>
+              <div><dt>SSH Transport</dt><dd>JSch 0.2.23</dd></div>
+            </dl>
+          </details>
         </div>
       </div>
     </section>
