@@ -469,8 +469,33 @@ function initScrollEffects() {
   targets.forEach(el => observer.observe(el));
 }
 
+function initMobileMenu() {
+  const btn = document.getElementById("mobile-menu-btn");
+  const drawer = document.getElementById("mobile-drawer");
+  if (!btn || !drawer) return;
+
+  const openIcon = btn.querySelector(".menu-icon-open");
+  const closeIcon = btn.querySelector(".menu-icon-close");
+
+  function setOpen(open) {
+    drawer.classList.toggle("is-open", open);
+    btn.setAttribute("aria-expanded", String(open));
+    if (openIcon) openIcon.classList.toggle("hidden", open);
+    if (closeIcon) closeIcon.classList.toggle("hidden", !open);
+  }
+
+  btn.addEventListener("click", () => {
+    setOpen(!drawer.classList.contains("is-open"));
+  });
+
+  drawer.querySelectorAll(".mobile-nav-link").forEach(link => {
+    link.addEventListener("click", () => setOpen(false));
+  });
+}
+
 document.addEventListener("DOMContentLoaded", () => {
   initAccessibility();
+  initMobileMenu();
   initAccordions();
   initScrollEffects();
   initHeroDeck();

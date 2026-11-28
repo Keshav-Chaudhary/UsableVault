@@ -11,8 +11,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Outfit:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=202611282126" />
-  <link rel="stylesheet" href="animations.css?v=202611282126" />
+  <link rel="stylesheet" href="styles.css?v=202611282128" />
+  <link rel="stylesheet" href="animations.css?v=202611282128" />
 </head>
 <body>
   <div id="scroll-progress" class="scroll-progress" aria-hidden="true"></div>
@@ -53,8 +53,33 @@
           <svg id="theme-icon-moon" class="hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
           <span id="theme-label">Light</span>
         </button>
+
+        <button id="mobile-menu-btn" class="mobile-menu-btn" type="button" aria-label="Open navigation menu" aria-expanded="false" aria-controls="mobile-drawer">
+          <svg class="menu-icon-open" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+          <svg class="menu-icon-close hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
       </div>
     </div>
+
+    <!-- Mobile Slide-Down Navigation Drawer -->
+    <nav id="mobile-drawer" class="mobile-drawer" aria-label="Mobile navigation">
+      <div class="container mobile-drawer-inner">
+        <a href="#download" class="mobile-nav-link">Download App</a>
+        <a href="#screenshots" class="mobile-nav-link">App Screens</a>
+        <a href="#how-to-install" class="mobile-nav-link">Install Guide</a>
+        <a href="#faq" class="mobile-nav-link">Common Questions</a>
+        <a href="#tracker" class="mobile-nav-link">Live Known Issues</a>
+        <a href="#team" class="mobile-nav-link">Team</a>
+        <div class="mobile-drawer-tools">
+          <span class="mobile-tools-label">Text Size</span>
+          <div class="text-size-group mobile-size-group" role="group" aria-label="Mobile text size">
+            <button type="button" class="size-btn active" data-size="normal">A</button>
+            <button type="button" class="size-btn" data-size="large">A+</button>
+            <button type="button" class="size-btn" data-size="xlarge">A++</button>
+          </div>
+        </div>
+      </div>
+    </nav>
   </header>
 
   <main id="main-content">
@@ -527,6 +552,6 @@
     </div>
   </div>
 
-  <script src="app.js?v=202611282126"></script>
+  <script src="app.js?v=202611282128"></script>
 </body>
 </html>
