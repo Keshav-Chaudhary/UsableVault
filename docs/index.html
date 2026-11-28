@@ -1,16 +1,18 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="light">
+<html lang="en" data-theme="light" data-textsize="normal">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>UsableVault — Zero-Trust Android Password Manager & SSH Terminal</title>
-  <meta name="description" content="Download UsableVault v1.0 (SSH Beta) for Android. Zero-trust local password manager with SQLCipher AES-256 encryption, PBKDF2-HMAC-SHA256, and native SSH terminal, plus live GitHub issue tracker." />
+  <title>UsableVault — Simple, Safe Password Manager for Android</title>
+  <meta name="description" content="Download UsableVault for Android. Keep your passwords, cards, and server logins safely locked on your own phone—no cloud, no ads, no tracking." />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
+  <a href="#main-content" class="skip-link">Skip to main content</a>
+
   <!-- Top Navigation -->
   <header class="topbar">
     <div class="container topbar-inner">
@@ -23,218 +25,274 @@
           </svg>
         </div>
         <span class="brand-name">UsableVault</span>
-        <span class="beta-pill">SSH Beta</span>
+        <span class="beta-pill">Beta</span>
       </a>
 
-      <nav class="nav-links" aria-label="Primary Navigation">
+      <nav class="nav-links" aria-label="Page sections">
         <a href="#download">Download</a>
-        <a href="#security">Architecture</a>
-        <a href="#tracker">Live Bug Tracker</a>
-        <a href="#team">Team</a>
-        <a href="https://github.com/Keshav-Chaudhary/UsableVault" target="_blank" rel="noopener noreferrer" class="nav-external">GitHub ↗</a>
+        <a href="#how-to-install">How to Install</a>
+        <a href="#why-usablevault">Why UsableVault</a>
+        <a href="#tracker">Known Issues</a>
+        <a href="#team">Our Team</a>
       </nav>
 
       <div class="topbar-actions">
-        <button id="theme-toggle" class="icon-btn" type="button" aria-label="Toggle dark mode" title="Toggle theme">
+        <div class="text-size-group" role="group" aria-label="Text size">
+          <button type="button" class="size-btn active" data-size="normal" title="Normal text size">A</button>
+          <button type="button" class="size-btn" data-size="large" title="Large text size">A+</button>
+          <button type="button" class="size-btn" data-size="xlarge" title="Extra large text size">A++</button>
+        </div>
+
+        <button id="theme-toggle" class="theme-btn" type="button" aria-label="Switch color theme">
           <svg id="theme-icon-sun" class="hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></svg>
           <svg id="theme-icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+          <span id="theme-label">Dark</span>
         </button>
       </div>
     </div>
   </header>
 
-  <main>
+  <main id="main-content">
     <!-- Hero & Beta Download Section -->
     <section id="download" class="hero">
       <div class="container hero-grid">
         <div class="hero-content">
           <div class="eyebrow">
-            <span class="dot-live"></span>
-            <span id="release-badge-text">v1.0.0-ssh-beta • Android 8.0+ (API 26–37)</span>
+            <span class="dot-live" aria-hidden="true"></span>
+            <span id="release-badge-text">Free Beta • Works on Android 8.0 and newer</span>
           </div>
-          <h1>Zero-trust secrets &amp; native SSH, built for Android.</h1>
+          <h1>Keep all your passwords safe, right on your own phone.</h1>
           <p class="hero-subtitle">
-            Store passwords, cards, passkeys, and server credentials in an on-device
-            <strong>SQLCipher AES-256</strong> vault, and launch direct SSH terminal sessions with zero cloud sync or telemetry.
+            UsableVault is a free, private password keeper for Android. Your logins, cards, and server passwords stay locked on your device—<strong>no accounts to sign up for, no ads, and no cloud tracking.</strong>
           </p>
 
           <div class="download-actions">
             <a id="btn-primary-apk" href="https://github.com/Keshav-Chaudhary/UsableVault/releases/download/v1.0.0-ssh-beta/UsableVault-SSH-Beta.apk" class="btn btn-primary">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
               <div>
-                <span class="btn-title">Download SSH Beta APK</span>
-                <span id="primary-apk-meta" class="btn-sub">UsableVault-SSH-Beta.apk • 47.5 MB</span>
+                <span class="btn-title">Download App for Android</span>
+                <span id="primary-apk-meta" class="btn-sub">Recommended (Beta) • 47.5 MB</span>
               </div>
             </a>
 
             <a id="btn-secondary-apk" href="https://github.com/Keshav-Chaudhary/UsableVault/releases/download/v1.0.0-ssh-beta/UsableVault-Release-Signed.apk" class="btn btn-secondary">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
               <div>
-                <span class="btn-title">Release Signed APK</span>
-                <span id="secondary-apk-meta" class="btn-sub">UsableVault-Release-Signed.apk • 39.6 MB</span>
+                <span class="btn-title">Download Signed Build</span>
+                <span id="secondary-apk-meta" class="btn-sub">Alternative APK • 39.6 MB</span>
               </div>
             </a>
           </div>
 
+          <p class="beta-note">
+            <strong>Beta Notice:</strong> This app is currently in testing. Please check the <a href="#tracker">Known Issues</a> list below before using it for critical accounts.
+          </p>
+
           <div class="hero-meta-links">
-            <a href="https://github.com/Keshav-Chaudhary/UsableVault/releases/tag/v1.0.0-ssh-beta" target="_blank" rel="noopener noreferrer">View Release Notes ↗</a>
-            <span>•</span>
-            <a href="https://github.com/Keshav-Chaudhary/UsableVault/blob/main/submission/UsableVault-User-Guide.md" target="_blank" rel="noopener noreferrer">User Guide &amp; Security Manual ↗</a>
-            <span>•</span>
-            <a href="#tracker">Inspect Known Issues ↓</a>
+            <a href="https://github.com/Keshav-Chaudhary/UsableVault/blob/main/submission/UsableVault-User-Guide.md" target="_blank" rel="noopener noreferrer">Read User Guide ↗</a>
+            <span aria-hidden="true">•</span>
+            <a href="https://github.com/Keshav-Chaudhary/UsableVault/releases/tag/v1.0.0-ssh-beta" target="_blank" rel="noopener noreferrer">Release Notes ↗</a>
+            <span aria-hidden="true">•</span>
+            <a href="https://github.com/Keshav-Chaudhary/UsableVault" target="_blank" rel="noopener noreferrer">Source Code on GitHub ↗</a>
           </div>
         </div>
 
-        <!-- Download Spec & Install Card -->
-        <aside class="spec-card">
+        <!-- Friendly Summary Card -->
+        <aside class="spec-card" aria-label="App quick facts">
           <div class="spec-header">
-            <span class="spec-label">BETA BUILD SPECIFICATIONS</span>
-            <span class="status-chip status-beta">Beta Channel</span>
+            <span class="spec-label">AT A GLANCE</span>
+            <span class="status-chip status-beta">Free &amp; Private</span>
           </div>
-          <dl class="spec-list">
-            <div>
-              <dt>Version</dt>
-              <dd id="spec-version">v1.0.0-ssh-beta</dd>
-            </div>
-            <div>
-              <dt>Package ID</dt>
-              <dd class="mono">com.usablevault.app</dd>
-            </div>
-            <div>
-              <dt>Min / Target SDK</dt>
-              <dd>Android 8.0 (API 26) / API 37</dd>
-            </div>
-            <div>
-              <dt>Encryption</dt>
-              <dd>SQLCipher 4.6.0 · PBKDF2 (600k)</dd>
-            </div>
-            <div>
-              <dt>SSH Engine</dt>
-              <dd>JSch 0.2.23</dd>
-            </div>
-          </dl>
-          <div class="install-steps">
-            <h3>Quick Sideloading Guide</h3>
-            <ol>
-              <li>Download the <code>.apk</code> file to your Android device.</li>
-              <li>Enable <strong>Install unknown apps</strong> for your browser or file manager in Settings.</li>
-              <li>Open the APK and tap <strong>Install</strong>.</li>
-            </ol>
-          </div>
+          <ul class="glance-list">
+            <li>
+              <span class="glance-icon" aria-hidden="true">🔒</span>
+              <div>
+                <strong>100% Stored on Your Phone</strong>
+                <span>Your passwords never leave your device or go to any company server.</span>
+              </div>
+            </li>
+            <li>
+              <span class="glance-icon" aria-hidden="true">✨</span>
+              <div>
+                <strong>Easy Password Maker</strong>
+                <span>Create strong, hard-to-guess passwords with one tap.</span>
+              </div>
+            </li>
+            <li>
+              <span class="glance-icon" aria-hidden="true">🛡️</span>
+              <div>
+                <strong>Password Health Check</strong>
+                <span>Spots weak or repeated passwords so you can update them.</span>
+              </div>
+            </li>
+            <li>
+              <span class="glance-icon" aria-hidden="true">💻</span>
+              <div>
+                <strong>Built-in SSH Terminal</strong>
+                <span>For developers &amp; IT users: connect straight to your Linux servers.</span>
+              </div>
+            </li>
+          </ul>
+
+          <details class="tech-details">
+            <summary>For Tech-Savvy Users (Technical Specs)</summary>
+            <dl class="spec-list">
+              <div><dt>Version</dt><dd id="spec-version">v1.0.0-ssh-beta</dd></div>
+              <div><dt>Package ID</dt><dd class="mono">com.usablevault.app</dd></div>
+              <div><dt>Android SDK</dt><dd>API 26 (Android 8.0) – API 37</dd></div>
+              <div><dt>Database</dt><dd>Room + SQLCipher 4.6.0 (AES-256)</dd></div>
+              <div><dt>Key Derivation</dt><dd>PBKDF2-HMAC-SHA256 (600,000 rounds)</dd></div>
+              <div><dt>SSH Client</dt><dd>JSch 0.2.23</dd></div>
+            </dl>
+          </details>
         </aside>
       </div>
     </section>
 
-    <!-- Architecture & Security Highlights -->
-    <section id="security" class="section section-alt">
+    <!-- Step-by-step Install Guide for Everyone -->
+    <section id="how-to-install" class="section section-alt">
       <div class="container">
         <div class="section-head">
-          <span class="section-kicker">ARCHITECTURE</span>
-          <h2>Engineered for local-first security</h2>
-          <p>Built with modern Jetpack Compose, Material 3, Room, and defense-in-depth cryptography.</p>
+          <span class="section-kicker">EASY SETUP</span>
+          <h2>How to install on your Android phone</h2>
+          <p>Because this beta version is downloaded directly from here instead of the Google Play Store, just follow these 3 simple steps:</p>
+        </div>
+
+        <div class="steps-grid">
+          <div class="step-card">
+            <div class="step-num">1</div>
+            <h3>Download the file</h3>
+            <p>Tap the blue <strong>Download App for Android</strong> button above. Wait a few seconds for the file to finish downloading.</p>
+          </div>
+          <div class="step-card">
+            <div class="step-num">2</div>
+            <h3>Allow your phone to install it</h3>
+            <p>Tap the downloaded file. If your phone says <em>"For your security, your phone isn't allowed to install unknown apps"</em>, tap <strong>Settings</strong> and turn on <strong>Allow from this source</strong>.</p>
+          </div>
+          <div class="step-card">
+            <div class="step-num">3</div>
+            <h3>Tap Install &amp; create your Master Password</h3>
+            <p>Tap <strong>Install</strong>, open UsableVault, and pick one strong Master Password that only you know.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Why UsableVault -->
+    <section id="why-usablevault" class="section">
+      <div class="container">
+        <div class="section-head">
+          <span class="section-kicker">EVERYDAY FEATURES</span>
+          <h2>Simple for beginners, powerful for pros</h2>
+          <p>Designed to be easy to read and navigate for all age groups, with accessibility and privacy built in.</p>
         </div>
 
         <div class="feature-grid">
           <article class="feature-card">
-            <div class="feature-icon blue">
+            <div class="feature-icon blue" aria-hidden="true">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
             </div>
-            <h3>SQLCipher AES-256</h3>
-            <p>All vault entries are persisted locally inside an encrypted Room database (<code>usable_vault.db</code>) with zero cloud sync.</p>
+            <h3>Locked Like a Safe</h3>
+            <p>Everything you save is scrambled and locked behind your single Master Password. Nobody else can read it.</p>
           </article>
 
           <article class="feature-card">
-            <div class="feature-icon green">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3m-3.5 3.5L19 4"/></svg>
+            <div class="feature-icon green" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
             </div>
-            <h3>PBKDF2-HMAC-SHA256</h3>
-            <p>Master keys are derived using 600,000 PBKDF2 iterations, per-vault random salts, and AES-256-GCM key wrapping.</p>
+            <h3>Find Anything Fast</h3>
+            <p>Search by website name, username, or category (Work, Personal, Logins) in an instant.</p>
           </article>
 
           <article class="feature-card">
-            <div class="feature-icon purple">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/></svg>
-            </div>
-            <h3>Native SSH Terminal</h3>
-            <p>Launch direct outbound SSH sessions to VMs and Linux servers from your vault using JSch with host-key tracking.</p>
-          </article>
-
-          <article class="feature-card">
-            <div class="feature-icon amber">
+            <div class="feature-icon amber" aria-hidden="true">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M9 12l2 2 4-4"/></svg>
             </div>
-            <h3>Audit &amp; Password Gen</h3>
-            <p>Inspect password strength and reuse across stored credentials, and generate high-entropy secrets on-device.</p>
+            <h3>Safety Checkup</h3>
+            <p>Automatically checks if any of your passwords are too short or used on more than one website.</p>
+          </article>
+
+          <article class="feature-card">
+            <div class="feature-icon purple" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/></svg>
+            </div>
+            <h3>Direct Server Access</h3>
+            <p>IT professionals and students can save server details and open an SSH terminal right inside the app.</p>
           </article>
         </div>
       </div>
     </section>
 
-    <!-- Live GitHub Bug Tracker -->
-    <section id="tracker" class="section">
+    <!-- Live Bug Tracker -->
+    <section id="tracker" class="section section-alt">
       <div class="container">
         <div class="tracker-header">
           <div>
-            <span class="section-kicker">TRANSPARENCY &amp; QA</span>
-            <h2>Live Bug Tracker</h2>
-            <p>Real-time issues synchronized directly from <a href="https://github.com/Keshav-Chaudhary/UsableVault/issues" target="_blank" rel="noopener noreferrer">GitHub Issues</a>.</p>
+            <span class="section-kicker">OPEN &amp; HONEST PROGRESS</span>
+            <h2>Known Issues &amp; Fix Tracker</h2>
+            <p>This list updates live from our <a href="https://github.com/Keshav-Chaudhary/UsableVault/issues" target="_blank" rel="noopener noreferrer">GitHub Issue Tracker</a> so you can see every bug we're fixing.</p>
           </div>
-          <button id="refresh-issues" class="btn btn-outline" type="button">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
-            Refresh Live Data
-          </button>
+          <div class="tracker-actions">
+            <a href="https://github.com/Keshav-Chaudhary/UsableVault/issues/new" target="_blank" rel="noopener noreferrer" class="btn btn-outline">
+              Report a Bug ↗
+            </a>
+            <button id="refresh-issues" class="btn btn-outline" type="button">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
+              Refresh
+            </button>
+          </div>
         </div>
 
         <!-- KPI Summary Cards -->
         <div class="kpi-grid">
           <div class="kpi-card">
-            <span class="kpi-label">Open Issues</span>
+            <span class="kpi-label">Still Fixing</span>
             <strong id="kpi-open" class="kpi-value">—</strong>
           </div>
           <div class="kpi-card">
-            <span class="kpi-label">Security</span>
+            <span class="kpi-label">Security Fixes</span>
             <strong id="kpi-security" class="kpi-value text-danger">—</strong>
           </div>
           <div class="kpi-card">
-            <span class="kpi-label">Usability</span>
+            <span class="kpi-label">Ease-of-Use Fixes</span>
             <strong id="kpi-usability" class="kpi-value text-primary">—</strong>
           </div>
           <div class="kpi-card">
-            <span class="kpi-label">Critical / High</span>
+            <span class="kpi-label">High Priority</span>
             <strong id="kpi-high" class="kpi-value text-amber">—</strong>
           </div>
           <div class="kpi-card">
-            <span class="kpi-label">Resolved (Closed)</span>
+            <span class="kpi-label">Fixed!</span>
             <strong id="kpi-closed" class="kpi-value text-success">—</strong>
           </div>
         </div>
 
         <!-- Filter Controls -->
         <div class="filter-bar">
-          <div class="pill-group" role="group" aria-label="Filter by category">
-            <button class="filter-pill active" data-category="all" type="button">All</button>
+          <div class="pill-group" role="group" aria-label="Filter by type">
+            <button class="filter-pill active" data-category="all" type="button">Show All</button>
             <button class="filter-pill" data-category="security" type="button">Security</button>
-            <button class="filter-pill" data-category="usability" type="button">Usability</button>
+            <button class="filter-pill" data-category="usability" type="button">Ease of Use</button>
           </div>
 
           <div class="filter-controls">
-            <select id="severity-filter" aria-label="Filter by severity">
-              <option value="all">All Severities</option>
-              <option value="severity: critical">Critical</option>
-              <option value="severity: high">High</option>
-              <option value="severity: medium">Medium</option>
-              <option value="severity: low">Low</option>
+            <select id="severity-filter" aria-label="Filter by priority">
+              <option value="all">Any Priority</option>
+              <option value="severity: critical">Critical Priority</option>
+              <option value="severity: high">High Priority</option>
+              <option value="severity: medium">Medium Priority</option>
+              <option value="severity: low">Low Priority</option>
             </select>
 
-            <select id="state-filter" aria-label="Filter by state">
-              <option value="open">Open</option>
-              <option value="closed">Closed</option>
-              <option value="all">All States</option>
+            <select id="state-filter" aria-label="Filter by status">
+              <option value="open">Still Open</option>
+              <option value="closed">Already Fixed</option>
+              <option value="all">Open &amp; Fixed</option>
             </select>
 
             <div class="search-box">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-              <input id="issue-search" type="search" placeholder="Search #id or keyword..." aria-label="Search issues" />
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+              <input id="issue-search" type="search" placeholder="Search topic or #number..." aria-label="Search known issues" />
             </div>
           </div>
         </div>
@@ -246,17 +304,17 @@
     </section>
 
     <!-- Team & Attribution -->
-    <section id="team" class="section section-alt">
+    <section id="team" class="section">
       <div class="container">
         <div class="section-head">
           <span class="section-kicker">GROUP 14 • TEAM BALWAN X BOZOBROS</span>
-          <h2>Project Team &amp; Attribution</h2>
-          <p>Core application architecture, cryptography, UI, and SSH integration were primarily developed by <strong>Keshav Chaudhary</strong>, with video creation, QA testing, and debugging contributed by the team.</p>
+          <h2>Meet the Team</h2>
+          <p>UsableVault was built as a university project. The app itself was primarily developed by <strong>Keshav Chaudhary</strong>, while video creation, testing, and debugging were done together with the rest of the team.</p>
         </div>
 
         <div class="team-grid">
           <div class="team-card lead">
-            <div class="avatar">KC</div>
+            <div class="avatar" aria-hidden="true">KC</div>
             <div>
               <h3>Keshav Chaudhary</h3>
               <p class="role">Lead Developer &amp; Core Architecture</p>
@@ -264,7 +322,7 @@
             </div>
           </div>
           <div class="team-card">
-            <div class="avatar">H</div>
+            <div class="avatar" aria-hidden="true">H</div>
             <div>
               <h3>Harsh</h3>
               <p class="role">Video Creation, Testing &amp; Debugging</p>
@@ -272,7 +330,7 @@
             </div>
           </div>
           <div class="team-card">
-            <div class="avatar">KS</div>
+            <div class="avatar" aria-hidden="true">KS</div>
             <div>
               <h3>Krishna Saini</h3>
               <p class="role">Video Creation, Testing &amp; Debugging</p>
@@ -280,7 +338,7 @@
             </div>
           </div>
           <div class="team-card">
-            <div class="avatar">JF</div>
+            <div class="avatar" aria-hidden="true">JF</div>
             <div>
               <h3>Jerovin Floyd</h3>
               <p class="role">Video Creation, Testing &amp; Debugging</p>
@@ -288,7 +346,7 @@
             </div>
           </div>
           <div class="team-card">
-            <div class="avatar">VI</div>
+            <div class="avatar" aria-hidden="true">VI</div>
             <div>
               <h3>Vishvanth Iyappan</h3>
               <p class="role">Video Creation, Testing &amp; Debugging</p>
@@ -304,9 +362,10 @@
     <div class="container footer-inner">
       <p><strong>UsableVault</strong> • Group 14 (Team Balwan X Bozobros)</p>
       <div class="footer-links">
-        <a href="https://github.com/Keshav-Chaudhary/UsableVault" target="_blank" rel="noopener noreferrer">Repository</a>
-        <a href="https://github.com/Keshav-Chaudhary/UsableVault/releases" target="_blank" rel="noopener noreferrer">Releases</a>
-        <a href="https://github.com/Keshav-Chaudhary/UsableVault/issues" target="_blank" rel="noopener noreferrer">Issues</a>
+        <a href="https://github.com/Keshav-Chaudhary/UsableVault" target="_blank" rel="noopener noreferrer">GitHub</a>
+        <a href="https://github.com/Keshav-Chaudhary/UsableVault/releases" target="_blank" rel="noopener noreferrer">Downloads</a>
+        <a href="https://github.com/Keshav-Chaudhary/UsableVault/issues" target="_blank" rel="noopener noreferrer">Known Issues</a>
+        <a href="https://github.com/Keshav-Chaudhary/UsableVault/blob/main/submission/UsableVault-User-Guide.md" target="_blank" rel="noopener noreferrer">User Guide</a>
       </div>
     </div>
   </footer>

@@ -21,9 +21,7 @@ async function loadLatestRelease() {
     if (!res.ok) return;
     const rel = await res.json();
 
-    const badge = document.getElementById("release-badge-text");
     const specVer = document.getElementById("spec-version");
-    if (badge && rel.tag_name) badge.textContent = `${rel.tag_name} • Android 8.0+ (API 26–37)`;
     if (specVer && rel.tag_name) specVer.textContent = rel.tag_name;
 
     if (Array.isArray(rel.assets)) {
@@ -34,13 +32,13 @@ async function loadLatestRelease() {
         const btn = document.getElementById("btn-primary-apk");
         const meta = document.getElementById("primary-apk-meta");
         if (btn) btn.href = sshBeta.browser_download_url;
-        if (meta) meta.textContent = `${sshBeta.name} • ${formatBytes(sshBeta.size)}`;
+        if (meta) meta.textContent = `Recommended (Beta) • ${formatBytes(sshBeta.size)}`;
       }
       if (signed) {
         const btn2 = document.getElementById("btn-secondary-apk");
         const meta2 = document.getElementById("secondary-apk-meta");
         if (btn2) btn2.href = signed.browser_download_url;
-        if (meta2) meta2.textContent = `${signed.name} • ${formatBytes(signed.size)}`;
+        if (meta2) meta2.textContent = `Alternative APK • ${formatBytes(signed.size)}`;
       }
     }
   } catch (_) {
@@ -68,6 +66,17 @@ function updateKpis(allIssues) {
   document.getElementById("kpi-usability").textContent = usability.length;
   document.getElementById("kpi-high").textContent = critHigh.length;
   document.getElementById("kpi-closed").textContent = closed.length;
+}
+
+function friendlyLabelText(name) {
+  const n = name.toLowerCase();
+  if (n === "security") return "Security";
+  if (n === "usability") return "Ease of Use";
+  if (n === "severity: critical") return "Critical Priority";
+  if (n === "severity: high") return "High Priority";
+  if (n === "severity: medium") return "Medium Priority";
+  if (n === "severity: low") return "Low Priority";
+  return name;
 }
 
 function labelClass(name) {
@@ -114,10 +123,10 @@ function renderIssues() {
       );
     });
 
-  status.textContent = `Showing ${filtered.length} issue${filtered.length === 1 ? "" : "s"}`;
+  status.textContent = `Showing ${filtered.length} ${filtered.length === 1 ? "item" : "items"}`;
 
   if (filtered.length === 0) {
-    list.innerHTML = `<div class="issue-card"><div class="issue-main">No matching issues found for the current filters.</div></div>`;
+    list.innerHTML = `<div class="issue-card"><div class="issue-main">No matching issues found. Try clearing your search or changing filters.</div></div>`;
     return;
   }
 
@@ -125,9 +134,10 @@ function renderIssues() {
     .map(issue => {
       const labelsHtml = (issue.labels || [])
         .filter(l => l.name.toLowerCase() !== "bug")
-        .map(l => `<span class="label-chip ${labelClass(l.name)}">${escapeHtml(l.name)}</span>`)
+        .map(l => `<span class="label-chip ${labelClass(l.name)}">${escapeHtml(friendlyLabelText(l.name))}</span>`)
         .join("");
-      const stateBadge = `<span class="label-chip ${issue.state === "open" ? "lbl-state-open" : "lbl-state-closed"}">${issue.state}</span>`;
+      const stateText = issue.state === "open" ? "Still Open" : "Fixed";
+      const stateBadge = `<span class="label-chip ${issue.state === "open" ? "lbl-state-open" : "lbl-state-closed"}">${stateText}</span>`;
       return `
         <article class="issue-card">
           <div class="issue-main">
@@ -140,7 +150,7 @@ function renderIssues() {
               ${labelsHtml}
             </div>
           </div>
-          <a class="issue-link" href="${issue.html_url}" target="_blank" rel="noopener noreferrer">View ↗</a>
+          <a class="issue-link" href="${issue.html_url}" target="_blank" rel="noopener noreferrer">Details ↗</a>
         </article>
       `;
     })
@@ -149,7 +159,7 @@ function renderIssues() {
 
 async function loadIssues() {
   const status = document.getElementById("issues-status");
-  status.textContent = "Syncing live issues from GitHub...";
+  status.textContent = "Loading live issues from GitHub...";
   try {
     const res = await fetch(`${API_BASE}/issues?state=all&per_page=100`);
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
@@ -157,27 +167,46 @@ async function loadIssues() {
     updateKpis(state.issues);
     renderIssues();
   } catch (err) {
-    status.innerHTML = `Unable to fetch live issues (${escapeHtml(err.message)}). <a href="https://github.com/${REPO}/issues" target="_blank" rel="noopener noreferrer">Open GitHub Issues ↗</a>`;
+    status.innerHTML = `Could not load live issues right now (${escapeHtml(err.message)}). <a href="https://github.com/${REPO}/issues" target="_blank" rel="noopener noreferrer">View on GitHub ↗</a>`;
   }
 }
 
-function initTheme() {
-  const saved = localStorage.getItem("uv-theme") || "light";
-  document.documentElement.setAttribute("data-theme", saved);
-  updateThemeIcon(saved);
+function initAccessibility() {
+  const savedTheme = localStorage.getItem("uv-theme") || "light";
+  document.documentElement.setAttribute("data-theme", savedTheme);
+  updateThemeUi(savedTheme);
 
   document.getElementById("theme-toggle").addEventListener("click", () => {
     const current = document.documentElement.getAttribute("data-theme");
     const next = current === "dark" ? "light" : "dark";
     document.documentElement.setAttribute("data-theme", next);
     localStorage.setItem("uv-theme", next);
-    updateThemeIcon(next);
+    updateThemeUi(next);
+  });
+
+  const savedSize = localStorage.getItem("uv-textsize") || "normal";
+  applyTextSize(savedSize);
+
+  document.querySelectorAll(".size-btn").forEach(btn => {
+    btn.addEventListener("click", () => {
+      const size = btn.dataset.size;
+      localStorage.setItem("uv-textsize", size);
+      applyTextSize(size);
+    });
   });
 }
 
-function updateThemeIcon(theme) {
+function applyTextSize(size) {
+  document.documentElement.setAttribute("data-textsize", size);
+  document.querySelectorAll(".size-btn").forEach(b => {
+    b.classList.toggle("active", b.dataset.size === size);
+  });
+}
+
+function updateThemeUi(theme) {
   document.getElementById("theme-icon-sun").classList.toggle("hidden", theme !== "dark");
   document.getElementById("theme-icon-moon").classList.toggle("hidden", theme === "dark");
+  document.getElementById("theme-label").textContent = theme === "dark" ? "Light" : "Dark";
 }
 
 function initFilters() {
@@ -211,7 +240,7 @@ function initFilters() {
 }
 
 document.addEventListener("DOMContentLoaded", () => {
-  initTheme();
+  initAccessibility();
   initFilters();
   loadLatestRelease();
   loadIssues();
