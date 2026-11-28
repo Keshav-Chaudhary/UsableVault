@@ -414,6 +414,7 @@ h1 {
   display: block;
   border-radius: 16px;
   object-fit: contain;
+  transition: opacity 0.45s ease;
 }
 
 .peek-left {
@@ -430,7 +431,7 @@ h1 {
   position: relative;
   z-index: 2;
   width: 100%;
-  max-width: 265px;
+  max-width: 270px;
   padding: 10px;
   border-radius: 30px;
   background: linear-gradient(145deg, #1b2130, #090b10);
@@ -444,41 +445,13 @@ h1 {
   display: block;
   border-radius: 20px;
   object-fit: contain;
+  transition: opacity 0.45s ease, transform 0.45s ease;
 }
 
-.deck-caption {
-  text-align: center;
-  font-size: 0.86rem;
-  color: var(--fg-muted);
-  margin: 4px 0 12px;
-}
-
-.deck-tabs {
-  display: inline-flex;
-  gap: 6px;
-  background: var(--surface);
-  padding: 5px;
-  border-radius: 999px;
-  border: 1px solid var(--border);
-  margin-bottom: 14px;
-  box-shadow: var(--shadow-sm);
-}
-
-.deck-tab {
-  border: none;
-  background: transparent;
-  color: var(--fg-subtle);
-  font-family: inherit;
-  font-size: 0.8rem;
-  font-weight: 600;
-  padding: 7px 14px;
-  border-radius: 999px;
-  cursor: pointer;
-  transition: background 0.15s, color 0.15s;
-}
-.deck-tab.active {
-  background: var(--accent-subtle);
-  color: var(--accent);
+.deck-phone img.is-fading,
+.peek-phone img.is-fading {
+  opacity: 0.25;
+  transform: scale(0.985);
 }
 
 .tech-details {
