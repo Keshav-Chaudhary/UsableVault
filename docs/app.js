@@ -178,14 +178,45 @@ async function loadIssues() {
   const refreshBtn = document.getElementById("refresh-issues");
   if (refreshBtn) refreshBtn.classList.add("is-spinning");
   status.textContent = "Loading live issues from GitHub...";
+
   try {
     const res = await fetch(`${API_BASE}/issues?state=all&per_page=100`);
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
-    state.issues = await res.json();
+    const data = await res.json();
+    state.issues = data;
+    try {
+      localStorage.setItem("uv-issues-cache", JSON.stringify(data));
+    } catch (_) {}
     updateKpis(state.issues);
     renderIssues();
   } catch (err) {
-    status.innerHTML = `Could not load live issues right now (${escapeHtml(err.message)}). <a href="https://github.com/${REPO}/issues" target="_blank" rel="noopener noreferrer">View on GitHub ↗</a>`;
+    // Fallback 1: localStorage cache, Fallback 2: bundled docs/issues.json snapshot
+    let loaded = false;
+    try {
+      const cached = localStorage.getItem("uv-issues-cache");
+      if (cached) {
+        state.issues = JSON.parse(cached);
+        loaded = true;
+      }
+    } catch (_) {}
+
+    if (!loaded) {
+      try {
+        const snapRes = await fetch("issues.json?v=202611282124");
+        if (snapRes.ok) {
+          state.issues = await snapRes.json();
+          loaded = true;
+        }
+      } catch (_) {}
+    }
+
+    if (loaded) {
+      updateKpis(state.issues);
+      renderIssues();
+      status.textContent = `${status.textContent} (Synced from repository snapshot — GitHub API rate limit ${err.message})`;
+    } else {
+      status.innerHTML = `Could not load live issues right now (${escapeHtml(err.message)}). <a href="https://github.com/${REPO}/issues" target="_blank" rel="noopener noreferrer">View on GitHub ↗</a>`;
+    }
   } finally {
     if (refreshBtn) refreshBtn.classList.remove("is-spinning");
   }

@@ -1,0 +1,545 @@
+[
+    {
+        "number":  30,
+        "title":  "[Usability] SSH TOFU dialog shows raw SHA-256 fingerprint without verification guidance",
+        "state":  "open",
+        "html_url":  "https://github.com/Keshav-Chaudhary/UsableVault/issues/30",
+        "pull_request":  null,
+        "labels":  [
+                       {
+                           "name":  "bug"
+                       },
+                       {
+                           "name":  "usability"
+                       },
+                       {
+                           "name":  "severity: low"
+                       }
+                   ]
+    },
+    {
+        "number":  29,
+        "title":  "[Usability] About and Security screens expose heavy encryption jargon instead of plain English",
+        "state":  "open",
+        "html_url":  "https://github.com/Keshav-Chaudhary/UsableVault/issues/29",
+        "pull_request":  null,
+        "labels":  [
+                       {
+                           "name":  "bug"
+                       },
+                       {
+                           "name":  "usability"
+                       },
+                       {
+                           "name":  "severity: low"
+                       }
+                   ]
+    },
+    {
+        "number":  28,
+        "title":  "[Usability] Misleading \u0027Vault Live\u0027 status displayed on empty search results",
+        "state":  "open",
+        "html_url":  "https://github.com/Keshav-Chaudhary/UsableVault/issues/28",
+        "pull_request":  null,
+        "labels":  [
+                       {
+                           "name":  "bug"
+                       },
+                       {
+                           "name":  "usability"
+                       },
+                       {
+                           "name":  "severity: low"
+                       }
+                   ]
+    },
+    {
+        "number":  27,
+        "title":  "[Usability] Saved login entries not displayed on Logins page",
+        "state":  "open",
+        "html_url":  "https://github.com/Keshav-Chaudhary/UsableVault/issues/27",
+        "pull_request":  null,
+        "labels":  [
+                       {
+                           "name":  "bug"
+                       },
+                       {
+                           "name":  "usability"
+                       },
+                       {
+                           "name":  "severity: high"
+                       }
+                   ]
+    },
+    {
+        "number":  26,
+        "title":  "[Usability] Leaving onboarding mid-setup traps user on Unlock screen asking for non-existent Master Password",
+        "state":  "open",
+        "html_url":  "https://github.com/Keshav-Chaudhary/UsableVault/issues/26",
+        "pull_request":  null,
+        "labels":  [
+                       {
+                           "name":  "bug"
+                       },
+                       {
+                           "name":  "usability"
+                       },
+                       {
+                           "name":  "severity: high"
+                       }
+                   ]
+    },
+    {
+        "number":  25,
+        "title":  "[Usability] Missing screen-reader content descriptions and clipped Save button in Add Credential",
+        "state":  "open",
+        "html_url":  "https://github.com/Keshav-Chaudhary/UsableVault/issues/25",
+        "pull_request":  null,
+        "labels":  [
+                       {
+                           "name":  "bug"
+                       },
+                       {
+                           "name":  "usability"
+                       },
+                       {
+                           "name":  "severity: medium"
+                       }
+                   ]
+    },
+    {
+        "number":  24,
+        "title":  "[Usability] Vault creation and unlock block UI for 40-60s with no progress indicator or cancel option",
+        "state":  "open",
+        "html_url":  "https://github.com/Keshav-Chaudhary/UsableVault/issues/24",
+        "pull_request":  null,
+        "labels":  [
+                       {
+                           "name":  "bug"
+                       },
+                       {
+                           "name":  "usability"
+                       },
+                       {
+                           "name":  "severity: medium"
+                       }
+                   ]
+    },
+    {
+        "number":  23,
+        "title":  "[Usability] Newly created passwords show \u0027Last rotated 1 days ago\u0027 and Security screens lack singular pluralization",
+        "state":  "open",
+        "html_url":  "https://github.com/Keshav-Chaudhary/UsableVault/issues/23",
+        "pull_request":  null,
+        "labels":  [
+                       {
+                           "name":  "bug"
+                       },
+                       {
+                           "name":  "usability"
+                       },
+                       {
+                           "name":  "severity: low"
+                       }
+                   ]
+    },
+    {
+        "number":  22,
+        "title":  "[Usability] Password strength labels are inconsistent between Credential Detail (\u0027VERY WEAK\u0027) and Edit (\u0027Weak\u0027) screens",
+        "state":  "open",
+        "html_url":  "https://github.com/Keshav-Chaudhary/UsableVault/issues/22",
+        "pull_request":  null,
+        "labels":  [
+                       {
+                           "name":  "bug"
+                       },
+                       {
+                           "name":  "usability"
+                       },
+                       {
+                           "name":  "severity: low"
+                       }
+                   ]
+    },
+    {
+        "number":  21,
+        "title":  "[Usability] Password Generator outputs raw \u0027SelectAtLeastOneOption\u0027 string rated STRONG when all toggles are off",
+        "state":  "open",
+        "html_url":  "https://github.com/Keshav-Chaudhary/UsableVault/issues/21",
+        "pull_request":  null,
+        "labels":  [
+                       {
+                           "name":  "bug"
+                       },
+                       {
+                           "name":  "usability"
+                       },
+                       {
+                           "name":  "severity: medium"
+                       }
+                   ]
+    },
+    {
+        "number":  20,
+        "title":  "[Usability] Security Audit shows \u0027100/100 – Good\u0027 on empty vault and \u0027Exposed in breaches\u0027 check is non-functional",
+        "state":  "open",
+        "html_url":  "https://github.com/Keshav-Chaudhary/UsableVault/issues/20",
+        "pull_request":  null,
+        "labels":  [
+                       {
+                           "name":  "bug"
+                       },
+                       {
+                           "name":  "usability"
+                       },
+                       {
+                           "name":  "severity: medium"
+                       }
+                   ]
+    },
+    {
+        "number":  19,
+        "title":  "[Usability] Missing documented Notes field in Add/Edit Credential forms",
+        "state":  "open",
+        "html_url":  "https://github.com/Keshav-Chaudhary/UsableVault/issues/19",
+        "pull_request":  null,
+        "labels":  [
+                       {
+                           "name":  "bug"
+                       },
+                       {
+                           "name":  "usability"
+                       },
+                       {
+                           "name":  "severity: medium"
+                       }
+                   ]
+    },
+    {
+        "number":  18,
+        "title":  "[Usability] Auto-lock behavior contradicts Settings vs. User Guide and causes high multitasking friction",
+        "state":  "open",
+        "html_url":  "https://github.com/Keshav-Chaudhary/UsableVault/issues/18",
+        "pull_request":  null,
+        "labels":  [
+                       {
+                           "name":  "bug"
+                       },
+                       {
+                           "name":  "usability"
+                       },
+                       {
+                           "name":  "severity: medium"
+                       }
+                   ]
+    },
+    {
+        "number":  17,
+        "title":  "[Usability] Contradictory storage \u0026 network claims (\u0027Session-Only RAM Storage\u0027 and \u0027makes zero network requests\u0027)",
+        "state":  "open",
+        "html_url":  "https://github.com/Keshav-Chaudhary/UsableVault/issues/17",
+        "pull_request":  null,
+        "labels":  [
+                       {
+                           "name":  "bug"
+                       },
+                       {
+                           "name":  "usability"
+                       },
+                       {
+                           "name":  "severity: medium"
+                       }
+                   ]
+    },
+    {
+        "number":  16,
+        "title":  "[Usability] Biometric Unlock is advertised and defaults ON, but is non-functional (\u0027Not available in this build yet\u0027)",
+        "state":  "open",
+        "html_url":  "https://github.com/Keshav-Chaudhary/UsableVault/issues/16",
+        "pull_request":  null,
+        "labels":  [
+                       {
+                           "name":  "bug"
+                       },
+                       {
+                           "name":  "usability"
+                       },
+                       {
+                           "name":  "severity: medium"
+                       }
+                   ]
+    },
+    {
+        "number":  15,
+        "title":  "[Usability] Onboarding \u0027NAME OR EMAIL (OPTIONAL)\u0027 rejects blank/name inputs and pre-fills/persists student.demo@gmail.com",
+        "state":  "open",
+        "html_url":  "https://github.com/Keshav-Chaudhary/UsableVault/issues/15",
+        "pull_request":  null,
+        "labels":  [
+                       {
+                           "name":  "bug"
+                       },
+                       {
+                           "name":  "usability"
+                       },
+                       {
+                           "name":  "severity: high"
+                       }
+                   ]
+    },
+    {
+        "number":  14,
+        "title":  "[Usability] Failed-login cooldown balloons to hours/days after device reboot due to SystemClock.elapsedRealtime()",
+        "state":  "open",
+        "html_url":  "https://github.com/Keshav-Chaudhary/UsableVault/issues/14",
+        "pull_request":  null,
+        "labels":  [
+                       {
+                           "name":  "bug"
+                       },
+                       {
+                           "name":  "usability"
+                       },
+                       {
+                           "name":  "severity: high"
+                       }
+                   ]
+    },
+    {
+        "number":  13,
+        "title":  "[Usability] Accessibility text-size preference is not persisted across app restarts",
+        "state":  "open",
+        "html_url":  "https://github.com/Keshav-Chaudhary/UsableVault/issues/13",
+        "pull_request":  null,
+        "labels":  [
+                       {
+                           "name":  "bug"
+                       },
+                       {
+                           "name":  "usability"
+                       },
+                       {
+                           "name":  "severity: medium"
+                       }
+                   ]
+    },
+    {
+        "number":  12,
+        "title":  "[Usability] Auto-lock timeout and Clipboard Auto-Clear settings are not persisted and AutoLockManager ignores timeout",
+        "state":  "open",
+        "html_url":  "https://github.com/Keshav-Chaudhary/UsableVault/issues/12",
+        "pull_request":  null,
+        "labels":  [
+                       {
+                           "name":  "bug"
+                       },
+                       {
+                           "name":  "security"
+                       },
+                       {
+                           "name":  "usability"
+                       },
+                       {
+                           "name":  "severity: high"
+                       }
+                   ]
+    },
+    {
+        "number":  11,
+        "title":  "[Security] Clipboard auto-clear relies on in-process timer and fails when app is force-stopped",
+        "state":  "open",
+        "html_url":  "https://github.com/Keshav-Chaudhary/UsableVault/issues/11",
+        "pull_request":  null,
+        "labels":  [
+                       {
+                           "name":  "bug"
+                       },
+                       {
+                           "name":  "security"
+                       },
+                       {
+                           "name":  "severity: medium"
+                       }
+                   ]
+    },
+    {
+        "number":  10,
+        "title":  "[Security] Plaintext password-based SSH storage increases server compromise blast radius",
+        "state":  "open",
+        "html_url":  "https://github.com/Keshav-Chaudhary/UsableVault/issues/10",
+        "pull_request":  null,
+        "labels":  [
+                       {
+                           "name":  "bug"
+                       },
+                       {
+                           "name":  "security"
+                       },
+                       {
+                           "name":  "severity: medium"
+                       }
+                   ]
+    },
+    {
+        "number":  9,
+        "title":  "[Security] Brute-force lockout counter is stored in plaintext and throttle can be bypassed",
+        "state":  "open",
+        "html_url":  "https://github.com/Keshav-Chaudhary/UsableVault/issues/9",
+        "pull_request":  null,
+        "labels":  [
+                       {
+                           "name":  "bug"
+                       },
+                       {
+                           "name":  "security"
+                       },
+                       {
+                           "name":  "severity: high"
+                       }
+                   ]
+    },
+    {
+        "number":  8,
+        "title":  "[Security] Missing FLAG_SECURE exposes passwords and SSH terminal to screenshots and Recents thumbnails",
+        "state":  "open",
+        "html_url":  "https://github.com/Keshav-Chaudhary/UsableVault/issues/8",
+        "pull_request":  null,
+        "labels":  [
+                       {
+                           "name":  "bug"
+                       },
+                       {
+                           "name":  "security"
+                       },
+                       {
+                           "name":  "severity: medium"
+                       }
+                   ]
+    },
+    {
+        "number":  7,
+        "title":  "[Security] Android Keystore key (UsableVaultMasterKey) lacks user-authentication / unlocked-device binding",
+        "state":  "open",
+        "html_url":  "https://github.com/Keshav-Chaudhary/UsableVault/issues/7",
+        "pull_request":  null,
+        "labels":  [
+                       {
+                           "name":  "bug"
+                       },
+                       {
+                           "name":  "security"
+                       },
+                       {
+                           "name":  "severity: medium"
+                       }
+                   ]
+    },
+    {
+        "number":  6,
+        "title":  "[Security] Key envelope and salt stored in plaintext SharedPreferences without hardware Keystore wrapping",
+        "state":  "open",
+        "html_url":  "https://github.com/Keshav-Chaudhary/UsableVault/issues/6",
+        "pull_request":  null,
+        "labels":  [
+                       {
+                           "name":  "bug"
+                       },
+                       {
+                           "name":  "security"
+                       },
+                       {
+                           "name":  "severity: high"
+                       }
+                   ]
+    },
+    {
+        "number":  5,
+        "title":  "[Security] Change Master Password bypasses 12-character complexity policy",
+        "state":  "open",
+        "html_url":  "https://github.com/Keshav-Chaudhary/UsableVault/issues/5",
+        "pull_request":  null,
+        "labels":  [
+                       {
+                           "name":  "bug"
+                       },
+                       {
+                           "name":  "security"
+                       },
+                       {
+                           "name":  "severity: high"
+                       }
+                   ]
+    },
+    {
+        "number":  4,
+        "title":  "[Security] SSH client authenticates with password before verifying host key (MITM / Session Hijacking)",
+        "state":  "open",
+        "html_url":  "https://github.com/Keshav-Chaudhary/UsableVault/issues/4",
+        "pull_request":  null,
+        "labels":  [
+                       {
+                           "name":  "bug"
+                       },
+                       {
+                           "name":  "security"
+                       },
+                       {
+                           "name":  "severity: critical"
+                       }
+                   ]
+    },
+    {
+        "number":  3,
+        "title":  "[Security] Exported debug/tooling activities and leftover PoC test code in release build",
+        "state":  "open",
+        "html_url":  "https://github.com/Keshav-Chaudhary/UsableVault/issues/3",
+        "pull_request":  null,
+        "labels":  [
+                       {
+                           "name":  "bug"
+                       },
+                       {
+                           "name":  "security"
+                       },
+                       {
+                           "name":  "severity: medium"
+                       }
+                   ]
+    },
+    {
+        "number":  2,
+        "title":  "[Security] Release APK signed with public Android debug key",
+        "state":  "open",
+        "html_url":  "https://github.com/Keshav-Chaudhary/UsableVault/issues/2",
+        "pull_request":  null,
+        "labels":  [
+                       {
+                           "name":  "bug"
+                       },
+                       {
+                           "name":  "security"
+                       },
+                       {
+                           "name":  "severity: high"
+                       }
+                   ]
+    },
+    {
+        "number":  1,
+        "title":  "[Security] Release APK shipped with android:debuggable=\"true\"",
+        "state":  "open",
+        "html_url":  "https://github.com/Keshav-Chaudhary/UsableVault/issues/1",
+        "pull_request":  null,
+        "labels":  [
+                       {
+                           "name":  "bug"
+                       },
+                       {
+                           "name":  "security"
+                       },
+                       {
+                           "name":  "severity: critical"
+                       }
+                   ]
+    }
+]
