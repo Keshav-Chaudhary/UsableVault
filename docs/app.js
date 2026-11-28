@@ -50,6 +50,21 @@ function getLabelNames(issue) {
   return (issue.labels || []).map(l => l.name.toLowerCase());
 }
 
+function animateCount(el, target) {
+  if (!el) return;
+  const start = 0;
+  const duration = 650;
+  const startTime = performance.now();
+
+  function tick(now) {
+    const progress = Math.min((now - startTime) / duration, 1);
+    const eased = 1 - Math.pow(1 - progress, 3);
+    el.textContent = Math.round(start + (target - start) * eased);
+    if (progress < 1) requestAnimationFrame(tick);
+  }
+  requestAnimationFrame(tick);
+}
+
 function updateKpis(allIssues) {
   const onlyIssues = allIssues.filter(i => !i.pull_request);
   const open = onlyIssues.filter(i => i.state === "open");
@@ -61,11 +76,11 @@ function updateKpis(allIssues) {
     return names.includes("severity: critical") || names.includes("severity: high");
   });
 
-  document.getElementById("kpi-open").textContent = open.length;
-  document.getElementById("kpi-security").textContent = security.length;
-  document.getElementById("kpi-usability").textContent = usability.length;
-  document.getElementById("kpi-high").textContent = critHigh.length;
-  document.getElementById("kpi-closed").textContent = closed.length;
+  animateCount(document.getElementById("kpi-open"), open.length);
+  animateCount(document.getElementById("kpi-security"), security.length);
+  animateCount(document.getElementById("kpi-usability"), usability.length);
+  animateCount(document.getElementById("kpi-high"), critHigh.length);
+  animateCount(document.getElementById("kpi-closed"), closed.length);
 }
 
 function friendlyLabelText(name) {
@@ -131,15 +146,16 @@ function renderIssues() {
   }
 
   list.innerHTML = filtered
-    .map(issue => {
+    .map((issue, i) => {
       const labelsHtml = (issue.labels || [])
         .filter(l => l.name.toLowerCase() !== "bug")
         .map(l => `<span class="label-chip ${labelClass(l.name)}">${escapeHtml(friendlyLabelText(l.name))}</span>`)
         .join("");
       const stateText = issue.state === "open" ? "Still Open" : "Fixed";
       const stateBadge = `<span class="label-chip ${issue.state === "open" ? "lbl-state-open" : "lbl-state-closed"}">${stateText}</span>`;
+      const delay = Math.min(i * 30, 420);
       return `
-        <article class="issue-card">
+        <article class="issue-card" style="--issue-delay: ${delay}ms">
           <div class="issue-main">
             <div class="issue-title-row">
               <span class="issue-num">#${issue.number}</span>
@@ -159,6 +175,8 @@ function renderIssues() {
 
 async function loadIssues() {
   const status = document.getElementById("issues-status");
+  const refreshBtn = document.getElementById("refresh-issues");
+  if (refreshBtn) refreshBtn.classList.add("is-spinning");
   status.textContent = "Loading live issues from GitHub...";
   try {
     const res = await fetch(`${API_BASE}/issues?state=all&per_page=100`);
@@ -168,6 +186,8 @@ async function loadIssues() {
     renderIssues();
   } catch (err) {
     status.innerHTML = `Could not load live issues right now (${escapeHtml(err.message)}). <a href="https://github.com/${REPO}/issues" target="_blank" rel="noopener noreferrer">View on GitHub ↗</a>`;
+  } finally {
+    if (refreshBtn) refreshBtn.classList.remove("is-spinning");
   }
 }
 
@@ -335,8 +355,67 @@ function initHeroDeck() {
   start();
 }
 
+function initScrollEffects() {
+  const progress = document.getElementById("scroll-progress");
+  const topbar = document.querySelector(".topbar");
+
+  function onScroll() {
+    const scrollTop = window.scrollY;
+    const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+    if (progress && docHeight > 0) {
+      progress.style.width = `${Math.min((scrollTop / docHeight) * 100, 100)}%`;
+    }
+    if (topbar) {
+      topbar.classList.toggle("is-scrolled", scrollTop > 16);
+    }
+  }
+
+  window.addEventListener("scroll", onScroll, { passive: true });
+  onScroll();
+
+  const groups = [
+    ".section-head",
+    ".shot-card",
+    ".step-card",
+    ".feature-card",
+    ".kpi-card",
+    ".team-card",
+    ".tracker-header",
+    ".filter-bar"
+  ];
+
+  const targets = [];
+  groups.forEach(selector => {
+    document.querySelectorAll(selector).forEach((el, idx) => {
+      el.setAttribute("data-reveal", "");
+      el.style.setProperty("--reveal-delay", `${Math.min(idx * 55, 330)}ms`);
+      targets.push(el);
+    });
+  });
+
+  if (!("IntersectionObserver" in window)) {
+    targets.forEach(el => el.classList.add("is-visible"));
+    return;
+  }
+
+  const observer = new IntersectionObserver(
+    entries => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add("is-visible");
+          observer.unobserve(entry.target);
+        }
+      });
+    },
+    { threshold: 0.12, rootMargin: "0px 0px -30px 0px" }
+  );
+
+  targets.forEach(el => observer.observe(el));
+}
+
 document.addEventListener("DOMContentLoaded", () => {
   initAccessibility();
+  initScrollEffects();
   initHeroDeck();
   initFilters();
   initLightbox();
