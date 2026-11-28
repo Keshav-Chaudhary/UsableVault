@@ -15,7 +15,7 @@
   height: 3px;
   width: 0%;
   z-index: 120;
-  background: linear-gradient(90deg, var(--accent), #fbbf24, #fb7185);
+  background: linear-gradient(90deg, #b388ff, var(--accent), #3b82f6);
   box-shadow: 0 0 12px var(--accent-line);
   transition: width 0.08s linear;
   pointer-events: none;

@@ -1,35 +1,34 @@
 /*
- * Carbon Executive Design System — UsableVault
- * Inspired by PlanCraftX: Obsidian slate surfaces, architectural hairline borders,
- * Outfit + JetBrains Mono typography, and radiant copper-amber accents.
+ * UsableVault Brand Theme — Lavender & Violet Aurora Design System
+ * Matched directly to app/src/main/java/com/usablevault/app/ui/theme/Color.kt
  */
 
 :root {
-  --bg: #0b0e14;
-  --bg-subtle: #111622;
-  --surface: #161c2b;
-  --surface-2: #1e2638;
-  --surface-3: #273248;
-  --fg: #f8fafc;
-  --fg-muted: #cbd5e1;
-  --fg-subtle: #94a3b8;
-  --border: #232d3f;
-  --border-strong: #36445f;
-  --accent: #f97316;
-  --accent-strong: #ea580c;
+  --bg: #0d0b1a;
+  --bg-subtle: #121024;
+  --surface: #151228;
+  --surface-2: #1b1830;
+  --surface-3: #241f3d;
+  --fg: #ffffff;
+  --fg-muted: #c8c4dc;
+  --fg-subtle: #a594f9;
+  --border: #2a2448;
+  --border-strong: #3d3469;
+  --accent: #9b6dff;
+  --accent-strong: #7c4dff;
   --accent-fg: #ffffff;
-  --accent-subtle: rgba(249, 115, 22, 0.14);
-  --accent-line: rgba(249, 115, 22, 0.36);
-  --positive: #10b981;
-  --positive-subtle: rgba(16, 185, 129, 0.14);
-  --caution: #f59e0b;
-  --caution-subtle: rgba(245, 158, 11, 0.14);
-  --critical: #ef4444;
-  --critical-subtle: rgba(239, 68, 68, 0.14);
-  --neutral: #38bdf8;
-  --neutral-subtle: rgba(56, 189, 248, 0.14);
-  --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.4), 0 1px 2px rgba(0, 0, 0, 0.25);
-  --shadow-md: 0 10px 28px rgba(0, 0, 0, 0.45), 0 2px 6px rgba(0, 0, 0, 0.25);
+  --accent-subtle: rgba(155, 109, 255, 0.16);
+  --accent-line: rgba(179, 136, 255, 0.38);
+  --positive: #00e676;
+  --positive-subtle: rgba(0, 230, 118, 0.14);
+  --caution: #ffb74d;
+  --caution-subtle: rgba(255, 183, 77, 0.14);
+  --critical: #ff5252;
+  --critical-subtle: rgba(255, 82, 82, 0.14);
+  --neutral: #3b82f6;
+  --neutral-subtle: rgba(59, 130, 246, 0.14);
+  --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.45), 0 1px 2px rgba(0, 0, 0, 0.3);
+  --shadow-md: 0 10px 28px rgba(0, 0, 0, 0.55), 0 2px 6px rgba(0, 0, 0, 0.3);
   --radius: 16px;
   --font-scale: 1;
 }
@@ -38,31 +37,31 @@
 [data-textsize="xlarge"] { --font-scale: 1.24; }
 
 [data-theme="light"] {
-  --bg: #faf7f2;
-  --bg-subtle: #f3ece2;
+  --bg: #f8f9fa;
+  --bg-subtle: #eef2f6;
   --surface: #ffffff;
-  --surface-2: #faf6f0;
-  --surface-3: #f0e7dc;
-  --fg: #1c1917;
-  --fg-muted: #44403c;
-  --fg-subtle: #57534e;
-  --border: #e6ded4;
-  --border-strong: #d4c8b8;
-  --accent: #c2410c;
-  --accent-strong: #9a3412;
+  --surface-2: #f4f0fc;
+  --surface-3: #e8def8;
+  --fg: #121824;
+  --fg-muted: #4a5568;
+  --fg-subtle: #64748b;
+  --border: #e2e8f0;
+  --border-strong: #cbd5e1;
+  --accent: #7c4dff;
+  --accent-strong: #651fff;
   --accent-fg: #ffffff;
-  --accent-subtle: rgba(194, 65, 12, 0.09);
-  --accent-line: rgba(194, 65, 12, 0.28);
-  --positive: #047857;
-  --positive-subtle: rgba(4, 120, 87, 0.1);
-  --caution: #b45309;
-  --caution-subtle: rgba(180, 83, 9, 0.1);
-  --critical: #b91c1c;
-  --critical-subtle: rgba(185, 28, 28, 0.1);
-  --neutral: #0369a1;
-  --neutral-subtle: rgba(3, 105, 161, 0.1);
-  --shadow-sm: 0 1px 3px rgba(28, 25, 23, 0.06), 0 1px 2px rgba(28, 25, 23, 0.04);
-  --shadow-md: 0 10px 28px rgba(28, 25, 23, 0.08), 0 2px 6px rgba(28, 25, 23, 0.04);
+  --accent-subtle: rgba(124, 77, 255, 0.1);
+  --accent-line: rgba(124, 77, 255, 0.3);
+  --positive: #2e7d32;
+  --positive-subtle: rgba(46, 125, 50, 0.1);
+  --caution: #ed6c02;
+  --caution-subtle: rgba(237, 108, 2, 0.1);
+  --critical: #d32f2f;
+  --critical-subtle: rgba(211, 47, 47, 0.1);
+  --neutral: #2563eb;
+  --neutral-subtle: rgba(37, 99, 235, 0.1);
+  --shadow-sm: 0 1px 3px rgba(18, 24, 36, 0.06), 0 1px 2px rgba(18, 24, 36, 0.04);
+  --shadow-md: 0 10px 28px rgba(18, 24, 36, 0.08), 0 2px 6px rgba(18, 24, 36, 0.04);
 }
 
 * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -225,8 +224,8 @@ body {
   left: -40px;
   width: 420px;
   height: 380px;
-  background: #f59e0b;
-  opacity: 0.08;
+  background: #3b5bff;
+  opacity: 0.1;
 }
 
 .hero-grid {
@@ -275,7 +274,7 @@ h1 {
 }
 
 .headline-gradient {
-  background: linear-gradient(90deg, var(--accent), #fbbf24, #fb7185);
+  background: linear-gradient(90deg, #b388ff, var(--accent), #3b82f6);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
