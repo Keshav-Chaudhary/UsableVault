@@ -239,9 +239,50 @@ function initFilters() {
   });
 }
 
+function initLightbox() {
+  const cards = Array.from(document.querySelectorAll(".shot-card"));
+  const lightbox = document.getElementById("lightbox");
+  if (!cards.length || !lightbox) return;
+
+  const img = document.getElementById("lightbox-img");
+  const title = document.getElementById("lightbox-title");
+  const desc = document.getElementById("lightbox-desc");
+  let currentIndex = 0;
+
+  function showAt(idx) {
+    currentIndex = (idx + cards.length) % cards.length;
+    const card = cards[currentIndex];
+    img.src = card.dataset.src;
+    img.alt = card.dataset.title;
+    title.textContent = card.dataset.title;
+    desc.textContent = card.dataset.caption;
+    lightbox.classList.remove("hidden");
+    document.body.style.overflow = "hidden";
+  }
+
+  function close() {
+    lightbox.classList.add("hidden");
+    document.body.style.overflow = "";
+  }
+
+  cards.forEach((card, i) => card.addEventListener("click", () => showAt(i)));
+  document.getElementById("lightbox-close").addEventListener("click", close);
+  document.getElementById("lightbox-backdrop").addEventListener("click", close);
+  document.getElementById("lightbox-prev").addEventListener("click", () => showAt(currentIndex - 1));
+  document.getElementById("lightbox-next").addEventListener("click", () => showAt(currentIndex + 1));
+
+  document.addEventListener("keydown", e => {
+    if (lightbox.classList.contains("hidden")) return;
+    if (e.key === "Escape") close();
+    if (e.key === "ArrowLeft") showAt(currentIndex - 1);
+    if (e.key === "ArrowRight") showAt(currentIndex + 1);
+  });
+}
+
 document.addEventListener("DOMContentLoaded", () => {
   initAccessibility();
   initFilters();
+  initLightbox();
   loadLatestRelease();
   loadIssues();
 });

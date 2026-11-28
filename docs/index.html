@@ -30,6 +30,7 @@
 
       <nav class="nav-links" aria-label="Page sections">
         <a href="#download">Download</a>
+        <a href="#screenshots">Screenshots</a>
         <a href="#how-to-install">How to Install</a>
         <a href="#why-usablevault">Why UsableVault</a>
         <a href="#tracker">Known Issues</a>
@@ -146,6 +147,73 @@
             </dl>
           </details>
         </aside>
+      </div>
+    </section>
+
+    <!-- App Screenshots Showcase -->
+    <section id="screenshots" class="section">
+      <div class="container">
+        <div class="section-head">
+          <span class="section-kicker">APP PREVIEW</span>
+          <h2>See inside UsableVault</h2>
+          <p>Explore the actual Android app screens—designed for clarity, dark-mode comfort, and quick access. Tap any screen to view it larger.</p>
+        </div>
+
+        <div class="screenshots-grid" id="screenshots-grid">
+          <button type="button" class="shot-card" data-src="screenshots/1st.png" data-title="Welcome Screen" data-caption="Clean onboarding introducing local-only password protection.">
+            <div class="phone-frame"><img src="screenshots/1st.png" alt="UsableVault Welcome Screen" loading="lazy" /></div>
+            <span class="shot-title">1. Welcome Screen</span>
+            <span class="shot-cap">Simple start, zero sign-up</span>
+          </button>
+
+          <button type="button" class="shot-card" data-src="screenshots/2nd.png" data-title="Vault Setup" data-caption="Step 1 of 3: Set up your local vault with on-device key derivation.">
+            <div class="phone-frame"><img src="screenshots/2nd.png" alt="UsableVault Vault Setup Screen" loading="lazy" /></div>
+            <span class="shot-title">2. Vault Setup</span>
+            <span class="shot-cap">Guided 3-step setup</span>
+          </button>
+
+          <button type="button" class="shot-card" data-src="screenshots/3rd.png" data-title="Master Password" data-caption="Live strength meter and checklist to help you pick a strong Master Password.">
+            <div class="phone-frame"><img src="screenshots/3rd.png" alt="UsableVault Create Master Password Screen" loading="lazy" /></div>
+            <span class="shot-title">3. Master Password</span>
+            <span class="shot-cap">Live strength checklist</span>
+          </button>
+
+          <button type="button" class="shot-card" data-src="screenshots/5th.png" data-title="Vault Home" data-caption="Your main dashboard showing your local vault status and quick Add button.">
+            <div class="phone-frame"><img src="screenshots/5th.png" alt="UsableVault Home Dashboard" loading="lazy" /></div>
+            <span class="shot-title">4. Vault Home</span>
+            <span class="shot-cap">All your items in one place</span>
+          </button>
+
+          <button type="button" class="shot-card" data-src="screenshots/8th.png" data-title="Add Credential" data-caption="Save website logins or Server / VM SSH access credentials in organized folders.">
+            <div class="phone-frame"><img src="screenshots/8th.png" alt="UsableVault Add Credential Screen" loading="lazy" /></div>
+            <span class="shot-title">5. Add Credential</span>
+            <span class="shot-cap">Logins &amp; Server SSH access</span>
+          </button>
+
+          <button type="button" class="shot-card" data-src="screenshots/9th.png" data-title="Password Generator" data-caption="Create strong, random passwords with custom length and character options.">
+            <div class="phone-frame"><img src="screenshots/9th.png" alt="UsableVault Password Generator Screen" loading="lazy" /></div>
+            <span class="shot-title">6. Password Generator</span>
+            <span class="shot-cap">One-tap strong passwords</span>
+          </button>
+
+          <button type="button" class="shot-card" data-src="screenshots/7th.png" data-title="Security Audit" data-caption="On-device security health score and safety checks for weak or reused passwords.">
+            <div class="phone-frame"><img src="screenshots/7th.png" alt="UsableVault Security Audit Screen" loading="lazy" /></div>
+            <span class="shot-title">7. Security Audit</span>
+            <span class="shot-cap">Check password health</span>
+          </button>
+
+          <button type="button" class="shot-card" data-src="screenshots/6th.png" data-title="Vault Search" data-caption="Quickly filter your vault by All, Logins, Work, or Personal categories.">
+            <div class="phone-frame"><img src="screenshots/6th.png" alt="UsableVault Search Screen" loading="lazy" /></div>
+            <span class="shot-title">8. Fast Search</span>
+            <span class="shot-cap">Instant category filters</span>
+          </button>
+
+          <button type="button" class="shot-card" data-src="screenshots/4th.png" data-title="Settings &amp; Security" data-caption="Manage Lock Now, Clipboard Auto-Clear, Auto-lock, Master Password, and OLED Dark Theme.">
+            <div class="phone-frame"><img src="screenshots/4th.png" alt="UsableVault Settings Screen" loading="lazy" /></div>
+            <span class="shot-title">9. Settings</span>
+            <span class="shot-cap">Themes &amp; lock controls</span>
+          </button>
+        </div>
       </div>
     </section>
 
@@ -369,6 +437,25 @@
       </div>
     </div>
   </footer>
+
+  <!-- Screenshot Lightbox Modal -->
+  <div id="lightbox" class="lightbox hidden" role="dialog" aria-modal="true" aria-labelledby="lightbox-title">
+    <div class="lightbox-backdrop" id="lightbox-backdrop"></div>
+    <div class="lightbox-dialog">
+      <button id="lightbox-close" class="lightbox-close" type="button" aria-label="Close preview">✕</button>
+      <div class="lightbox-body">
+        <button id="lightbox-prev" class="lightbox-nav" type="button" aria-label="Previous screenshot">‹</button>
+        <div class="lightbox-image-wrap">
+          <img id="lightbox-img" src="" alt="" />
+        </div>
+        <button id="lightbox-next" class="lightbox-nav" type="button" aria-label="Next screenshot">›</button>
+      </div>
+      <div class="lightbox-caption">
+        <h3 id="lightbox-title"></h3>
+        <p id="lightbox-desc"></p>
+      </div>
+    </div>
+  </div>
 
   <script src="app.js"></script>
 </body>
