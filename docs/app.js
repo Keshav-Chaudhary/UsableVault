@@ -172,7 +172,7 @@ async function loadIssues() {
 }
 
 function initAccessibility() {
-  const savedTheme = localStorage.getItem("uv-theme") || "light";
+  const savedTheme = localStorage.getItem("uv-theme") || "dark";
   document.documentElement.setAttribute("data-theme", savedTheme);
   updateThemeUi(savedTheme);
 
@@ -279,8 +279,25 @@ function initLightbox() {
   });
 }
 
+function initHeroDeck() {
+  const tabs = document.querySelectorAll(".deck-tab");
+  const img = document.getElementById("deck-img");
+  const caption = document.getElementById("deck-caption");
+  if (!tabs.length || !img) return;
+
+  tabs.forEach(tab => {
+    tab.addEventListener("click", () => {
+      tabs.forEach(t => t.classList.remove("active"));
+      tab.classList.add("active");
+      img.src = tab.dataset.shot;
+      if (caption) caption.textContent = tab.dataset.caption;
+    });
+  });
+}
+
 document.addEventListener("DOMContentLoaded", () => {
   initAccessibility();
+  initHeroDeck();
   initFilters();
   initLightbox();
   loadLatestRelease();
