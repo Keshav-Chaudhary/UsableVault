@@ -213,4 +213,5 @@ Developed as part of the **Usable Security & Systems (USS)** course project by *
 | **Keshav Chaudhary** | **Lead & Sole App Developer**: Complete Android APK development, cryptography, SSH terminal, unit/instrumented tests, and GitHub Pages portal |
 | **Krishna Saini** | **Presentation Lead**: Final recorded video presentation (Usability Studies, Design Themes, Security Requirements & Vulnerability Analysis) |
 | **Jerovin Floyd** | **QA & Bug Validation**: Validating and invalidating submitted security & usability bug reports (126 reports → 103 valid, 23 invalid) |
-| **Harsh** & **Vishvanth Iyappan** | **Testing, Video & Documentation Support** |
+| **Harsh** | **Testing, Video & Documentation Support** |
+| **Vishvanth Iyappan** | **NONE** |
